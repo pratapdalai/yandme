@@ -463,6 +463,11 @@ Deploy settings:
 | Branch | `main` |
 | Node.js version | **22** |
 | Build command | `npm run build` |
+
+> `npm run build` runs `next build --webpack`. Next 16 builds with Turbopack by
+> default, which needs more memory than a shared build container tends to have —
+> Hostinger's builder refuses it. Webpack takes roughly three times as long but
+> produces the same output. `npm run build:turbo` is still there for local use.
 | Package manager | npm (auto-detected from `package-lock.json`) |
 | Output directory | `.next` |
 | Entry file | leave blank — ignored for Next.js |

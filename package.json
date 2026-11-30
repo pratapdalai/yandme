@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build --webpack",
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "placeholders": "node scripts/generate-placeholders.mjs",
@@ -20,7 +20,8 @@
     "admin:create": "node --env-file-if-exists=.env.local scripts/create-admin.mts",
     "db:sql": "node scripts/export-sql.mjs",
     "db:seed-sql": "node --env-file-if-exists=.env.local scripts/export-seed-sql.mjs",
-    "db:admin-sql": "node scripts/export-admin-sql.mjs"
+    "db:admin-sql": "node scripts/export-admin-sql.mjs",
+    "build:turbo": "next build"
   },
   "dependencies": {
     "@tailwindcss/postcss": "4.3.5",
