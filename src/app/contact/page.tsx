@@ -153,7 +153,7 @@ export default function ContactPage() {
             <div className="media aspect-[4/5]">
               <Image
                 src="/images/editorial/contact-studio.png"
-                alt="The Y&ME studio, with rails of finished pieces"
+                alt="The Y & ME studio, with rails of finished pieces"
                 fill
                 sizes="40vw"
                 loading="lazy"

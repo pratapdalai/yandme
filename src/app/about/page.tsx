@@ -11,7 +11,7 @@ import { breadcrumbJsonLd } from '@/lib/seo';
 export const metadata: Metadata = {
   title: 'Our story',
   description:
-    'Y&ME is a small Indian womenswear label run by two sisters - clothes cut in small batches, finished by hand, and priced for people who work for a living.',
+    'Y & ME is a small Indian womenswear label run by two sisters - clothes cut in small batches, finished by hand, and priced for people who work for a living.',
   alternates: { canonical: '/about' },
   openGraph: {
     title: `Our story — ${site.name}`,
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
         url: '/images/editorial/about-portrait.png',
         width: 1200,
         height: 1600,
-        alt: 'The founders of Y&ME in the studio',
+        alt: 'The founders of Y & ME in the studio',
       },
     ],
   },
@@ -73,7 +73,7 @@ export default function AboutPage() {
       <PageHeader
         eyebrow="About"
         title="Two sisters, one cutting table"
-        lede="We started Y&ME because we could not find the clothes we wanted at a price we could justify. So we learned to make them."
+        lede="We started Y & ME because we could not find the clothes we wanted at a price we could justify. So we learned to make them."
         crumbs={[{ name: 'About', path: '/about' }]}
       />
 
@@ -83,7 +83,7 @@ export default function AboutPage() {
           <div className="media aspect-[3/4]">
             <Image
               src="/images/editorial/about-portrait.png"
-              alt="The founders of Y&ME at work in the studio"
+              alt="The founders of Y & ME at work in the studio"
               fill
               sizes="(min-width: 1024px) 45vw, 100vw"
               priority
@@ -159,7 +159,7 @@ export default function AboutPage() {
       <Reveal className="relative h-[46svh] min-h-[320px] w-full overflow-hidden lg:h-[62svh]">
         <Image
           src="/images/editorial/about-detail.png"
-          alt="Hand finishing a hem at the Y&ME studio"
+          alt="Hand finishing a hem at the Y & ME studio"
           fill
           sizes="100vw"
           loading="lazy"

@@ -15,7 +15,7 @@ export function Logo({
 }) {
   const mark = (
     <span
-      className={`font-display text-[1.6rem] leading-none tracking-[0.3em] sm:text-[1.75rem] ${className}`}
+      className={`font-display text-[1.6rem] leading-none tracking-[0.22em] sm:text-[1.75rem] ${className}`}
     >
       {site.name}
     </span>

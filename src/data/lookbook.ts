@@ -1,5 +1,5 @@
 /* ==================================================================
- *  Y&ME - LOOKBOOK
+ *  Y & ME - LOOKBOOK
  *  ------------------------------------------------------------------
  *  The editorial gallery at /lookbook. Add an entry by copying a
  *  block below. `span` controls how much of the grid the image takes
@@ -30,7 +30,7 @@ export const lookbookIntro = {
     'Photographed over two mornings in an empty apartment in Bhubaneswar, with nothing but shutters and the sun. Linen, chanderi and silk organza, worn the way they are meant to be worn - unstyled, lived in, a little creased.',
   credits: [
     'Photography — Studio Meridian',
-    'Styling — Y&ME atelier',
+    'Styling — Y & ME atelier',
     'Hair & make-up — Ira Sen',
   ],
 };

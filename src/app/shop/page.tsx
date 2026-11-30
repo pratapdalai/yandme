@@ -10,12 +10,12 @@ import { breadcrumbJsonLd, itemListJsonLd } from '@/lib/seo';
 export const metadata: Metadata = {
   title: 'Shop all pieces',
   description:
-    'The full Y&ME collection - dresses, co-ord sets, kurta sets, sarees and occasion wear. Filter by category, size and price, and order on WhatsApp.',
+    'The full Y & ME collection - dresses, co-ord sets, kurta sets, sarees and occasion wear. Filter by category, size and price, and order on WhatsApp.',
   alternates: { canonical: '/shop' },
   openGraph: {
-    title: 'Shop all pieces — Y&ME',
+    title: 'Shop all pieces — Y & ME',
     description:
-      'The full Y&ME collection. Filter by category, size and price, and order on WhatsApp.',
+      'The full Y & ME collection. Filter by category, size and price, and order on WhatsApp.',
     url: '/shop',
   },
 };
@@ -35,7 +35,7 @@ export default function ShopPage() {
         <ShopBrowser products={products} />
       </Suspense>
 
-      <JsonLd data={itemListJsonLd(products, 'Y&ME - all pieces')} />
+      <JsonLd data={itemListJsonLd(products, 'Y & ME - all pieces')} />
       <JsonLd data={breadcrumbJsonLd([{ name: 'Shop', path: '/shop' }])} />
     </>
   );

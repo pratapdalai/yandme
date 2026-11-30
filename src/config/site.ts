@@ -1,5 +1,5 @@
 /* ==================================================================
- *  Y&ME - SITE SETTINGS
+ *  Y & ME - SITE SETTINGS
  *  ------------------------------------------------------------------
  *  This is the only file you need to touch to change brand details,
  *  the WhatsApp number, Instagram handle, email, address or nav links.
@@ -10,17 +10,17 @@
 
 export const site = {
   /** Brand name, shown in the logo, page titles and WhatsApp messages. */
-  name: 'Y&ME',
+  name: 'Y & ME',
   /** Used where the full legal/also-known-as name reads better. */
-  legalName: 'Y&ME Clothing',
+  legalName: 'Y & ME Clothing',
   /** One-line positioning statement. Appears in the footer + meta tags. */
   tagline: 'Contemporary Indian womenswear',
   /** Used as the default meta description and in structured data. */
   description:
-    'Y&ME is a contemporary Indian womenswear label - designer dresses, co-ord sets, kurta sets and occasion wear, cut in small batches from considered fabrics. Order on WhatsApp, shipped across India.',
+    'Y & ME is a contemporary Indian womenswear label - designer dresses, co-ord sets, kurta sets and occasion wear, cut in small batches from considered fabrics. Order on WhatsApp, shipped across India.',
 
   /** Canonical origin. Override per-environment with NEXT_PUBLIC_SITE_URL. */
-  url: (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://yandme.in').replace(
+  url: (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://yandm.in').replace(
     /\/$/,
     '',
   ),
@@ -45,14 +45,14 @@ export const site = {
 
   instagram: {
     /** TODO: real handle, without the "@". */
-    handle: 'yandme.in',
+    handle: 'yandm.in',
     get url() {
       return `https://www.instagram.com/${this.handle}/`;
     },
   },
 
   /** TODO: real inbox. */
-  email: 'hello@yandme.in',
+  email: 'hello@yandm.in',
 
   /* ---------------------------------------------------------------- */
   /*  COMMERCE COPY - tweak freely                                    */

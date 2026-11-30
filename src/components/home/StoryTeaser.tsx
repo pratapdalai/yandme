@@ -14,7 +14,7 @@ export function StoryTeaser() {
             <div className="media aspect-[4/5] w-[82%]">
               <Image
                 src="/images/editorial/story-atelier.png"
-                alt="The Y&ME atelier, with cut pieces laid out on a work table"
+                alt="The Y & ME atelier, with cut pieces laid out on a work table"
                 fill
                 sizes="(min-width: 1024px) 40vw, 82vw"
                 loading="lazy"
@@ -41,7 +41,7 @@ export function StoryTeaser() {
             </h2>
             <div className="mt-6 space-y-4 text-[0.9375rem] leading-relaxed text-graphite">
               <p>
-                Y&amp;ME began with a wardrobe problem. We wanted clothes that
+                Y &amp; ME began with a wardrobe problem. We wanted clothes that
                 felt like the ones we saw in Milan and Florence - unhurried,
                 beautifully cut, quiet - made from the fabrics we grew up
                 around, and priced for people who actually work for a living.

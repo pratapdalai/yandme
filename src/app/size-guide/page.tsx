@@ -11,7 +11,7 @@ import { generalEnquiryLink } from '@/lib/whatsapp';
 export const metadata: Metadata = {
   title: 'Size guide',
   description:
-    'Y&ME measurements in inches and centimetres, how to measure yourself, and what to do if you are between sizes.',
+    'Y & ME measurements in inches and centimetres, how to measure yourself, and what to do if you are between sizes.',
   alternates: { canonical: '/size-guide' },
 };
 
@@ -56,7 +56,7 @@ export default function SizeGuidePage() {
         <Reveal className="overflow-x-auto no-scrollbar">
           <table className="w-full min-w-[34rem] border-collapse text-left text-[0.875rem]">
             <caption className="sr-only">
-              Y&amp;ME body measurements by size, in inches and centimetres
+              Y &amp; ME body measurements by size, in inches and centimetres
             </caption>
             <thead>
               <tr className="border-y border-line">

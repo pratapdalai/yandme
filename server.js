@@ -1,12 +1,12 @@
 /* ==================================================================
- *  Startup file for Hostinger's Node.js app
+ *  Optional Node.js entry point
  *  ------------------------------------------------------------------
- *  hPanel asks for an "Application startup file". Point it at this
- *  one. It boots the same production server as `next start`, and
- *  listens on the PORT that Hostinger provides.
+ *  NOT used by Hostinger. Its Next.js deploy flow ignores the entry
+ *  file and starts the Next server itself - leave that field blank.
  *
- *  If your panel lets you set a start command instead, `npm start`
- *  does exactly the same thing and you can ignore this file.
+ *  This is here for any other host that insists on a plain .js entry
+ *  point. It boots the same production server as `next start` and
+ *  listens on the PORT it is given.
  * ================================================================== */
 
 const { createServer } = require('node:http');

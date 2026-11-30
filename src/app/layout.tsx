@@ -28,8 +28,8 @@ export const metadata: Metadata = {
     'kurta sets',
     'occasion wear',
     'handloom clothing',
-    'Y&ME',
-    'yandme.in',
+    'Y & ME',
+    'yandm.in',
   ],
   alternates: {
     canonical: '/',

@@ -1,6 +1,6 @@
-# Y&ME — yandme.in
+# Y & ME — yandm.in
 
-The Y&ME storefront. Next.js (App Router) + TypeScript + Tailwind CSS, built to run on
+The Y & ME storefront. Next.js (App Router) + TypeScript + Tailwind CSS, built to run on
 Hostinger's Node.js hosting and deploy automatically from this GitHub repository.
 
 Orders are taken on WhatsApp: every product page builds a `wa.me` link with the piece,
@@ -16,8 +16,8 @@ Four placeholder values need replacing. They all live in **one file**:
 | What | Where | Currently |
 | --- | --- | --- |
 | WhatsApp number | `site.whatsapp.number` and `site.whatsapp.display` | `919000000000` — **orders will not reach you until this is real** |
-| Instagram handle | `site.instagram.handle` | `yandme.in` |
-| Email address | `site.email` | `hello@yandme.in` |
+| Instagram handle | `site.instagram.handle` | `yandm.in` |
+| Email address | `site.email` | `hello@yandm.in` |
 | Studio location | `site.location` | `Bhubaneswar, Odisha, India` |
 
 The number must be **country code first, digits only** — no `+`, no spaces, no dashes.
@@ -26,7 +26,7 @@ For an Indian mobile that means `91` followed by the ten digits, e.g. `919876543
 Also worth a look before launch:
 
 - The product photography is placeholder art (see [Changing images](#changing-images)).
-- The brand name is set to `Y&ME` in `site.name`. Change it there if that is not final.
+- The brand name is set to `Y & ME` in `site.name`. Change it there if that is not final.
 - The three policy pages in [`src/data/policies.ts`](src/data/policies.ts) are plain
   drafts. Edit them to match how you actually operate, and have someone check the
   privacy and terms pages before you take real orders.
@@ -205,30 +205,69 @@ to six submissions per IP per ten minutes.
 
 ## Deploying to Hostinger
 
-The app is a standard Next.js server — it builds with `npm run build` and serves with
-`npm start`, listening on whatever `PORT` Hostinger provides.
+The Unlimited Web Hosting plan on `yandm.in` supports Node.js web apps, and Hostinger
+lists Next.js as a supported framework — so this deploys as a real server, with the
+contact API and on-the-fly image optimisation intact. No VPS needed.
 
-**In hPanel → Website → Node.js:**
+### One-time setup
 
-| Setting | Value |
+**hPanel → Websites → Add Website → Node.js web app**, then connect this GitHub
+repository.
+
+> If `yandm.in` is already attached to your plan as a regular website, Hostinger asks
+> you to remove that website first before deploying the Node.js app under the same
+> domain.
+
+Deploy settings:
+
+| Field | Value |
 | --- | --- |
-| Node version | 20 (or newer) |
-| Application root | the repository root |
-| Startup file | `server.js` |
-| Build command | `npm install && npm run build` |
-| Start command | `npm start` |
+| Framework preset | **Next.js** (auto-detected from `package.json`) |
+| Branch | `main` |
+| Node.js version | **22** |
+| Build command | `npm run build` |
+| Package manager | npm (auto-detected from `package-lock.json`) |
+| Output directory | `.next` |
+| Entry file | leave blank — ignored for Next.js |
 
-Use whichever of **Startup file** or **Start command** your panel asks for — they do the
-same thing. [`server.js`](server.js) is included for panels that require a `.js` entry
-point; it boots the same production server and honours `PORT`.
+You do not set an install command or a start command. Hostinger runs `npm install`
+itself, then your build command, then starts the Next.js server for you.
 
-**Environment variables to set in hPanel:**
+**Environment variables** (hPanel → Environment variables — they persist across
+deploys):
 
 ```
-NODE_ENV=production
-NEXT_PUBLIC_SITE_URL=https://yandme.in
-CONTACT_WEBHOOK_URL=        # optional, see above
+NEXT_PUBLIC_SITE_URL=https://yandm.in
+CONTACT_WEBHOOK_URL=        # optional, see "The contact form" above
 ```
+
+### After that
+
+Push to `main` and Hostinger rebuilds automatically — GitHub notifies it by webhook, it
+pulls the commit, installs, builds and restarts. One deploy runs at a time; extra pushes
+queue. You can also hit **Redeploy** in the site dashboard.
+
+### Things worth knowing
+
+- **Cold starts.** Hostinger stops an app's process after a quiet period and starts it
+  again on the next request, so the first hit after an idle spell is slower. Every page
+  here is pre-rendered static HTML, which keeps that as short as it can be.
+- **Build limits.** Install and build each get 15 minutes — this project builds in well
+  under one.
+- **If the deploy fails with a missing standalone build**, add
+  `NEXT_OUTPUT_STANDALONE=true` to the environment variables. It switches
+  [`next.config.ts`](next.config.ts) to Next's standalone output. It is off by default
+  because `npm start` refuses to run against a standalone build, which would break local
+  testing.
+- **[`server.js`](server.js) is not used by Hostinger's Next.js flow** — it ignores the
+  entry file and starts Next itself. It is kept for any other host that wants a plain
+  `.js` entry point, and it honours `PORT`.
+
+> **Why the build tools are in `dependencies` and not `devDependencies`:** many hosts run
+> `npm install` with `NODE_ENV=production`, which skips `devDependencies` entirely and
+> makes the build fail with a missing-Tailwind error. Keeping `tailwindcss`,
+> `@tailwindcss/postcss` and `typescript` in `dependencies` removes that whole class of
+> deploy failure. It costs nothing at runtime.
 
 > **Why the build tools are in `dependencies` and not `devDependencies`:** many hosts run
 > `npm install` with `NODE_ENV=production`, which skips `devDependencies` entirely and
@@ -238,7 +277,7 @@ CONTACT_WEBHOOK_URL=        # optional, see above
 
 ### Pointing the domain
 
-In hPanel, point `yandme.in` (and `www.yandme.in`) at the Node.js app and enable the
+In hPanel, point `yandm.in` (and `www.yandm.in`) at the Node.js app and enable the
 free SSL certificate. `NEXT_PUBLIC_SITE_URL` must match the final domain exactly,
 including `https://` and no trailing slash — canonical URLs, the sitemap and the
 social preview cards are all built from it.

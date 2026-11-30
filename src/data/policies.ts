@@ -1,5 +1,5 @@
 /* ==================================================================
- *  Y&ME - CUSTOMER POLICIES
+ *  Y & ME - CUSTOMER POLICIES
  *  ------------------------------------------------------------------
  *  Plain starting drafts for the three pages every commercial store
  *  needs. Edit the wording to match how you actually operate, and

@@ -361,7 +361,7 @@ function composeImage(relPath, width, height, opts = {}) {
   const captionScale = Math.max(1, Math.round(Math.min(width, height) / 230));
 
   // Wordmark, optically centred
-  const wordmark = opts.wordmark ?? 'Y&ME';
+  const wordmark = opts.wordmark ?? 'Y & ME';
   const wordmarkY = Math.round(height / 2 - GLYPH_H * wordmarkScale * 0.85);
   drawCenteredText(canvas, wordmark, {
     y: wordmarkY,
@@ -430,7 +430,7 @@ function composeIcon(size) {
   drawFrame(canvas, unit * 4, PAPER, 0.2, Math.max(1, Math.round(unit * 0.8)));
   const scale = Math.max(1, Math.round(size / 26));
   const y = Math.round((size - GLYPH_H * scale) / 2);
-  drawCenteredText(canvas, 'Y&M', {
+  drawCenteredText(canvas, 'YM', {
     y,
     scale,
     tracking: 2,
@@ -451,7 +451,7 @@ function composeOg() {
     lightFrom: 0.24,
   });
   drawFrame(canvas, 26, INK, 0.16, 2);
-  drawCenteredText(canvas, 'Y&ME', {
+  drawCenteredText(canvas, 'Y & ME', {
     y: 212,
     scale: 16,
     tracking: 4,
@@ -466,7 +466,7 @@ function composeOg() {
     colour: INK,
     alpha: 0.62,
   });
-  drawCenteredText(canvas, 'yandme.in', {
+  drawCenteredText(canvas, 'yandm.in', {
     y: 470,
     scale: 3,
     tracking: 5,

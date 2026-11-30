@@ -5,6 +5,15 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   compress: true,
 
+  // Hostinger starts Next.js apps via the standalone server. If a deploy
+  // fails with a missing-standalone-build error, set
+  // NEXT_OUTPUT_STANDALONE=true in hPanel -> Environment variables.
+  // It is opt-in because `next start` (and so `npm start`) refuses to run
+  // against a standalone build, which would break local testing.
+  ...(process.env.NEXT_OUTPUT_STANDALONE === 'true'
+    ? { output: 'standalone' as const }
+    : {}),
+
   images: {
     // Modern formats first - Next/sharp converts the placeholder PNGs (and any
     // JPGs you drop in later) on the fly.
