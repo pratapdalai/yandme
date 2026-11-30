@@ -111,3 +111,21 @@ export const newsletterSubscribers = mysqlTable(
 
 export type NewsletterSubscriber = typeof newsletterSubscribers.$inferSelect;
 export type NewNewsletterSubscriber = typeof newsletterSubscribers.$inferInsert;
+
+/**
+ * When each background job last ran.
+ *
+ * Hostinger stops the app process when it is idle, so there is nowhere
+ * for a long-running timer to live. Jobs are therefore run
+ * opportunistically on requests that care about their result, and this
+ * table is what stops them running on every single one.
+ */
+export const jobRuns = mysqlTable('job_runs', {
+  name: varchar('name', { length: 60 }).primaryKey(),
+  lastRunAt: datetime('last_run_at', { mode: 'date' })
+    .notNull()
+    .default(sql`CURRENT_TIMESTAMP`),
+  lastResult: json('last_result'),
+});
+
+export type JobRun = typeof jobRuns.$inferSelect;

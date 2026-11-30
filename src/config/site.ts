@@ -46,8 +46,14 @@ export const site = {
     freeShippingThresholdPaise: 300_000,
     /** Flat charge below the threshold, in paise. 12000 = Rs 120. */
     shippingFlatPaise: 12_000,
-    /** How long a cart may hold stock before the reservation lapses. */
-    cartReservationMinutes: 60,
+    /**
+     * How long an unpaid order keeps its stock held. After this the
+     * hold lapses, the sizes go back on sale and the order is marked
+     * expired - it is not deleted, so the record survives.
+     */
+    unpaidOrderHoldHours: 48,
+    /** Abandoned baskets are deleted after this many days. */
+    abandonedCartDays: 30,
   },
 
   /**

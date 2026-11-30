@@ -29,6 +29,13 @@
       "when": 1796054267802,
       "tag": "0003_careless_big_bertha",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "5",
+      "when": 1796055464194,
+      "tag": "0004_solid_loners",
+      "breakpoints": true
     }
   ]
 }

@@ -21,6 +21,7 @@ import {
 import { site } from '@/config/site';
 import { RECENT_ORDERS_COOKIE } from '@/lib/order-cookies';
 import { calculateTotals, getCart } from '@/lib/cart';
+import { runMaintenanceQuietly } from '@/lib/maintenance';
 import {
   buildTaxLines,
   isIndianState,
@@ -70,6 +71,11 @@ export async function placeOrder(
   if (!isValidPincode(pincode)) {
     return { error: 'A PIN code is six digits and cannot start with zero.' };
   }
+
+  /* Release anything held by orders that were never paid for, before
+   * we look at what is available. An expired hold may be on the very
+   * size this buyer wants. */
+  await runMaintenanceQuietly();
 
   /* ---- price the basket from the database ------------------------ */
 

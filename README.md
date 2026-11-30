@@ -314,6 +314,40 @@ not wait for the five-minute refresh.
 
 ---
 
+## Housekeeping
+
+Placing an order holds stock. Something has to let go of that hold when the
+order is never paid for, or the shop slowly loses the ability to sell those
+sizes.
+
+`src/lib/maintenance.ts` does three things:
+
+- **Releases stock from unpaid orders** older than `unpaidOrderHoldHours`
+  (48 by default, in `src/config/site.ts`). The order is marked `expired` and
+  kept — the record of what someone tried to buy is worth having, and a
+  customer who turns up later with the money should still find it. A **paid**
+  order keeps its stock however long dispatch takes.
+- **Deletes abandoned baskets** after `abandonedCartDays`.
+- **Clears expired admin sessions.**
+
+It runs **opportunistically** — when an order is placed, and when the admin
+overview is opened — throttled to once every ten minutes by the `job_runs`
+table. There is no timer inside the app because Hostinger stops the process
+when it is idle, so a timer has nowhere to live.
+
+On a quiet shop nothing triggers it, so point an hourly cron at the endpoint.
+**hPanel → Advanced → Cron Jobs:**
+
+```bash
+curl -fsS -X POST https://yandm.in/api/maintenance   -H "x-maintenance-secret: YOUR_SECRET"
+```
+
+Set `MAINTENANCE_SECRET`, or leave it unset and it reuses `REVALIDATE_SECRET`.
+Without either, the endpoint refuses every request — an open endpoint that
+writes to the database is not something to leave lying around.
+
+---
+
 ## Deploying to Hostinger
 
 The Unlimited Web Hosting plan on `yandm.in` supports Node.js web apps, and Hostinger

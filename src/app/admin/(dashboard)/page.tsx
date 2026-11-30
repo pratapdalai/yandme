@@ -12,6 +12,7 @@ import {
   products,
 } from '@/db/schema';
 import { formatPrice } from '@/lib/format';
+import { runMaintenanceQuietly } from '@/lib/maintenance';
 
 export const metadata = { title: 'Overview' };
 
@@ -19,6 +20,9 @@ export const metadata = { title: 'Overview' };
 const LOW_STOCK = 2;
 
 export default async function AdminOverview() {
+  // So the stock figures on this page are not quietly wrong.
+  await runMaintenanceQuietly();
+
   const [
     activeProducts,
     draftProducts,
