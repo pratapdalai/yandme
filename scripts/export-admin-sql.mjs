@@ -57,9 +57,16 @@ ON DUPLICATE KEY UPDATE
   \`updated_at\` = UTC_TIMESTAMP();`,
 );
 
+/* Everything after the statement is a comment too.
+ *
+ * It was not, and pasting the whole output into phpMyAdmin made it try
+ * to run "Password: ..." as SQL. Output that is meant to be pasted
+ * somewhere has to be valid in its entirety, not just in the part the
+ * author was thinking about. */
 console.log(`\n-- Sign in at /admin/login as ${email}`);
-console.log(`\n   Password: ${password}\n`);
-console.log(
-  'Shown once and not recoverable - the SQL above contains only the hash.\n' +
-    'Put it in your password manager now.',
-);
+console.log(`-- Password: ${password}`);
+console.log('-- Shown once and not recoverable - the SQL above holds only');
+console.log('-- the hash. Put it in your password manager now.');
+
+// Printed on stderr so it stays out of a redirect into a .sql file.
+console.error(`\nPassword: ${password}\n`);
