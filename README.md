@@ -471,12 +471,32 @@ You do not set an install command or a start command. Hostinger runs `npm instal
 itself, then your build command, then starts the Next.js server for you.
 
 **Environment variables** (hPanel → Environment variables — they persist across
-deploys):
+deploys). Set these **before the first build**: product and collection pages are
+pre-rendered from the catalogue, so the build fails without a database.
 
 ```
 NEXT_PUBLIC_SITE_URL=https://yandm.in
+DATABASE_URL=mysql://user:password@localhost:3306/dbname
+UPLOAD_DIR=/home/<your-user>/domains/yandm.in/uploads
+REVALIDATE_SECRET=<long random string>
+SECRETS_KEY=<32 random bytes, base64 — see "How payment secrets are handled">
 CONTACT_WEBHOOK_URL=        # optional, see "The contact form" above
 ```
+
+The database can also be given as the separate `DB_HOST`, `DB_PORT`, `DB_NAME`,
+`DB_USER` and `DB_PASSWORD` variables, which is the form Hostinger's database
+screen and its own setup guide hand you. `DATABASE_URL` wins when both are set.
+
+> `localhost` is correct here — the app runs on the same machine as the
+> database. It also means the database is **not** reachable from your own
+> computer, which is why the schema goes in through phpMyAdmin below.
+
+### Do not upload files by hand
+
+Hostinger's File Manager shows a `DO_NOT_UPLOAD_HERE` marker beside
+`public_html` for a reason: a Node.js app does not live there, and uploading a
+copy by hand throws away automatic deploys. Connect this repository instead —
+then every push to `main` rebuilds the site.
 
 ### Getting the schema into the production database
 
