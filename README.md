@@ -182,24 +182,60 @@ to the real pixel size of your file so the page never jumps while loading, and s
 ## The contact form
 
 The form at `/contact` and the newsletter box in the footer both post to
-`src/app/api/contact/route.ts`.
+`src/app/api/contact/route.ts`, which **writes to the database** — the `enquiries` and
+`newsletter_subscribers` tables.
 
-Out of the box, submissions are **written to the server log** — you can read them in
-hPanel under your Node.js app's logs. That works, but it is not something you want to
-check by hand.
+Read them in phpMyAdmin (hPanel → Databases), or:
 
-To have them emailed to you, set one environment variable:
+```sql
+SELECT created_at, name, email, phone, topic, message
+FROM enquiries WHERE status = 'new' ORDER BY created_at DESC;
+```
+
+Re-subscribing an address that had opted out updates the existing row rather than
+creating a second one, and records the new consent timestamp.
+
+To *also* get an email when something arrives, set one environment variable:
 
 ```
 CONTACT_WEBHOOK_URL=https://formspree.io/f/xxxxxxxx
 ```
 
-Any endpoint that accepts a JSON POST works — Formspree, Make, Zapier, n8n. Set it in
-hPanel under **Node.js → Environment variables**, or in `.env.local` for local work.
-See [`.env.example`](.env.example).
+Any endpoint that accepts a JSON POST works — Formspree, Make, Zapier, n8n. The
+database stays the source of truth; the webhook is only a notification.
 
-The route already validates input, rejects bots with a honeypot field, and rate-limits
-to six submissions per IP per ten minutes.
+If the database is unreachable **and** no webhook is configured, the route answers
+with a 502 and tells the customer to use WhatsApp instead, rather than claiming a
+message was received that nobody will ever read. The full submission is written to the
+server log in that case, so it can still be recovered.
+
+The route validates input, rejects bots with a honeypot field, normalises email
+addresses to lowercase, and rate-limits to six submissions per IP per ten minutes.
+
+---
+
+## The database
+
+MariaDB/MySQL, accessed with [Drizzle](https://orm.drizzle.team). The schema lives in
+`src/db/schema/` and the full design — including the phases still to be built — is in
+[docs/DATA-MODEL.md](docs/DATA-MODEL.md).
+
+```bash
+npm run db:generate   # turn schema changes into a .sql file in /drizzle
+npm run db:migrate    # apply pending migrations
+npm run db:studio     # browse the data in a local UI
+```
+
+`db:migrate` is deliberately plain JavaScript using only runtime dependencies, so it
+also runs on the production server where `drizzle-kit` is not installed.
+
+**Local development** uses a MariaDB on `127.0.0.1:3306`. **Production** uses the
+database you create in hPanel → Databases → MySQL; put its connection string in
+hPanel → Environment variables as `DATABASE_URL`, and add `DATABASE_SSL=true` if the
+connection is made over the network.
+
+> **Back up before migrating.** Take an export from hPanel before running
+> `db:migrate` against production.
 
 ---
 
@@ -304,12 +340,19 @@ social preview cards are all built from it.
 ## Project layout
 
 ```
+docs/
+  DATA-MODEL.md       the full database design, phase by phase
+drizzle/              generated migration SQL - commit these
 public/
   fonts/              self-hosted Cormorant Garamond + Jost
   images/             all site imagery
 scripts/
   generate-placeholders.mjs
+  migrate.mjs         applies pending migrations
 src/
+  db/
+    client.ts         pooled connection
+    schema/           table definitions
   app/                pages and routes (App Router)
     api/contact/      the contact + newsletter endpoint
     collections/      /collections/<category>
