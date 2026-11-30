@@ -266,6 +266,54 @@ connection is made over the network.
 
 ---
 
+## The admin area
+
+Sign in at **`/admin/login`**. It is `noindex` and gated on every request.
+
+Create the first account:
+
+```bash
+npm run admin:create -- you@example.com "Your Name" --role owner
+```
+
+It prints a generated password **once** — put it straight into a password
+manager. Run the same command again for an existing address to reset that
+password, which also signs that account out everywhere.
+
+What is in there:
+
+| Page | What it does |
+| --- | --- |
+| `/admin` | Counts, stock value, and every size running low |
+| `/admin/products` | All pieces with price, sizes, stock and status |
+| `/admin/products/<handle>` | Edit title, summary, status, badge, featured, and the price and stock of each size |
+| `/admin/enquiries` | Contact form inbox, markable new/replied/closed, plus the mailing list |
+
+Saving a product pushes the change to the live shop within seconds — it does
+not wait for the five-minute refresh.
+
+### How it is secured
+
+- **Passwords**: scrypt from Node's standard library, 32 MiB per hash, with the
+  parameters stored inside the hash so they can be raised later without
+  invalidating anyone's password. (`docs/DATA-MODEL.md` says argon2id; every
+  argon2 package for Node is a native module, and a native build failing on
+  shared hosting means a failed deploy. scrypt is on OWASP's acceptable list
+  and ships with Node.)
+- **Sessions** live in the database. Only a SHA-256 of the cookie is stored, so
+  reading the table does not let anyone mint a working cookie.
+- **Two gates.** `src/proxy.ts` runs on the edge and can only check that a
+  cookie exists — a forged one passes it. The real check resolves the token
+  against the database on every request, in the dashboard layout. Every server
+  action re-checks the session too, because an action is a public endpoint and
+  is not protected by the layout that rendered its form.
+- **Lockout** after 8 failed attempts, for 15 minutes. Failures always return
+  the same message, so the form never reveals whether an address exists.
+- **Audit log**: logins, failed logins and product edits are recorded with who
+  and when.
+
+---
+
 ## Deploying to Hostinger
 
 The Unlimited Web Hosting plan on `yandm.in` supports Node.js web apps, and Hostinger
