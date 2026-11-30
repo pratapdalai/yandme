@@ -7,9 +7,11 @@ import {
   categories,
   inventoryItems,
   inventoryLevels,
+  productImages,
   productVariants,
   products,
 } from '@/db/schema';
+import { ImageManager } from './ImageManager';
 import { ProductEditor } from './ProductEditor';
 
 export const metadata = { title: 'Edit product' };
@@ -30,6 +32,12 @@ export default async function AdminProductPage({
 
   const row = rows[0];
   if (!row) notFound();
+
+  const imageRows = await db
+    .select()
+    .from(productImages)
+    .where(eq(productImages.productId, row.product.id))
+    .orderBy(asc(productImages.position));
 
   const variants = await db
     .select({
@@ -92,6 +100,21 @@ export default async function AdminProductPage({
           backorder: variant.inventoryPolicy === 'continue',
         }))}
       />
+
+      <div className="mt-12 border-t border-line/70 pt-10">
+        <ImageManager
+          handle={row.product.handle}
+          images={imageRows.map((image) => ({
+            id: image.id,
+            path: image.path,
+            alt: image.alt ?? '',
+            position: image.position,
+            // Seeded placeholders live in /public and are shared, so
+            // they are only detached, never deleted from disk.
+            isPlaceholder: !image.path.startsWith('/uploads/'),
+          }))}
+        />
+      </div>
     </div>
   );
 }

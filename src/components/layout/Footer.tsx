@@ -113,6 +113,12 @@ export function Footer() {
             &copy; {year} {site.legalName}. All rights reserved.
           </p>
           <p className="flex items-center gap-4">
+            <Link href="/admin/login" className="link-sweep" rel="nofollow">
+              Staff sign in
+            </Link>
+            <span aria-hidden="true" className="text-line">
+              &middot;
+            </span>
             <span>{site.tagline}</span>
             <span aria-hidden="true" className="text-line">
               &middot;

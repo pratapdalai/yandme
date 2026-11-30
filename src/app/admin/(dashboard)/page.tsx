@@ -4,6 +4,7 @@ import { and, count, eq, isNull, lte, sql } from 'drizzle-orm';
 import { db } from '@/db/client';
 import {
   enquiries,
+  orders,
   inventoryItems,
   inventoryLevels,
   newsletterSubscribers,
@@ -25,6 +26,8 @@ export default async function AdminOverview() {
     subscribers,
     lowStock,
     stockValue,
+    openOrders,
+    unpaidOrders,
   ] = await Promise.all([
     db
       .select({ n: count() })
@@ -84,9 +87,17 @@ export default async function AdminOverview() {
         productVariants,
         eq(productVariants.id, inventoryItems.variantId),
       ),
+
+    db.select({ n: count() }).from(orders).where(eq(orders.status, 'open')),
+    db
+      .select({ n: count() })
+      .from(orders)
+      .where(eq(orders.financialStatus, 'pending')),
   ]);
 
   const tiles = [
+    { label: 'Open orders', value: openOrders[0]?.n ?? 0, href: '/admin/orders?status=open' },
+    { label: 'Awaiting payment', value: unpaidOrders[0]?.n ?? 0, href: '/admin/orders' },
     { label: 'Active products', value: activeProducts[0]?.n ?? 0, href: '/admin/products' },
     { label: 'Drafts', value: draftProducts[0]?.n ?? 0, href: '/admin/products' },
     { label: 'New enquiries', value: newEnquiries[0]?.n ?? 0, href: '/admin/enquiries' },
@@ -97,7 +108,7 @@ export default async function AdminOverview() {
     <div>
       <h1 className="font-display text-[2rem]">Overview</h1>
 
-      <div className="mt-8 grid gap-px overflow-hidden border border-line/70 bg-line/70 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mt-8 grid gap-px overflow-hidden border border-line/70 bg-line/70 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
         {tiles.map((tile) => (
           <Link
             key={tile.label}

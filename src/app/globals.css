@@ -80,8 +80,8 @@
   --color-bone: #f3eee7;
   --color-sand: #e8e0d5;
   --color-line: #ded5c9;
-  --color-stone: #6f6a61;
-  --color-graphite: #4a4742;
+  --color-stone: #645f57;
+  --color-graphite: #3a3833;
   --color-ink: #1c1b19;
   --color-noir: #121110;
 
@@ -129,9 +129,9 @@
     background-color: var(--color-porcelain);
     color: var(--color-ink);
     font-family: var(--font-sans);
-    font-weight: 300;
+    font-weight: 400;
     font-size: 0.9375rem;
-    line-height: 1.7;
+    line-height: 1.65;
     letter-spacing: 0.01em;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -144,7 +144,7 @@
   h3,
   h4 {
     font-family: var(--font-display);
-    font-weight: 300;
+    font-weight: 400;
     letter-spacing: -0.01em;
     line-height: 1.08;
     text-wrap: balance;
@@ -244,7 +244,7 @@
   /* Small letterspaced label used throughout */
   .eyebrow {
     font-size: 0.6875rem;
-    font-weight: 400;
+    font-weight: 500;
     letter-spacing: 0.22em;
     text-transform: uppercase;
     line-height: 1;

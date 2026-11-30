@@ -50,6 +50,34 @@ export const site = {
     cartReservationMinutes: 60,
   },
 
+  /**
+   * The four promises shown beside the goods. Edit the words here; the
+   * icon is chosen by `icon` from a fixed set (truck, return, shield,
+   * scissors) so the strip cannot be given an icon that does not exist.
+   */
+  trustPoints: [
+    {
+      icon: 'truck',
+      title: 'Free shipping over ₹3,000',
+      body: 'Across India, dispatched in 3–5 days',
+    },
+    {
+      icon: 'return',
+      title: '7-day easy returns',
+      body: 'Unworn, tags intact, picked up from you',
+    },
+    {
+      icon: 'shield',
+      title: 'Secure payment',
+      body: 'UPI, cards and net banking',
+    },
+    {
+      icon: 'scissors',
+      title: 'Made in small batches',
+      body: 'Cut and finished at our studio',
+    },
+  ],
+
   /* ---------------------------------------------------------------- */
   /*  CONTACT - TODO: replace all three with the real details         */
   /* ---------------------------------------------------------------- */
