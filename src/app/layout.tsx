@@ -10,6 +10,7 @@ import { ServiceWorkerRegistrar } from '@/components/pwa/ServiceWorkerRegistrar'
 import { JsonLd } from '@/components/seo/JsonLd';
 import { site } from '@/config/site';
 import { getCategories } from '@/db/queries/catalogue';
+import { getCartCount } from '@/lib/cart';
 import { organizationJsonLd, websiteJsonLd } from '@/lib/seo';
 
 export const metadata: Metadata = {
@@ -97,7 +98,10 @@ export const viewport: Viewport = {
 export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  const categories = await getCategories();
+  const [categories, cartCount] = await Promise.all([
+    getCategories(),
+    getCartCount(),
+  ]);
 
   return (
     <html lang="en-IN">
@@ -127,7 +131,7 @@ export default async function RootLayout({
         </a>
 
         <AnnouncementBar />
-        <Header categories={categories} />
+        <Header categories={categories} cartCount={cartCount} />
 
         <main id="main">{children}</main>
 

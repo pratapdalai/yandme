@@ -9,6 +9,7 @@ import {
   CloseIcon,
   InstagramIcon,
   MenuIcon,
+  BagIcon,
   SearchIcon,
   WhatsAppIcon,
 } from '@/components/ui/Icons';
@@ -19,7 +20,13 @@ import { generalEnquiryLink } from '@/lib/whatsapp';
 /** Routes where the hero sits behind a transparent header. */
 const OVERLAY_ROUTES = new Set(['/', '/lookbook']);
 
-export function Header({ categories }: { categories: CategoryView[] }) {
+export function Header({
+  categories,
+  cartCount,
+}: {
+  categories: CategoryView[];
+  cartCount: number;
+}) {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -147,15 +154,22 @@ export function Header({ categories }: { categories: CategoryView[] }) {
               <InstagramIcon className="h-[1.1rem] w-[1.1rem]" />
             </a>
 
-            <a
-              href={generalEnquiryLink()}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="-mr-2 inline-flex h-11 w-11 items-center justify-center transition-opacity duration-500 hover:opacity-60 lg:hidden"
-              aria-label="Message us on WhatsApp"
+            <Link
+              href="/cart"
+              className="relative -mr-2 inline-flex h-11 w-11 items-center justify-center transition-opacity duration-500 hover:opacity-60 lg:mr-0"
+              aria-label={
+                cartCount > 0
+                  ? `Your bag, ${cartCount} item${cartCount === 1 ? '' : 's'}`
+                  : 'Your bag'
+              }
             >
-              <WhatsAppIcon className="h-[1.15rem] w-[1.15rem]" />
-            </a>
+              <BagIcon className="h-[1.15rem] w-[1.15rem]" />
+              {cartCount > 0 && (
+                <span className="absolute right-1 top-1.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-sienna px-1 text-[0.625rem] leading-none text-porcelain">
+                  {cartCount > 9 ? '9+' : cartCount}
+                </span>
+              )}
+            </Link>
 
             <a
               href={generalEnquiryLink()}

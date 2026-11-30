@@ -78,6 +78,15 @@ export function FilterIcon(props: IconProps) {
   );
 }
 
+export function BagIcon(props: IconProps) {
+  return (
+    <svg {...svgProps(props)}>
+      <path d="M4.5 7.5h15l-1.1 12.2a1.5 1.5 0 01-1.5 1.3H7.1a1.5 1.5 0 01-1.5-1.3z" />
+      <path d="M8.75 10V6.75a3.25 3.25 0 016.5 0V10" />
+    </svg>
+  );
+}
+
 export function SearchIcon(props: IconProps) {
   return (
     <svg {...svgProps(props)}>

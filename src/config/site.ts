@@ -29,6 +29,28 @@ export const site = {
   location: 'Bhubaneswar, Odisha, India',
 
   /* ---------------------------------------------------------------- */
+  /*  Commerce                                                        */
+  /* ---------------------------------------------------------------- */
+
+  commerce: {
+    /**
+     * The state you are registered in. This decides the GST split on
+     * every order: shipping within this state produces CGST + SGST,
+     * anywhere else produces IGST. Changing it does NOT alter existing
+     * invoices - the split is stored on the order when it is placed.
+     */
+    sellerState: 'Odisha',
+    /** TODO: your GSTIN, once registered. Printed on invoices. */
+    gstin: '',
+    /** Free shipping at or above this, in paise. 300000 = Rs 3,000. */
+    freeShippingThresholdPaise: 300_000,
+    /** Flat charge below the threshold, in paise. 12000 = Rs 120. */
+    shippingFlatPaise: 12_000,
+    /** How long a cart may hold stock before the reservation lapses. */
+    cartReservationMinutes: 60,
+  },
+
+  /* ---------------------------------------------------------------- */
   /*  CONTACT - TODO: replace all three with the real details         */
   /* ---------------------------------------------------------------- */
 

@@ -1,13 +1,41 @@
 'use client';
 
 import Link from 'next/link';
-import { useRef, useState } from 'react';
+import { useActionState, useRef, useState } from 'react';
+import { useFormStatus } from 'react-dom';
+
+import { addToCart, type CartActionState } from '@/app/cart/actions';
 
 import { WhatsAppIcon } from '@/components/ui/Icons';
 import type { ProductView, Size } from '@/db/queries/catalogue';
 import { formatPrice } from '@/lib/format';
 import { productOrderLink, sizeHelpLink, whatsappLink } from '@/lib/whatsapp';
 import { site } from '@/config/site';
+
+function AddToBagButton({
+  disabled,
+  onGuard,
+}: {
+  disabled: boolean;
+  onGuard: () => boolean;
+}) {
+  const { pending } = useFormStatus();
+  return (
+    <button
+      type="submit"
+      onClick={(event) => {
+        // Block the submit rather than the server rejecting it, so the
+        // size selector can scroll itself into view and say why.
+        if (!onGuard()) event.preventDefault();
+      }}
+      disabled={pending}
+      aria-disabled={disabled}
+      className="btn btn-solid w-full"
+    >
+      {pending ? 'Adding…' : 'Add to bag'}
+    </button>
+  );
+}
 
 export function ProductPurchase({ product }: { product: ProductView }) {
   // Only sizes that can actually be bought count. If exactly one is
@@ -18,6 +46,14 @@ export function ProductPurchase({ product }: { product: ProductView }) {
   );
   const [needsSize, setNeedsSize] = useState(false);
   const sizeGroupRef = useRef<HTMLDivElement>(null);
+  const [bagState, bagAction] = useActionState<CartActionState, FormData>(
+    addToCart,
+    {},
+  );
+
+  const selectedVariant = product.variants.find(
+    (variant) => variant.size === size,
+  );
 
   const restockLink = whatsappLink(
     `Hi ${site.name}! Is the ${product.name} (${product.sku}) coming back in stock?`,
@@ -108,8 +144,44 @@ export function ProductPurchase({ product }: { product: ProductView }) {
         )}
       </div>
 
-      {/* Order */}
+      {/* Buy */}
       <div className="mt-8 space-y-3">
+        {product.inStock && (
+          <form action={bagAction}>
+            <input
+              type="hidden"
+              name="variantId"
+              value={selectedVariant?.id ?? ''}
+            />
+            <AddToBagButton
+              disabled={!selectedVariant}
+              onGuard={() => {
+                if (selectedVariant) return true;
+                setNeedsSize(true);
+                sizeGroupRef.current?.scrollIntoView({
+                  behavior: 'smooth',
+                  block: 'center',
+                });
+                return false;
+              }}
+            />
+          </form>
+        )}
+
+        {bagState.error && (
+          <p role="alert" className="text-[0.8125rem] text-[#b4432c]">
+            {bagState.error}
+          </p>
+        )}
+        {bagState.added && (
+          <p role="status" className="flex flex-wrap items-center gap-2 text-[0.8125rem] text-graphite">
+            <span>{bagState.added} is in your bag.</span>
+            <Link href="/cart" className="link-quiet text-sienna">
+              View bag
+            </Link>
+          </p>
+        )}
+
         {product.inStock ? (
           <a
             href={productOrderLink(product, size)}
