@@ -9,10 +9,19 @@ import {
   WhatsAppIcon,
 } from '@/components/ui/Icons';
 import { footerNav, site } from '@/config/site';
-import { generalEnquiryLink } from '@/lib/whatsapp';
+import {
+  instagramUrl,
+  whatsappLinkFor,
+  type SiteSettings,
+} from '@/lib/settings';
 
-export function Footer() {
+export function Footer({ settings }: { settings: SiteSettings }) {
   const year = new Date().getFullYear();
+  const whatsapp = whatsappLinkFor(
+    settings.whatsappNumber,
+    `Hi ${settings.brandName}! I'd like to ask about a piece.`,
+  );
+  const instagram = instagramUrl(settings.instagramHandle);
 
   return (
     <footer className="border-t border-line/70 bg-bone/60">
@@ -20,7 +29,7 @@ export function Footer() {
         {/* Newsletter + wordmark */}
         <div className="grid gap-12 py-16 lg:grid-cols-[1.1fr_1fr] lg:gap-20 lg:py-14">
           <div>
-            <Logo asLink={false} className="text-ink" />
+            <Logo asLink={false} className="text-ink" name={settings.brandName} />
             <p className="font-display mt-4 max-w-sm text-[1.375rem] leading-[1.3] text-graphite">
               New pieces, in small numbers, told first to the people on this
               list.
@@ -57,7 +66,7 @@ export function Footer() {
         {/* Contact strip */}
         <div className="grid gap-6 border-t border-line/70 py-10 sm:grid-cols-2 lg:grid-cols-4">
           <a
-            href={generalEnquiryLink()}
+            href={whatsapp}
             target="_blank"
             rel="noopener noreferrer"
             className="group flex items-start gap-3"
@@ -66,13 +75,13 @@ export function Footer() {
             <span>
               <span className="eyebrow block text-stone">WhatsApp</span>
               <span className="mt-1 block text-[0.875rem] text-graphite transition-colors duration-500 group-hover:text-sienna">
-                {site.whatsapp.display}
+                {settings.whatsappDisplay}
               </span>
             </span>
           </a>
 
           <a
-            href={site.instagram.url}
+            href={instagram}
             target="_blank"
             rel="noopener noreferrer"
             className="group flex items-start gap-3"
@@ -81,17 +90,17 @@ export function Footer() {
             <span>
               <span className="eyebrow block text-stone">Instagram</span>
               <span className="mt-1 block text-[0.875rem] text-graphite transition-colors duration-500 group-hover:text-sienna">
-                @{site.instagram.handle}
+                @{settings.instagramHandle}
               </span>
             </span>
           </a>
 
-          <a href={`mailto:${site.email}`} className="group flex items-start gap-3">
+          <a href={`mailto:${settings.email}`} className="group flex items-start gap-3">
             <MailIcon className="mt-0.5 h-4 w-4 shrink-0 text-stone" />
             <span>
               <span className="eyebrow block text-stone">Email</span>
               <span className="mt-1 block text-[0.875rem] text-graphite transition-colors duration-500 group-hover:text-sienna">
-                {site.email}
+                {settings.email}
               </span>
             </span>
           </a>
@@ -101,7 +110,7 @@ export function Footer() {
             <span>
               <span className="eyebrow block text-stone">Studio</span>
               <span className="mt-1 block text-[0.875rem] text-graphite">
-                {site.location}
+                {settings.location}
               </span>
             </span>
           </p>
@@ -110,7 +119,7 @@ export function Footer() {
         {/* Legal line */}
         <div className="flex flex-col gap-3 border-t border-line/70 py-8 text-[0.75rem] text-stone sm:flex-row sm:items-center sm:justify-between">
           <p>
-            &copy; {year} {site.legalName}. All rights reserved.
+            &copy; {year} {settings.brandName}. All rights reserved.
           </p>
           <p className="flex items-center gap-4">
             <Link href="/admin/login" className="link-sweep" rel="nofollow">
@@ -119,7 +128,7 @@ export function Footer() {
             <span aria-hidden="true" className="text-line">
               &middot;
             </span>
-            <span>{site.tagline}</span>
+            <span>{settings.tagline}</span>
             <span aria-hidden="true" className="text-line">
               &middot;
             </span>

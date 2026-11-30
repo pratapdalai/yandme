@@ -9,15 +9,19 @@ import { site } from '@/config/site';
 export function Logo({
   className = '',
   asLink = true,
+  name,
 }: {
   className?: string;
   asLink?: boolean;
+  /** Falls back to the configured default when not supplied. */
+  name?: string;
 }) {
+  const brand = name ?? site.name;
   const mark = (
     <span
       className={`font-display text-[1.6rem] leading-none tracking-[0.22em] sm:text-[1.75rem] ${className}`}
     >
-      {site.name}
+      {brand}
     </span>
   );
 
@@ -26,7 +30,7 @@ export function Logo({
   return (
     <Link
       href="/"
-      aria-label={`${site.name} - home`}
+      aria-label={`${brand} - home`}
       className="inline-block transition-opacity duration-500 hover:opacity-70"
     >
       {mark}

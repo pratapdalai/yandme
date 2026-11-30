@@ -9,7 +9,9 @@ import { WhatsAppFab } from '@/components/layout/WhatsAppFab';
 import { ServiceWorkerRegistrar } from '@/components/pwa/ServiceWorkerRegistrar';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { site } from '@/config/site';
+import { SettingsProvider } from '@/components/SettingsProvider';
 import { getCategories } from '@/db/queries/catalogue';
+import { getSettings } from '@/lib/settings';
 import { getCartCount } from '@/lib/cart';
 import { organizationJsonLd, websiteJsonLd } from '@/lib/seo';
 
@@ -98,9 +100,10 @@ export const viewport: Viewport = {
 export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  const [categories, cartCount] = await Promise.all([
+  const [categories, cartCount, settings] = await Promise.all([
     getCategories(),
     getCartCount(),
+    getSettings(),
   ]);
 
   return (
@@ -130,14 +133,16 @@ export default async function RootLayout({
           Skip to content
         </a>
 
-        <AnnouncementBar />
-        <Header categories={categories} cartCount={cartCount} />
+        <SettingsProvider value={settings}>
+          <AnnouncementBar />
+          <Header categories={categories} cartCount={cartCount} />
 
-        <main id="main">{children}</main>
+          <main id="main">{children}</main>
 
-        <Footer />
-        <WhatsAppFab />
-        <ServiceWorkerRegistrar />
+          <Footer settings={settings} />
+          <WhatsAppFab />
+          <ServiceWorkerRegistrar />
+        </SettingsProvider>
 
         <JsonLd data={organizationJsonLd()} />
         <JsonLd data={websiteJsonLd()} />

@@ -10,11 +10,55 @@ its style code, the chosen size and the price already written into the message.
 
 ## ⚠️ Do this before the site goes live
 
-Four placeholder values need replacing. They all live in **one file**:
-[`src/config/site.ts`](src/config/site.ts).
+Sign in and open **/admin/settings**. The WhatsApp number shipped with the
+site is a placeholder, and every "Order on WhatsApp" button goes nowhere until
+it is replaced. The settings page says so in red until you fix it.
 
-| What | Where | Currently |
-| --- | --- | --- |
+Everything on that page is stored in the database and takes effect within
+seconds — no developer, no deploy. [`src/config/site.ts`](src/config/site.ts)
+holds the **defaults**, which are used whenever the database has nothing to
+say, so an empty table still produces a working shop rather than a page of
+blanks.
+
+### What is editable from /admin/settings
+
+| | |
+| --- | --- |
+| Contact | WhatsApp number and how it is displayed, Instagram handle, email, studio location |
+| Brand | Name, tagline, description, the rotating announcement lines |
+| Promises | The four points shown beside the goods |
+| Shipping | Free-shipping threshold and the flat rate below it |
+| Tax | Registered state (decides CGST+SGST vs IGST) and GSTIN |
+| Payments | Razorpay key id, key secret, webhook secret, test/live mode |
+
+### How payment secrets are handled
+
+Three values with three sensitivities:
+
+- **Key id** is public — it is sent to the browser to open the checkout, so it
+  is stored as-is and shown in full.
+- **Key secret** can authorise refunds and read every payment.
+- **Webhook secret** proves a webhook really came from Razorpay. Without it,
+  anyone who finds the webhook URL could claim an order was paid.
+
+The last two are **encrypted with AES-256-GCM before they are stored** and are
+never sent to a browser — the admin shows only the last four characters. GCM is
+authenticated, so a tampered row fails to open rather than decrypting to
+something an attacker chose.
+
+The encryption key is `SECRETS_KEY` in the environment, deliberately **not** in
+the database — that separation is the entire point. Without it the app refuses
+to store a payment secret rather than storing one readable.
+
+```bash
+node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
+```
+
+Environment variables win over the database, so production can keep live keys
+in hPanel and out of the database entirely:
+`RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`.
+
+--- | --- | --- |
 | WhatsApp number | `site.whatsapp.number` and `site.whatsapp.display` | `919000000000` — **orders will not reach you until this is real** |
 | Instagram handle | `site.instagram.handle` | `yandm.in` |
 | Email address | `site.email` | `hello@yandm.in` |

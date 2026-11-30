@@ -15,6 +15,7 @@ const NAV = [
   { href: '/admin/products', label: 'Products', permission: null },
   { href: '/admin/enquiries', label: 'Enquiries', permission: null },
   { href: '/admin/team', label: 'Team', permission: 'team:manage' },
+  { href: '/admin/settings', label: 'Settings', permission: 'team:manage' },
 ] as const;
 
 export default async function DashboardLayout({

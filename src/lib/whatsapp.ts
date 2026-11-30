@@ -12,9 +12,10 @@ export function whatsappLink(message: string): string {
 export function productOrderMessage(
   product: ProductView,
   size?: Size | null,
+  brandName: string = site.name,
 ): string {
   const lines = [
-    `Hi ${site.name}! I'd like to order this piece:`,
+    `Hi ${brandName}! I'd like to order this piece:`,
     '',
     `• ${product.name}`,
     `• Style code: ${product.sku}`,

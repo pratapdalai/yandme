@@ -9,8 +9,8 @@ import { addToCart, type CartActionState } from '@/app/cart/actions';
 import { WhatsAppIcon } from '@/components/ui/Icons';
 import type { ProductView, Size } from '@/db/queries/catalogue';
 import { formatPrice } from '@/lib/format';
-import { productOrderLink, sizeHelpLink, whatsappLink } from '@/lib/whatsapp';
-import { site } from '@/config/site';
+import { useSettings, useWhatsAppLink } from '@/components/SettingsProvider';
+import { productOrderMessage } from '@/lib/whatsapp';
 
 function AddToBagButton({
   disabled,
@@ -50,14 +50,22 @@ export function ProductPurchase({ product }: { product: ProductView }) {
     addToCart,
     {},
   );
+  const settings = useSettings();
 
   const selectedVariant = product.variants.find(
     (variant) => variant.size === size,
   );
 
-  const restockLink = whatsappLink(
-    `Hi ${site.name}! Is the ${product.name} (${product.sku}) coming back in stock?`,
+  const wa = (message: string) =>
+    `https://wa.me/${settings.whatsappNumber.replace(/\D/g, '')}?text=${encodeURIComponent(message)}`;
+
+  const restockLink = wa(
+    `Hi ${settings.brandName}! Is the ${product.name} (${product.sku}) coming back in stock?`,
   );
+  const helpLink = wa(
+    `Hi ${settings.brandName}! Could you help me pick a size for the ${product.name} (${product.sku})?`,
+  );
+  const orderLink = wa(productOrderMessage(product, size, settings.brandName));
 
   /** Block the WhatsApp hand-off until a size is picked. */
   function guardSize(event: React.MouseEvent<HTMLAnchorElement>) {
@@ -184,7 +192,7 @@ export function ProductPurchase({ product }: { product: ProductView }) {
 
         {product.inStock ? (
           <a
-            href={productOrderLink(product, size)}
+            href={orderLink}
             target="_blank"
             rel="noopener noreferrer"
             onClick={guardSize}
@@ -206,7 +214,7 @@ export function ProductPurchase({ product }: { product: ProductView }) {
         )}
 
         <a
-          href={sizeHelpLink(product)}
+          href={helpLink}
           target="_blank"
           rel="noopener noreferrer"
           className="btn btn-outline w-full"
@@ -232,7 +240,7 @@ export function ProductPurchase({ product }: { product: ProductView }) {
           </div>
           {product.inStock ? (
             <a
-              href={productOrderLink(product, size)}
+              href={orderLink}
               target="_blank"
               rel="noopener noreferrer"
               onClick={guardSize}

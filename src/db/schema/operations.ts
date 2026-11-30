@@ -129,3 +129,27 @@ export const jobRuns = mysqlTable('job_runs', {
 });
 
 export type JobRun = typeof jobRuns.$inferSelect;
+
+/**
+ * Editable site settings.
+ *
+ * One row per setting, the value held as JSON so a string, a number and
+ * a list of trust points can all live here without a column each.
+ *
+ * src/config/site.ts stays as the DEFAULTS and the type shape; these
+ * rows override it. That means an empty table, or a database that
+ * cannot be reached during a build, still produces a working site
+ * rather than a blank one.
+ */
+export const settings = mysqlTable('settings', {
+  // Not "key": KEY is reserved in MySQL and only works while every
+  // query remembers to quote it.
+  settingKey: varchar('setting_key', { length: 60 }).primaryKey(),
+  value: json('value'),
+  updatedAt: datetime('updated_at', { mode: 'date' })
+    .notNull()
+    .default(sql`CURRENT_TIMESTAMP`),
+  updatedBy: varchar('updated_by', { length: 255 }),
+});
+
+export type Setting = typeof settings.$inferSelect;

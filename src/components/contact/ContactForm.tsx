@@ -3,7 +3,7 @@
 import { useState } from 'react';
 
 import { CheckIcon } from '@/components/ui/Icons';
-import { site } from '@/config/site';
+import { useSettings } from '@/components/SettingsProvider';
 
 type Status = 'idle' | 'sending' | 'sent' | 'error';
 
@@ -19,6 +19,7 @@ const TOPICS = [
 ];
 
 export function ContactForm() {
+  const { email: contactEmail } = useSettings();
   const [status, setStatus] = useState<Status>('idle');
   const [errors, setErrors] = useState<FieldErrors>({});
   const [serverMessage, setServerMessage] = useState('');
@@ -89,7 +90,7 @@ export function ContactForm() {
     } catch {
       setStatus('error');
       setServerMessage(
-        `Could not reach us just now. Please email ${site.email} instead.`,
+        `Could not reach us just now. Please email ${contactEmail} instead.`,
       );
     }
   }

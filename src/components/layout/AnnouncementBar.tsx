@@ -1,12 +1,12 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { site } from '@/config/site';
+import { useSettings } from '@/components/SettingsProvider';
 
 const ROTATE_MS = 5200;
 
 export function AnnouncementBar() {
-  const messages = site.announcements;
+  const messages = useSettings().announcements;
   const [index, setIndex] = useState(0);
 
   useEffect(() => {

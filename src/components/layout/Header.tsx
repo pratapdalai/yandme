@@ -13,9 +13,13 @@ import {
   SearchIcon,
   WhatsAppIcon,
 } from '@/components/ui/Icons';
-import { primaryNav, site } from '@/config/site';
+import { primaryNav } from '@/config/site';
+import {
+  useInstagramUrl,
+  useSettings,
+  useWhatsAppLink,
+} from '@/components/SettingsProvider';
 import type { CategoryView } from '@/db/queries/catalogue';
-import { generalEnquiryLink } from '@/lib/whatsapp';
 
 /** Routes where the hero sits behind a transparent header. */
 const OVERLAY_ROUTES = new Set(['/', '/lookbook']);
@@ -28,6 +32,11 @@ export function Header({
   cartCount: number;
 }) {
   const pathname = usePathname();
+  const settings = useSettings();
+  const instagram = useInstagramUrl();
+  const whatsapp = useWhatsAppLink(
+    `Hi ${settings.brandName}! I'd like to ask about a piece.`,
+  );
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -128,7 +137,7 @@ export function Header({
 
           {/* Centre: wordmark */}
           <div className="flex items-center justify-center">
-            <Logo />
+            <Logo name={settings.brandName} />
           </div>
 
           {/* Right: contact actions */}
@@ -145,11 +154,11 @@ export function Header({
             </button>
 
             <a
-              href={site.instagram.url}
+              href={instagram}
               target="_blank"
               rel="noopener noreferrer"
               className="hidden h-11 w-11 items-center justify-center transition-opacity duration-500 hover:opacity-60 sm:inline-flex"
-              aria-label={`${site.name} on Instagram`}
+              aria-label={`${settings.brandName} on Instagram`}
             >
               <InstagramIcon className="h-[1.1rem] w-[1.1rem]" />
             </a>
@@ -172,7 +181,7 @@ export function Header({
             </Link>
 
             <a
-              href={generalEnquiryLink()}
+              href={whatsapp}
               target="_blank"
               rel="noopener noreferrer"
               className={`eyebrow hidden items-center gap-2 border px-5 py-3 transition-colors duration-500 lg:inline-flex ${
@@ -247,7 +256,7 @@ export function Header({
                 <CloseIcon className="h-5 w-5" />
               </button>
               <div className="flex justify-center">
-                <Logo />
+                <Logo name={settings.brandName} />
               </div>
               <span className="w-11" />
             </div>
@@ -304,7 +313,7 @@ export function Header({
 
             <div className="mt-10 space-y-3 border-t border-line/60 pt-8">
               <a
-                href={generalEnquiryLink()}
+                href={whatsapp}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn btn-whatsapp w-full"
@@ -313,13 +322,13 @@ export function Header({
                 Order on WhatsApp
               </a>
               <a
-                href={site.instagram.url}
+                href={instagram}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn btn-outline w-full"
               >
                 <InstagramIcon className="h-4 w-4" />
-                @{site.instagram.handle}
+                @{settings.instagramHandle}
               </a>
             </div>
           </div>

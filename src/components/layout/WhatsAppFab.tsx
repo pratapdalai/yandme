@@ -4,7 +4,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 import { WhatsAppIcon } from '@/components/ui/Icons';
-import { generalEnquiryLink } from '@/lib/whatsapp';
+import { useSettings, useWhatsAppLink } from '@/components/SettingsProvider';
 
 /**
  * Floating WhatsApp action. Appears once the visitor has committed to
@@ -13,6 +13,10 @@ import { generalEnquiryLink } from '@/lib/whatsapp';
  */
 export function WhatsAppFab() {
   const pathname = usePathname();
+  const settings = useSettings();
+  const whatsapp = useWhatsAppLink(
+    `Hi ${settings.brandName}! I'd like to ask about a piece.`,
+  );
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -26,7 +30,7 @@ export function WhatsAppFab() {
 
   return (
     <a
-      href={generalEnquiryLink()}
+      href={whatsapp}
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Message us on WhatsApp"
