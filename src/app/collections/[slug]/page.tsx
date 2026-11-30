@@ -76,6 +76,7 @@ export default async function CollectionPage({
           { name: 'Shop', path: '/shop' },
           { name: category.label, path },
         ]}
+        compact
       />
 
       <Suspense fallback={null}>

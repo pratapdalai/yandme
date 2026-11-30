@@ -42,6 +42,7 @@ export default async function ShopPage() {
         title="Every piece"
         lede="Cut in small batches at our studio and finished by hand. Filter by what you need - we will do the rest on WhatsApp."
         crumbs={[{ name: 'Shop', path: '/shop' }]}
+        compact
       />
 
       {/* useSearchParams needs a boundary so the shell can still be static */}
@@ -63,10 +64,10 @@ function BrowserFallback() {
   return (
     <div className="shell pb-24">
       <div className="h-14 border-b border-line/70" />
-      <div className="grid gap-10 pt-10 lg:grid-cols-[14rem_1fr] lg:gap-12">
+      <div className="grid gap-10 pt-8 lg:grid-cols-[13rem_1fr] lg:gap-12">
         <div className="hidden lg:block" />
-        <div className="grid grid-cols-2 gap-x-4 gap-y-12 md:grid-cols-3 lg:gap-x-6">
-          {Array.from({ length: 6 }).map((_, index) => (
+        <div className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 lg:gap-x-6 xl:grid-cols-4">
+          {Array.from({ length: 8 }).map((_, index) => (
             <div key={index} className="animate-pulse">
               <div className="aspect-[3/4] bg-bone" />
               <div className="mt-4 h-4 w-2/3 bg-bone" />

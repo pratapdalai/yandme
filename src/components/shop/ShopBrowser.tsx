@@ -54,8 +54,14 @@ function FilterGroup({
   idPrefix: string;
 }) {
   return (
-    <fieldset className="border-t border-line/70 pt-6">
-      <legend className="eyebrow mb-4 text-stone">{legend}</legend>
+    <div
+      role="group"
+      aria-labelledby={`${idPrefix}-legend`}
+      className="border-t border-line/70 pt-6"
+    >
+      <p id={`${idPrefix}-legend`} className="eyebrow mb-4 text-stone">
+        {legend}
+      </p>
       <ul className="space-y-2.5">
         {options.map((option) => {
           const id = `${idPrefix}-${option.id}`;
@@ -99,7 +105,7 @@ function FilterGroup({
           );
         })}
       </ul>
-    </fieldset>
+    </div>
   );
 }
 
@@ -370,7 +376,7 @@ export function ShopBrowser({
         </div>
       </div>
 
-      <div className="grid gap-10 pt-10 lg:grid-cols-[14rem_1fr] lg:gap-12">
+      <div className="grid gap-10 pt-8 lg:grid-cols-[13rem_1fr] lg:gap-12">
         {/* Desktop filters */}
         <aside className="hidden lg:block">
           <div className="sticky top-[calc(var(--header-h)+1.5rem)]">
@@ -397,13 +403,13 @@ export function ShopBrowser({
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-2 gap-x-4 gap-y-12 md:grid-cols-3 lg:gap-x-6">
+            <div className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 lg:gap-x-6 xl:grid-cols-4">
               {visible.map((product, index) => (
                 <ProductCard
                   key={product.slug}
                   product={product}
                   priority={index < 3}
-                  sizes="(min-width: 1024px) 26vw, (min-width: 768px) 32vw, 50vw"
+                  sizes="(min-width: 1280px) 20vw, (min-width: 1024px) 26vw, (min-width: 768px) 32vw, 50vw"
                 />
               ))}
             </div>
