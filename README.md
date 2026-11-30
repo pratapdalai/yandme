@@ -1,0 +1,297 @@
+# Y&ME — yandme.in
+
+The Y&ME storefront. Next.js (App Router) + TypeScript + Tailwind CSS, built to run on
+Hostinger's Node.js hosting and deploy automatically from this GitHub repository.
+
+Orders are taken on WhatsApp: every product page builds a `wa.me` link with the piece,
+its style code, the chosen size and the price already written into the message.
+
+---
+
+## ⚠️ Do this before the site goes live
+
+Four placeholder values need replacing. They all live in **one file**:
+[`src/config/site.ts`](src/config/site.ts).
+
+| What | Where | Currently |
+| --- | --- | --- |
+| WhatsApp number | `site.whatsapp.number` and `site.whatsapp.display` | `919000000000` — **orders will not reach you until this is real** |
+| Instagram handle | `site.instagram.handle` | `yandme.in` |
+| Email address | `site.email` | `hello@yandme.in` |
+| Studio location | `site.location` | `Bhubaneswar, Odisha, India` |
+
+The number must be **country code first, digits only** — no `+`, no spaces, no dashes.
+For an Indian mobile that means `91` followed by the ten digits, e.g. `919876543210`.
+
+Also worth a look before launch:
+
+- The product photography is placeholder art (see [Changing images](#changing-images)).
+- The brand name is set to `Y&ME` in `site.name`. Change it there if that is not final.
+- The three policy pages in [`src/data/policies.ts`](src/data/policies.ts) are plain
+  drafts. Edit them to match how you actually operate, and have someone check the
+  privacy and terms pages before you take real orders.
+
+---
+
+## Running it on your own machine
+
+You need **Node 20 or newer**.
+
+```bash
+npm install        # once
+npm run dev        # http://localhost:3000
+```
+
+Other commands:
+
+```bash
+npm run build        # production build
+npm start            # run the production build
+npm run typecheck    # TypeScript, no build
+npm run placeholders # regenerate any missing placeholder images
+```
+
+---
+
+## Adding a product
+
+Everything lives in [`src/data/products.ts`](src/data/products.ts). Add a product and
+it appears automatically in the shop grid, the filters, the sitemap, the structured
+data and — if you mark it `featured` — on the home page. Nothing else needs touching.
+
+**1. Add the photographs** to `public/images/products/`. Name them after the slug you
+are about to use, numbered from 1:
+
+```
+public/images/products/bianca-linen-dress-1.jpg
+public/images/products/bianca-linen-dress-2.jpg
+public/images/products/bianca-linen-dress-3.jpg
+```
+
+Shoot or crop them **3:4 portrait** (e.g. 1200 × 1600). Three images is the sweet spot:
+the first is the card image, the second is what shows when someone hovers the card, and
+the rest fill out the gallery. JPG or PNG both work — Next converts them to AVIF/WebP
+and resizes them for each screen automatically.
+
+**2. Copy a block** in the `products` array and edit it:
+
+```ts
+{
+  slug: 'bianca-linen-dress',        // the URL: /product/bianca-linen-dress
+  name: 'Bianca Linen Dress',
+  sku: 'YM-DR-120',                  // your style code - goes into the WhatsApp message
+  category: 'dresses',               // dresses | co-ords | kurta-sets | sarees | occasion
+  price: 5490,                       // whole rupees, no symbol, no commas
+  // compareAtPrice: 6900,           // optional - shows a struck-through was-price
+  colour: 'Ecru',
+  fabric: '100% washed linen',
+  sizes: ['XS', 'S', 'M', 'L', 'XL'],
+  summary: 'One line, shown under the title.',
+  description: 'Two or three sentences. Also used for the meta description.',
+  details: ['Concealed back zip', 'Unlined', 'Mid-calf length'],
+  care: ['Machine wash cold', 'Line dry in shade'],
+  modelNote: 'Model is 5’8” and wears a size S.',   // optional
+  images: [
+    { src: '/images/products/bianca-linen-dress-1.jpg', alt: 'Describe the garment' },
+    { src: '/images/products/bianca-linen-dress-2.jpg', alt: 'Describe the garment' },
+    { src: '/images/products/bianca-linen-dress-3.jpg', alt: 'Describe the garment' },
+  ],
+  badge: 'New',                      // optional: New | Bestseller | Limited | Last few
+  featured: true,                    // optional: show it on the home page
+  inStock: true,                     // false turns the card into "Sold out"
+  madeToOrder: true,                 // optional: shows the made-to-order note
+},
+```
+
+**3. Save, commit and push.** The live site rebuilds from the new file.
+
+### Rules worth remembering
+
+- `slug` must be unique, lowercase, hyphenated, no spaces — it is the URL.
+- `price` is a plain number. `5490` renders as `₹5,490`.
+- Write a real `alt` for every image. It is what a blind customer hears and what Google
+  reads, and it is the difference between ranking and not.
+- To take something off sale, set `inStock: false` rather than deleting it — the page
+  keeps working and offers a "tell me when it's back" WhatsApp link.
+- To remove a piece permanently, delete its block and its image files.
+
+### Adding a whole category
+
+Add an entry to the `categories` array in the same file, then drop an image at
+`public/images/collections/<id>.png`. It appears in the home page rail, the filters,
+the mobile menu and at `/collections/<id>`.
+
+---
+
+## Changing images
+
+All imagery sits under `public/images/`. Replace a file with your own, keep the same
+path, and the site picks it up — no code change needed.
+
+| Folder | Used for | Suggested size |
+| --- | --- | --- |
+| `products/` | Product photography | 1200 × 1600 (3:4) |
+| `collections/` | Category tiles on the home page | 1400 × 1750 (4:5) |
+| `hero/` | The home page hero | 2400 × 1500, wide |
+| `lookbook/` | The lookbook plates | see `src/data/lookbook.ts` |
+| `instagram/` | The Instagram grid | 900 × 900 (square) |
+| `editorial/` | About, story and contact imagery | as listed in the code |
+| `og/og-default.png` | The preview card when the site is shared | 1200 × 630 exactly |
+
+The site icon is `src/app/icon.png` (512 × 512) and `src/app/apple-icon.png` (180 × 180).
+Replace those two files to change the browser tab and home-screen icon.
+
+### About the placeholders
+
+Every image currently in the repo is a generated placeholder — a tonal plate with the
+wordmark and the word "PLACEHOLDER" on it, so nothing accidentally ships looking real.
+They are produced by `scripts/generate-placeholders.mjs`.
+
+```bash
+npm run placeholders            # fill in anything missing; never overwrites
+node scripts/generate-placeholders.mjs --force   # regenerate everything
+```
+
+It skips any file that already exists, so once you drop a real photograph at a path it
+is safe to run again — your photograph stays.
+
+### Lookbook
+
+The editorial gallery is driven by [`src/data/lookbook.ts`](src/data/lookbook.ts). Each
+plate has a `span` (`full`, `wide`, `half`, `third`) which decides how much of the grid
+it takes on desktop — that is what gives the page its rhythm. Set `width` and `height`
+to the real pixel size of your file so the page never jumps while loading, and set
+`productSlug` to link a plate to the piece it shows.
+
+---
+
+## Editing the words
+
+| Page | File |
+| --- | --- |
+| Home | `src/app/page.tsx` plus the sections in `src/components/home/` |
+| Shop | `src/app/shop/page.tsx` |
+| About | `src/app/about/page.tsx` |
+| Contact + FAQ | `src/app/contact/page.tsx` |
+| Size guide | `src/app/size-guide/page.tsx` |
+| Shipping, privacy, terms | `src/data/policies.ts` |
+| Announcement bar, nav, footer links | `src/config/site.ts` |
+
+---
+
+## The contact form
+
+The form at `/contact` and the newsletter box in the footer both post to
+`src/app/api/contact/route.ts`.
+
+Out of the box, submissions are **written to the server log** — you can read them in
+hPanel under your Node.js app's logs. That works, but it is not something you want to
+check by hand.
+
+To have them emailed to you, set one environment variable:
+
+```
+CONTACT_WEBHOOK_URL=https://formspree.io/f/xxxxxxxx
+```
+
+Any endpoint that accepts a JSON POST works — Formspree, Make, Zapier, n8n. Set it in
+hPanel under **Node.js → Environment variables**, or in `.env.local` for local work.
+See [`.env.example`](.env.example).
+
+The route already validates input, rejects bots with a honeypot field, and rate-limits
+to six submissions per IP per ten minutes.
+
+---
+
+## Deploying to Hostinger
+
+The app is a standard Next.js server — it builds with `npm run build` and serves with
+`npm start`, listening on whatever `PORT` Hostinger provides.
+
+**In hPanel → Website → Node.js:**
+
+| Setting | Value |
+| --- | --- |
+| Node version | 20 (or newer) |
+| Application root | the repository root |
+| Startup file | `server.js` |
+| Build command | `npm install && npm run build` |
+| Start command | `npm start` |
+
+Use whichever of **Startup file** or **Start command** your panel asks for — they do the
+same thing. [`server.js`](server.js) is included for panels that require a `.js` entry
+point; it boots the same production server and honours `PORT`.
+
+**Environment variables to set in hPanel:**
+
+```
+NODE_ENV=production
+NEXT_PUBLIC_SITE_URL=https://yandme.in
+CONTACT_WEBHOOK_URL=        # optional, see above
+```
+
+> **Why the build tools are in `dependencies` and not `devDependencies`:** many hosts run
+> `npm install` with `NODE_ENV=production`, which skips `devDependencies` entirely and
+> makes the build fail with a missing-Tailwind error. Keeping `tailwindcss`,
+> `@tailwindcss/postcss` and `typescript` in `dependencies` removes that whole class of
+> deploy failure. It costs nothing at runtime.
+
+### Pointing the domain
+
+In hPanel, point `yandme.in` (and `www.yandme.in`) at the Node.js app and enable the
+free SSL certificate. `NEXT_PUBLIC_SITE_URL` must match the final domain exactly,
+including `https://` and no trailing slash — canonical URLs, the sitemap and the
+social preview cards are all built from it.
+
+---
+
+## What is already handled
+
+- **SEO** — per-page titles and descriptions, canonical URLs, Open Graph and Twitter
+  cards, `sitemap.xml` and `robots.txt` generated from the product data, and
+  JSON-LD structured data (`ClothingStore`, `Product` with price and availability,
+  `BreadcrumbList`, `FAQPage`) so products can appear as rich results.
+- **Performance** — every page is pre-rendered as static HTML at build time, images are
+  converted to AVIF/WebP and resized per screen, and both typefaces are self-hosted and
+  preloaded so there is no third-party request and no build-time font download.
+- **Accessibility** — a skip link, visible focus rings, labelled form fields with live
+  error messages, keyboard-operable gallery, filters and lightbox, colour contrast at
+  WCAG AA, and `prefers-reduced-motion` honoured throughout.
+- **Mobile first** — a sticky WhatsApp order bar on product pages, a filter drawer, swipe
+  galleries, and tap targets at 44 px.
+
+---
+
+## Project layout
+
+```
+public/
+  fonts/              self-hosted Cormorant Garamond + Jost
+  images/             all site imagery
+scripts/
+  generate-placeholders.mjs
+src/
+  app/                pages and routes (App Router)
+    api/contact/      the contact + newsletter endpoint
+    collections/      /collections/<category>
+    policies/         /policies/<slug>
+    product/          /product/<slug>
+    globals.css       design tokens and shared styles
+    layout.tsx        shell, metadata, structured data
+  components/         UI, grouped by the part of the site it serves
+  config/site.ts      ← brand details, nav, contact
+  data/
+    products.ts       ← the catalogue
+    lookbook.ts       ← the editorial gallery
+    policies.ts       ← shipping, privacy, terms
+  lib/                formatting, WhatsApp links, structured data
+server.js             startup file for Hostinger
+```
+
+## Design notes
+
+Cormorant Garamond for headings, Jost for body copy. A warm paper-toned neutral palette
+(`porcelain`, `bone`, `sand`, `stone`, `graphite`, `ink`) with a single sienna accent.
+All of it is defined as tokens at the top of
+[`src/app/globals.css`](src/app/globals.css) — change a value there and it updates
+everywhere.

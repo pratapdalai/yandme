@@ -1,0 +1,62 @@
+import type { Metadata } from 'next';
+import { Suspense } from 'react';
+
+import { JsonLd } from '@/components/seo/JsonLd';
+import { ShopBrowser } from '@/components/shop/ShopBrowser';
+import { PageHeader } from '@/components/ui/PageHeader';
+import { products } from '@/data/products';
+import { breadcrumbJsonLd, itemListJsonLd } from '@/lib/seo';
+
+export const metadata: Metadata = {
+  title: 'Shop all pieces',
+  description:
+    'The full Y&ME collection - dresses, co-ord sets, kurta sets, sarees and occasion wear. Filter by category, size and price, and order on WhatsApp.',
+  alternates: { canonical: '/shop' },
+  openGraph: {
+    title: 'Shop all pieces — Y&ME',
+    description:
+      'The full Y&ME collection. Filter by category, size and price, and order on WhatsApp.',
+    url: '/shop',
+  },
+};
+
+export default function ShopPage() {
+  return (
+    <>
+      <PageHeader
+        eyebrow="The collection"
+        title="Every piece"
+        lede="Cut in small batches at our studio and finished by hand. Filter by what you need - we will do the rest on WhatsApp."
+        crumbs={[{ name: 'Shop', path: '/shop' }]}
+      />
+
+      {/* useSearchParams needs a boundary so the shell can still be static */}
+      <Suspense fallback={<BrowserFallback />}>
+        <ShopBrowser products={products} />
+      </Suspense>
+
+      <JsonLd data={itemListJsonLd(products, 'Y&ME - all pieces')} />
+      <JsonLd data={breadcrumbJsonLd([{ name: 'Shop', path: '/shop' }])} />
+    </>
+  );
+}
+
+function BrowserFallback() {
+  return (
+    <div className="shell pb-24">
+      <div className="h-14 border-b border-line/70" />
+      <div className="grid gap-10 pt-10 lg:grid-cols-[14rem_1fr] lg:gap-12">
+        <div className="hidden lg:block" />
+        <div className="grid grid-cols-2 gap-x-4 gap-y-12 md:grid-cols-3 lg:gap-x-6">
+          {Array.from({ length: 6 }).map((_, index) => (
+            <div key={index} className="animate-pulse">
+              <div className="aspect-[3/4] bg-bone" />
+              <div className="mt-4 h-4 w-2/3 bg-bone" />
+              <div className="mt-2 h-3 w-1/3 bg-bone" />
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
