@@ -37,13 +37,32 @@ const ACCEPTED = new Set([
   'image/tiff',
 ]);
 
-/** Absolute path to the upload directory, created if missing. */
+/**
+ * Absolute path to the upload directory.
+ *
+ * In production this MUST be configured. The development fallback sits
+ * inside the project, which on Hostinger is the build directory - it
+ * is replaced on every deploy, so photographs stored there would
+ * disappear the next time anyone pushed, silently and irrecoverably.
+ * Refusing to upload is far better than losing someone's product shots
+ * a week later.
+ */
 export function uploadDir(): string {
-  const configured = process.env.UPLOAD_DIR;
-  // The default is for local development only, and is git-ignored.
-  return configured && configured.trim()
-    ? path.resolve(configured.trim())
-    : path.resolve(process.cwd(), '.uploads');
+  const configured = process.env.UPLOAD_DIR?.trim();
+
+  if (configured) return path.resolve(configured);
+
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error(
+      'UPLOAD_DIR is not set. Point it at a directory OUTSIDE the ' +
+        'application, for example /home/<user>/domains/yandm.in/uploads. ' +
+        'Hostinger replaces the application directory on every deploy, so ' +
+        'anything stored inside it is lost.',
+    );
+  }
+
+  // Development only, and git-ignored.
+  return path.resolve(process.cwd(), '.uploads');
 }
 
 /**

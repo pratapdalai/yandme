@@ -313,11 +313,32 @@ What is in there:
 | --- | --- |
 | `/admin` | Counts, stock value, and every size running low |
 | `/admin/products` | All pieces with price, sizes, stock and status |
-| `/admin/products/<handle>` | Edit title, summary, status, badge, featured, and the price and stock of each size |
+| `/admin/products/<handle>` | Edit title, summary, status, badge, featured, the price and stock of each size, and upload photographs |
 | `/admin/enquiries` | Contact form inbox, markable new/replied/closed, plus the mailing list |
 
 Saving a product pushes the change to the live shop within seconds — it does
 not wait for the five-minute refresh.
+
+### Uploading photographs
+
+On any product's edit page. Several files at once, each with a **label** — the
+label is the alt text, which is what a blind customer hears and what Google
+reads, so a real description beats the product name. Existing images can be
+relabelled, reordered or removed.
+
+Every file is **decoded and re-encoded** rather than stored as it arrived.
+That proves it is genuinely an image, drops EXIF — which carries camera serial
+numbers and GPS coordinates — and means a file crafted to attack an image
+parser never reaches a visitor. Anything over 2000px on its longest edge is
+resized, and filenames are random rather than taken from the upload.
+
+> **`UPLOAD_DIR` is required in production**, and must point *outside* the
+> application directory — Hostinger replaces that directory on every deploy,
+> so photographs stored inside it would vanish on the next push. The app
+> refuses to upload rather than lose them silently. Example:
+> `/home/u123456/domains/yandm.in/uploads`
+
+---
 
 ### How it is secured
 
