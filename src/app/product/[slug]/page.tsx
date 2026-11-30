@@ -7,6 +7,7 @@ import { ProductGallery } from '@/components/product/ProductGallery';
 import { ProductPurchase } from '@/components/product/ProductPurchase';
 import { RelatedProducts } from '@/components/product/RelatedProducts';
 import { JsonLd } from '@/components/seo/JsonLd';
+import { ReturnIcon, ShieldIcon, TruckIcon } from '@/components/ui/Icons';
 import { site } from '@/config/site';
 import {
   getCategory,
@@ -184,6 +185,29 @@ export default async function ProductPage({
 
           {/* Sizes + WhatsApp order */}
           <ProductPurchase product={product} />
+
+          {/* What a buyer needs to know before committing */}
+          <ul className="mt-8 space-y-3 border-y border-line/70 py-5">
+            <li className="flex items-start gap-3">
+              <TruckIcon className="mt-0.5 h-4 w-4 shrink-0 text-sienna" />
+              <span className="text-[0.8125rem] leading-relaxed text-graphite">
+                Free shipping over {formatPrice(300_000)} &middot; dispatched in
+                3&ndash;5 working days
+              </span>
+            </li>
+            <li className="flex items-start gap-3">
+              <ReturnIcon className="mt-0.5 h-4 w-4 shrink-0 text-sienna" />
+              <span className="text-[0.8125rem] leading-relaxed text-graphite">
+                7-day returns and exchanges, picked up from you
+              </span>
+            </li>
+            <li className="flex items-start gap-3">
+              <ShieldIcon className="mt-0.5 h-4 w-4 shrink-0 text-sienna" />
+              <span className="text-[0.8125rem] leading-relaxed text-graphite">
+                Pay by UPI, card or net banking once we confirm on WhatsApp
+              </span>
+            </li>
+          </ul>
 
           {/* The long read */}
           <div className="mt-10">

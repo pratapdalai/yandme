@@ -13,7 +13,7 @@ type ProductCardProps = {
 };
 
 const DEFAULT_SIZES =
-  '(min-width: 1280px) 24vw, (min-width: 768px) 32vw, 50vw';
+  '(min-width: 1280px) 22vw, (min-width: 768px) 30vw, 50vw';
 
 export function ProductCard({
   product,
@@ -24,6 +24,10 @@ export function ProductCard({
   const off = product.compareAtPricePaise
     ? discountPercent(product.pricePaise, product.compareAtPricePaise)
     : 0;
+
+  const inStockSizes = product.variants.filter((variant) => variant.inStock);
+  const lowStock =
+    product.inStock && inStockSizes.length > 0 && inStockSizes.length <= 2;
 
   return (
     <article className="group">
@@ -36,9 +40,9 @@ export function ProductCard({
               fill
               sizes={sizes}
               priority={priority}
-              className={`object-cover ${
-                back ? 'group-hover:opacity-0' : ''
-              } ${!product.inStock ? 'opacity-80' : ''}`}
+              className={`object-cover ${back ? 'group-hover:opacity-0' : ''} ${
+                !product.inStock ? 'opacity-75' : ''
+              }`}
             />
           )}
 
@@ -56,35 +60,42 @@ export function ProductCard({
           )}
 
           {/* Labels */}
-          <div className="pointer-events-none absolute left-0 top-0 flex flex-col items-start gap-1 p-3">
-            {product.badge && product.inStock && (
-              <span className="eyebrow bg-porcelain/95 px-2.5 py-1.5 text-[0.625rem] text-ink">
-                {product.badge}
+          <div className="pointer-events-none absolute left-0 top-0 flex flex-col items-start gap-1 p-2.5">
+            {off > 0 && product.inStock && (
+              <span className="eyebrow bg-sienna px-2 py-1 text-[0.5625rem] text-porcelain">
+                {off}% off
               </span>
             )}
-            {off > 0 && product.inStock && (
-              <span className="eyebrow bg-sienna px-2.5 py-1.5 text-[0.625rem] text-porcelain">
-                {off}% off
+            {product.badge && product.inStock && off === 0 && (
+              <span className="eyebrow bg-porcelain/95 px-2 py-1 text-[0.5625rem] text-ink">
+                {product.badge}
               </span>
             )}
           </div>
 
-          {!product.inStock && (
-            <span className="eyebrow absolute bottom-3 left-3 bg-ink/90 px-2.5 py-1.5 text-[0.625rem] text-porcelain">
+          {!product.inStock ? (
+            <span className="eyebrow absolute bottom-2.5 left-2.5 bg-ink/90 px-2 py-1 text-[0.5625rem] text-porcelain">
               Sold out
             </span>
+          ) : (
+            lowStock && (
+              <span className="eyebrow absolute bottom-2.5 left-2.5 bg-porcelain/95 px-2 py-1 text-[0.5625rem] text-sienna-dark">
+                Only {inStockSizes.length} size
+                {inStockSizes.length === 1 ? '' : 's'} left
+              </span>
+            )
           )}
         </div>
 
-        <div className="pt-4">
-          <h3 className="font-display text-[1.125rem] leading-snug">
+        <div className="pt-3">
+          <h3 className="text-[0.875rem] leading-snug text-ink">
             {product.name}
           </h3>
-          <p className="mt-0.5 text-[0.75rem] text-stone">
-            {product.colour} &middot; {product.fabric}
-          </p>
-          <p className="mt-2 flex items-baseline gap-2 text-[0.875rem]">
-            <span className={off > 0 ? 'text-sienna' : 'text-ink'}>
+
+          <p className="mt-1 flex items-baseline gap-2">
+            <span
+              className={`text-[0.9375rem] ${off > 0 ? 'text-sienna' : 'text-ink'}`}
+            >
               {formatPrice(product.pricePaise)}
             </span>
             {product.compareAtPricePaise && (
@@ -92,6 +103,28 @@ export function ProductCard({
                 {formatPrice(product.compareAtPricePaise)}
               </span>
             )}
+          </p>
+
+          {/* The sizes you can actually buy - the question every shopper
+              asks before clicking through. */}
+          <p className="mt-2 flex flex-wrap gap-1.5" aria-label="Available sizes">
+            {product.variants.map((variant) => (
+              <span
+                key={variant.sku}
+                className={`inline-block border px-1.5 py-0.5 text-[0.625rem] leading-none ${
+                  variant.inStock
+                    ? 'border-line text-graphite'
+                    : 'border-line/50 text-stone/60 line-through'
+                }`}
+              >
+                {variant.size}
+              </span>
+            ))}
+          </p>
+
+          <p className="mt-1.5 text-[0.6875rem] text-stone">
+            {product.colour}
+            {product.madeToOrder && ' · made to order'}
           </p>
         </div>
       </Link>

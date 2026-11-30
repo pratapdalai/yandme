@@ -37,3 +37,6 @@ yarn-error.log*
 
 # generated exports
 /exports
+
+# locally uploaded product imagery (production uses UPLOAD_DIR)
+/.uploads

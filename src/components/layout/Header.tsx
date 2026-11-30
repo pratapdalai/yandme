@@ -9,6 +9,7 @@ import {
   CloseIcon,
   InstagramIcon,
   MenuIcon,
+  SearchIcon,
   WhatsAppIcon,
 } from '@/components/ui/Icons';
 import { primaryNav, site } from '@/config/site';
@@ -22,9 +23,12 @@ export function Header({ categories }: { categories: CategoryView[] }) {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
 
-  const overlay = OVERLAY_ROUTES.has(pathname) && !scrolled && !menuOpen;
+  const overlay =
+    OVERLAY_ROUTES.has(pathname) && !scrolled && !menuOpen && !searchOpen;
 
   /* Swap the header surface once the page moves. */
   useEffect(() => {
@@ -34,10 +38,22 @@ export function Header({ categories }: { categories: CategoryView[] }) {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  /* Close the drawer whenever the route changes. */
+  /* Close the drawer and search whenever the route changes. */
   useEffect(() => {
     setMenuOpen(false);
+    setSearchOpen(false);
   }, [pathname]);
+
+  /* Escape closes search; opening it moves focus into the field. */
+  useEffect(() => {
+    if (!searchOpen) return;
+    searchInputRef.current?.focus();
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setSearchOpen(false);
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [searchOpen]);
 
   /* Lock the page behind the drawer, and wire up Escape. */
   useEffect(() => {
@@ -110,6 +126,17 @@ export function Header({ categories }: { categories: CategoryView[] }) {
 
           {/* Right: contact actions */}
           <div className="flex items-center justify-end gap-1 sm:gap-3">
+            <button
+              type="button"
+              onClick={() => setSearchOpen((open) => !open)}
+              className="inline-flex h-11 w-11 items-center justify-center transition-opacity duration-500 hover:opacity-60"
+              aria-label="Search"
+              aria-expanded={searchOpen}
+              aria-controls="site-search"
+            >
+              <SearchIcon className="h-[1.15rem] w-[1.15rem]" />
+            </button>
+
             <a
               href={site.instagram.url}
               target="_blank"
@@ -146,6 +173,44 @@ export function Header({ categories }: { categories: CategoryView[] }) {
           </div>
         </div>
       </div>
+
+      {/* ---------------- Search ---------------- */}
+      {searchOpen && (
+        <div
+          id="site-search"
+          className="fade-in border-t border-line/70 bg-porcelain text-ink"
+        >
+          <div className="shell py-5">
+            <form action="/search" role="search" className="flex items-end gap-3">
+              <div className="flex-1">
+                <label htmlFor="site-search-input" className="field-label">
+                  Search the collection
+                </label>
+                <input
+                  ref={searchInputRef}
+                  id="site-search-input"
+                  name="q"
+                  type="search"
+                  autoComplete="off"
+                  placeholder="linen dress, chanderi, kurta set…"
+                  className="field"
+                />
+              </div>
+              <button type="submit" className="btn btn-solid px-7">
+                Search
+              </button>
+              <button
+                type="button"
+                onClick={() => setSearchOpen(false)}
+                className="inline-flex h-11 w-11 items-center justify-center text-stone"
+                aria-label="Close search"
+              >
+                <CloseIcon className="h-5 w-5" />
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
 
       {/* ---------------- Mobile drawer ---------------- */}
       {menuOpen && (
@@ -194,6 +259,20 @@ export function Header({ categories }: { categories: CategoryView[] }) {
                 ))}
               </ul>
             </nav>
+
+            <form action="/search" role="search" className="mt-8">
+              <label htmlFor="menu-search" className="field-label">
+                Search
+              </label>
+              <input
+                id="menu-search"
+                name="q"
+                type="search"
+                autoComplete="off"
+                placeholder="linen dress, chanderi…"
+                className="field"
+              />
+            </form>
 
             <p className="eyebrow mt-10 text-stone">Collections</p>
             <ul className="mt-4 space-y-3">

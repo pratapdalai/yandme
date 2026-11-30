@@ -4,6 +4,7 @@ import { Suspense } from 'react';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { ShopBrowser } from '@/components/shop/ShopBrowser';
 import { PageHeader } from '@/components/ui/PageHeader';
+import { TrustStrip } from '@/components/ui/TrustStrip';
 import {
   getAvailableSizes,
   getCategories,
@@ -53,6 +54,8 @@ export default async function ShopPage() {
           availableSizes={availableSizes}
         />
       </Suspense>
+
+      <TrustStrip />
 
       <JsonLd data={itemListJsonLd(products, 'Y & ME - all pieces')} />
       <JsonLd data={breadcrumbJsonLd([{ name: 'Shop', path: '/shop' }])} />

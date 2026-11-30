@@ -78,6 +78,54 @@ export function FilterIcon(props: IconProps) {
   );
 }
 
+export function SearchIcon(props: IconProps) {
+  return (
+    <svg {...svgProps(props)}>
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="M16 16l4.5 4.5" />
+    </svg>
+  );
+}
+
+export function TruckIcon(props: IconProps) {
+  return (
+    <svg {...svgProps(props)}>
+      <path d="M2.75 6.5h10.5v9H2.75z" />
+      <path d="M13.25 9.5h3.6l2.4 2.8v3.2h-6z" />
+      <circle cx="6.75" cy="17.5" r="1.75" />
+      <circle cx="16.75" cy="17.5" r="1.75" />
+    </svg>
+  );
+}
+
+export function ReturnIcon(props: IconProps) {
+  return (
+    <svg {...svgProps(props)}>
+      <path d="M4 9h11a4.5 4.5 0 010 9H9" />
+      <path d="M7.5 5.5L4 9l3.5 3.5" />
+    </svg>
+  );
+}
+
+export function ShieldIcon(props: IconProps) {
+  return (
+    <svg {...svgProps(props)}>
+      <path d="M12 3l7 2.8v5.2c0 4.3-2.9 8.1-7 9.2-4.1-1.1-7-4.9-7-9.2V5.8z" />
+      <path d="M9 12l2 2 4-4.5" />
+    </svg>
+  );
+}
+
+export function ScissorsIcon(props: IconProps) {
+  return (
+    <svg {...svgProps(props)}>
+      <circle cx="6" cy="6.5" r="2.5" />
+      <circle cx="6" cy="17.5" r="2.5" />
+      <path d="M8.2 7.9L19 17M8.2 16.1L19 7" />
+    </svg>
+  );
+}
+
 export function MailIcon(props: IconProps) {
   return (
     <svg {...svgProps(props)}>

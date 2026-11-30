@@ -5,6 +5,7 @@ import { Suspense } from 'react';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { ShopBrowser } from '@/components/shop/ShopBrowser';
 import { PageHeader } from '@/components/ui/PageHeader';
+import { TrustStrip } from '@/components/ui/TrustStrip';
 import {
   getAvailableSizes,
   getCategories,
@@ -87,6 +88,8 @@ export default async function CollectionPage({
           lockedCategory={category.id}
         />
       </Suspense>
+
+      <TrustStrip />
 
       <JsonLd data={itemListJsonLd(items, `${site.name} - ${category.title}`)} />
       <JsonLd
