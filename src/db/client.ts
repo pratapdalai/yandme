@@ -44,17 +44,47 @@ function parseDatabaseUrl(url: string) {
   };
 }
 
-function createPool(): mysql.Pool {
-  const url = process.env.DATABASE_URL;
-  if (!url) {
-    throw new Error(
-      'DATABASE_URL is not set. Copy .env.example to .env.local for local ' +
-        'work, or set it in hPanel -> Environment variables.',
-    );
+/**
+ * Connection details from either DATABASE_URL or the separate DB_*
+ * variables.
+ *
+ * Hostinger's own guidance tells you to set DB_HOST, DB_PORT, DB_NAME,
+ * DB_USER and DB_PASSWORD, and their database screen hands you exactly
+ * those. Accepting both means following either set of instructions
+ * works, instead of the app failing to connect for a reason that is
+ * invisible from the panel.
+ *
+ * DATABASE_URL wins when both are present.
+ */
+function connectionSettings() {
+  const url = process.env.DATABASE_URL?.trim();
+  if (url) return parseDatabaseUrl(url);
+
+  const host = process.env.DB_HOST?.trim();
+  const database = process.env.DB_NAME?.trim();
+  const user = process.env.DB_USER?.trim();
+
+  if (host && database && user) {
+    return {
+      host,
+      port: Number(process.env.DB_PORT?.trim() || 3306),
+      user,
+      password: process.env.DB_PASSWORD ?? '',
+      database,
+    };
   }
 
+  throw new Error(
+    'No database configuration found. Set DATABASE_URL ' +
+      '(mysql://user:password@host:3306/database), or the separate ' +
+      'DB_HOST, DB_PORT, DB_NAME, DB_USER and DB_PASSWORD variables. ' +
+      'Locally, copy .env.example to .env.local.',
+  );
+}
+
+function createPool(): mysql.Pool {
   return mysql.createPool({
-    ...parseDatabaseUrl(url),
+    ...connectionSettings(),
     connectionLimit: Number(process.env.DATABASE_POOL_SIZE ?? 5),
     waitForConnections: true,
     queueLimit: 0,

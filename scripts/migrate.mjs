@@ -23,33 +23,50 @@ import { migrate } from 'drizzle-orm/mysql2/migrator';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-const url = process.env.DATABASE_URL;
-if (!url) {
+/** DATABASE_URL, or the separate DB_* variables Hostinger hands you. */
+function connectionSettings() {
+  const url = process.env.DATABASE_URL;
+  if (url) {
+    const parsed = new URL(url);
+    return {
+      host: parsed.hostname,
+      port: parsed.port ? Number(parsed.port) : 3306,
+      user: decodeURIComponent(parsed.username),
+      password: decodeURIComponent(parsed.password),
+      database: parsed.pathname.replace(/^\//, ''),
+    };
+  }
+  const host = process.env.DB_HOST;
+  const database = process.env.DB_NAME;
+  const user = process.env.DB_USER;
+  if (host && database && user) {
+    return {
+      host,
+      port: Number(process.env.DB_PORT || 3306),
+      user,
+      password: process.env.DB_PASSWORD ?? '',
+      database,
+    };
+  }
+  return null;
+}
+
+const settings = connectionSettings();
+if (!settings) {
   console.error(
-    'DATABASE_URL is not set.\n' +
-      '  Local:      npm run db:migrate   (reads .env.local)\n' +
-      '  Production: set it in hPanel -> Environment variables',
+    [
+      'No database configuration found.',
+      '  Set DATABASE_URL, or DB_HOST / DB_PORT / DB_NAME / DB_USER / DB_PASSWORD.',
+      '  Locally this reads .env.local.',
+    ].join('\n'),
   );
   process.exit(1);
 }
 
-let parsed;
-try {
-  parsed = new URL(url);
-} catch {
-  console.error('DATABASE_URL is not a valid URL.');
-  process.exit(1);
-}
-
-const database = parsed.pathname.replace(/^\//, '');
-const target = `${parsed.hostname}:${parsed.port || 3306}/${database}`;
+const target = `${settings.host}:${settings.port}/${settings.database}`;
 
 const connection = await mysql.createConnection({
-  host: parsed.hostname,
-  port: parsed.port ? Number(parsed.port) : 3306,
-  user: decodeURIComponent(parsed.username),
-  password: decodeURIComponent(parsed.password),
-  database,
+  ...settings,
   timezone: 'Z',
   multipleStatements: true,
   ssl: process.env.DATABASE_SSL === 'true' ? {} : undefined,
