@@ -32,7 +32,7 @@ export default async function CheckoutPage() {
         compact
       />
 
-      <div className="shell pb-24">
+      <div className="shell pb-16">
         <div className="grid gap-12 lg:grid-cols-[1fr_22rem] lg:gap-16">
           <div className="max-w-xl">
             <CheckoutForm />

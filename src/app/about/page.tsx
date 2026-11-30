@@ -130,7 +130,7 @@ export default function AboutPage() {
       </section>
 
       {/* Principles */}
-      <section className="shell py-20 lg:py-28">
+      <section className="shell py-14 lg:py-14">
         <Reveal>
           <p className="eyebrow text-sienna">How we work</p>
           <h2 className="display-md font-display mt-5 max-w-xl">
@@ -168,7 +168,7 @@ export default function AboutPage() {
       </Reveal>
 
       {/* Timeline */}
-      <section className="shell py-20 lg:py-28">
+      <section className="shell py-14 lg:py-14">
         <Reveal>
           <p className="eyebrow text-sienna">So far</p>
           <h2 className="display-md font-display mt-5">A short history</h2>

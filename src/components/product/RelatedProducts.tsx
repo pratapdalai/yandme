@@ -6,7 +6,7 @@ export function RelatedProducts({ products }: { products: ProductView[] }) {
   if (!products.length) return null;
 
   return (
-    <section className="mt-24 border-t border-line/70 pt-16 lg:mt-32">
+    <section className="mt-16 border-t border-line/70 pt-16 lg:mt-20">
       <h2 className="font-display display-sm">You may also like</h2>
       <Reveal className="mt-10">
         <div className="grid grid-cols-2 gap-x-4 gap-y-12 md:grid-cols-4 lg:gap-x-6">

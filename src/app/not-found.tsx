@@ -6,7 +6,7 @@ export default async function NotFound() {
   const categories = await getCategories();
 
   return (
-    <div className="shell flex min-h-[70svh] flex-col items-center justify-center py-24 text-center">
+    <div className="shell flex min-h-[70svh] flex-col items-center justify-center py-16 text-center">
       <p className="eyebrow text-sienna">404</p>
       <h1 className="display-lg font-display mt-5">This page has moved on</h1>
       <p className="mt-5 max-w-md text-[0.9375rem] leading-relaxed text-graphite">

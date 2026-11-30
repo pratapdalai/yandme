@@ -6,7 +6,7 @@ import { Reveal } from '@/components/ui/Reveal';
 
 export function StoryTeaser() {
   return (
-    <section className="py-20 lg:py-32">
+    <section className="py-14 lg:py-24">
       <div className="shell">
         <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
           {/* Imagery - a tall plate with a smaller one overlapping it */}

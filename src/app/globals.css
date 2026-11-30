@@ -140,14 +140,27 @@
   }
 
   h1,
-  h2,
-  h3,
-  h4 {
+  h2 {
     font-family: var(--font-display);
     font-weight: 400;
     letter-spacing: -0.01em;
     line-height: 1.08;
     text-wrap: balance;
+  }
+
+  h3,
+  h4 {
+    font-family: var(--font-sans);
+    font-weight: 500;
+    letter-spacing: 0;
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+
+  /* Opting a small heading back into the display face. */
+  .font-display {
+    letter-spacing: -0.01em;
+    line-height: 1.12;
   }
 
   p {
@@ -264,10 +277,12 @@
   .display-md {
     font-size: clamp(1.75rem, 4vw, 3rem);
     line-height: 1.08;
+    font-weight: 500;
   }
   .display-sm {
     font-size: clamp(1.375rem, 2.6vw, 2rem);
     line-height: 1.15;
+    font-weight: 500;
   }
 
   /* Buttons -------------------------------------------------------- */

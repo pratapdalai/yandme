@@ -88,7 +88,7 @@ export function ProductCard({
         </div>
 
         <div className="pt-3">
-          <h3 className="text-[0.875rem] leading-snug text-ink">
+          <h3 className="text-[0.9375rem] font-normal leading-snug text-ink">
             {product.name}
           </h3>
 

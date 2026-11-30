@@ -117,7 +117,7 @@ export default async function OrderPage({
         compact
       />
 
-      <div className="shell pb-24">
+      <div className="shell pb-16">
         <div className="grid gap-12 lg:grid-cols-[1fr_20rem] lg:gap-16">
           <div>
             <dl className="grid grid-cols-2 gap-x-6 gap-y-4 border-y border-line/60 py-5 text-[0.8125rem] sm:grid-cols-4">

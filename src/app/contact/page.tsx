@@ -136,7 +136,7 @@ export default function ContactPage() {
       </section>
 
       {/* Form + image */}
-      <section className="shell py-20 lg:py-28">
+      <section className="shell py-14 lg:py-14">
         <div className="grid gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-20">
           <Reveal>
             <h2 className="display-sm font-display">Send us a message</h2>
@@ -165,7 +165,7 @@ export default function ContactPage() {
       </section>
 
       {/* FAQ */}
-      <section className="shell pb-24">
+      <section className="shell pb-16">
         <div className="mx-auto max-w-3xl">
           <Reveal>
             <p className="eyebrow text-sienna">Before you ask</p>

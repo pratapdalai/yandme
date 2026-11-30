@@ -7,7 +7,7 @@ export async function FeaturedCollection() {
   const selection = await getFeaturedProducts(8);
 
   return (
-    <section className="bg-bone/50 py-20 lg:py-28">
+    <section className="bg-bone/50 py-14 lg:py-14">
       <div className="shell">
         <SectionHeading
           eyebrow="The edit"

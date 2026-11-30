@@ -51,7 +51,7 @@ export default function SizeGuidePage() {
         crumbs={[{ name: 'Size guide', path: '/size-guide' }]}
       />
 
-      <section className="shell pb-24">
+      <section className="shell pb-16">
         {/* Table */}
         <Reveal className="overflow-x-auto no-scrollbar">
           <table className="w-full min-w-[34rem] border-collapse text-left text-[0.875rem]">

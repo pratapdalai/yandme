@@ -51,7 +51,7 @@ export default function LookbookPage() {
           className="absolute inset-0 -z-10 bg-gradient-to-t from-noir/80 via-noir/25 to-noir/40"
         />
 
-        <div className="shell w-full pb-14 pt-28 lg:pb-20">
+        <div className="shell w-full pb-14 pt-20 lg:pb-20">
           <p className="eyebrow fade-in text-porcelain/75">
             Lookbook &mdash; {lookbookIntro.season}
           </p>
@@ -90,7 +90,7 @@ export default function LookbookPage() {
       </div>
 
       {/* Tail */}
-      <section className="shell py-20 text-center lg:py-28">
+      <section className="shell py-14 text-center lg:py-14">
         <Reveal>
           <p className="eyebrow text-sienna">Volume II</p>
           <h2 className="display-md font-display mx-auto mt-5 max-w-2xl">

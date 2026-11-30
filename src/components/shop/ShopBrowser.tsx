@@ -329,7 +329,7 @@ export function ShopBrowser({
   );
 
   return (
-    <div className="shell pb-24">
+    <div className="shell pb-16">
       {/* Toolbar */}
       <div className="flex items-center justify-between gap-4 border-b border-line/70 py-4">
         <p className="text-[0.8125rem] text-stone" aria-live="polite">
@@ -388,7 +388,7 @@ export function ShopBrowser({
         {/* Results */}
         <div>
           {visible.length === 0 ? (
-            <div className="border border-line/70 px-6 py-20 text-center">
+            <div className="border border-line/70 px-6 py-14 text-center">
               <p className="font-display text-[1.5rem]">Nothing here yet</p>
               <p className="mx-auto mt-3 max-w-sm text-[0.875rem] text-stone">
                 No pieces match that combination. Try removing a filter, or

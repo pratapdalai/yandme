@@ -9,7 +9,7 @@ export async function CollectionRail() {
   const categories = await getCategories();
 
   return (
-    <section className="py-20 lg:py-28">
+    <section className="py-14 lg:py-14">
       <div className="shell">
         <SectionHeading
           eyebrow="Collections"

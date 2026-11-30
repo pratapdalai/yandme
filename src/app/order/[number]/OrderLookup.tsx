@@ -17,7 +17,7 @@ export function OrderLookup({
   return (
     <>
       <PageHeader eyebrow="Order" title="Find your order" compact />
-      <div className="shell pb-24">
+      <div className="shell pb-16">
         <form method="get" className="max-w-sm">
           <p className="text-[0.875rem] leading-relaxed text-graphite">
             Enter the mobile number used for order{' '}

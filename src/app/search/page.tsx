@@ -79,7 +79,7 @@ export default async function SearchPage({
         compact
       />
 
-      <div className="shell pb-24">
+      <div className="shell pb-16">
         <form action="/search" role="search" className="max-w-xl">
           <label htmlFor="q" className="field-label">
             What are you looking for?

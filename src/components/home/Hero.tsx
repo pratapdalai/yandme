@@ -21,7 +21,7 @@ export function Hero() {
         className="absolute inset-0 -z-10 bg-gradient-to-t from-noir/75 via-noir/25 to-noir/35"
       />
 
-      <div className="shell w-full pb-14 pt-28 sm:pb-20 lg:pb-24">
+      <div className="shell w-full pb-14 pt-20 sm:pb-20 lg:pb-16">
         <div className="max-w-2xl">
           <p className="eyebrow fade-in text-porcelain/75">
             Autumn / Winter &mdash; Volume I

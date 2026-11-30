@@ -54,7 +54,7 @@ export default async function PolicyPage({
         crumbs={[{ name: policy.title, path: `/policies/${policy.slug}` }]}
       />
 
-      <article className="shell pb-24">
+      <article className="shell pb-16">
         <div className="max-w-2xl">
           <p className="eyebrow text-stone">Last updated {policy.updated}</p>
 

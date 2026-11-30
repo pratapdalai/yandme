@@ -8,7 +8,7 @@ import { instagramPosts } from '@/data/lookbook';
 
 export function InstagramSection() {
   return (
-    <section className="py-20 lg:py-28">
+    <section className="py-14 lg:py-14">
       <div className="shell">
         <SectionHeading
           eyebrow="Instagram"

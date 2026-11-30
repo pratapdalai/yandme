@@ -15,17 +15,17 @@ export function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="mt-24 border-t border-line/70 bg-bone/60 lg:mt-32">
+    <footer className="border-t border-line/70 bg-bone/60">
       <div className="shell">
         {/* Newsletter + wordmark */}
-        <div className="grid gap-12 py-16 lg:grid-cols-[1.1fr_1fr] lg:gap-20 lg:py-20">
+        <div className="grid gap-12 py-16 lg:grid-cols-[1.1fr_1fr] lg:gap-20 lg:py-14">
           <div>
             <Logo asLink={false} className="text-ink" />
-            <p className="font-display mt-6 max-w-sm text-[1.5rem] leading-[1.25] text-graphite">
+            <p className="font-display mt-4 max-w-sm text-[1.375rem] leading-[1.3] text-graphite">
               New pieces, in small numbers, told first to the people on this
               list.
             </p>
-            <div className="mt-8">
+            <div className="mt-6">
               <Newsletter />
             </div>
             <p className="mt-4 max-w-sm text-[0.75rem] leading-relaxed text-stone">

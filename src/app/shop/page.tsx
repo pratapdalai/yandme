@@ -65,7 +65,7 @@ export default async function ShopPage() {
 
 function BrowserFallback() {
   return (
-    <div className="shell pb-24">
+    <div className="shell pb-16">
       <div className="h-14 border-b border-line/70" />
       <div className="grid gap-10 pt-8 lg:grid-cols-[13rem_1fr] lg:gap-12">
         <div className="hidden lg:block" />

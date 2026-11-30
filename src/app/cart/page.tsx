@@ -45,7 +45,7 @@ export default async function CartPage() {
         )}
 
         {lines.length === 0 ? (
-          <div className="border border-line/70 px-6 py-20 text-center">
+          <div className="border border-line/70 px-6 py-14 text-center">
             <p className="font-display text-[1.5rem]">Nothing in here yet</p>
             <p className="mx-auto mt-3 max-w-sm text-[0.875rem] leading-relaxed text-stone">
               Everything we currently have is one tap away.
