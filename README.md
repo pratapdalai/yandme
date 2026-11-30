@@ -493,21 +493,29 @@ Open hPanel → Databases → phpMyAdmin, select your database, and run that fil
 migrations as applied, so a later `npm run db:migrate` continues from there
 instead of trying to create everything again.
 
-**Via a shell**, if you have one:
+Then load the catalogue and create your login, also through phpMyAdmin:
+
+```bash
+npm run db:seed-sql                                   # exports/seed.sql
+npm run db:admin-sql -- you@example.com "Your Name"   # prints one INSERT
+```
+
+Run `seed.sql` after `schema.sql`. It uses `REPLACE`, so running it twice
+cannot duplicate anything. The admin command prints a password **once** and
+puts only the hash in the SQL.
+
+**Via a shell**, if you have one, all of that is simpler:
 
 ```bash
 npm run db:migrate
-```
-
-Then, once only, load the starting catalogue and create your account:
-
-```bash
 npm run db:seed
 npm run admin:create -- you@example.com "Your Name" --role owner
 ```
 
-`db:seed` can also be run from your own machine against the production
-database if remote MySQL is enabled for your IP.
+> Note that Hostinger's database host is `localhost` *from the application's
+> point of view*, so it is not reachable from your own machine. Pointing
+> `db:seed` at production from your laptop needs remote MySQL enabled for your
+> IP first — which is why the SQL route above exists.
 
 ### After that
 

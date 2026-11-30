@@ -18,7 +18,9 @@
     "db:seed": "node --env-file-if-exists=.env.local scripts/seed.mts",
     "shopify:csv": "node scripts/export-shopify-csv.mts",
     "admin:create": "node --env-file-if-exists=.env.local scripts/create-admin.mts",
-    "db:sql": "node scripts/export-sql.mjs"
+    "db:sql": "node scripts/export-sql.mjs",
+    "db:seed-sql": "node --env-file-if-exists=.env.local scripts/export-seed-sql.mjs",
+    "db:admin-sql": "node scripts/export-admin-sql.mjs"
   },
   "dependencies": {
     "@tailwindcss/postcss": "4.3.5",
