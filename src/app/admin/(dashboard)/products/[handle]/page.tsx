@@ -11,6 +11,8 @@ import {
   productVariants,
   products,
 } from '@/db/schema';
+import { getSessionUser } from '@/lib/admin-session';
+import { can } from '@/lib/permissions';
 import { ImageManager } from './ImageManager';
 import { ProductEditor } from './ProductEditor';
 
@@ -22,6 +24,7 @@ export default async function AdminProductPage({
   params: Promise<{ handle: string }>;
 }) {
   const { handle } = await params;
+  const user = await getSessionUser();
 
   const rows = await db
     .select({ product: products, categoryLabel: categories.label })
@@ -84,6 +87,8 @@ export default async function AdminProductPage({
       </p>
 
       <ProductEditor
+        mayPrice={can(user, 'product:price')}
+        mayPublish={can(user, 'product:publish')}
         handle={row.product.handle}
         title={row.product.title}
         summary={row.product.summary ?? ''}

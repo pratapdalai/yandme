@@ -280,6 +280,33 @@ It prints a generated password **once** — put it straight into a password
 manager. Run the same command again for an existing address to reset that
 password, which also signs that account out everywhere.
 
+After that you never need the command line again: **/admin/team** lets an
+owner add staff, reset passwords and remove access.
+
+### One sign-in, two views
+
+There is a single login for everyone. Two screens against the same credential
+store would not add security — an attacker posts to whichever endpoint they
+like — but it would double the login code and leave staff wondering which
+door is theirs. What differs is what you see after signing in.
+
+| | Staff | Owner |
+| --- | --- | --- |
+| Order status, notes, dispatch | Yes | Yes |
+| Stock counts | Yes | Yes |
+| Photographs and labels | Yes | Yes |
+| Enquiries | Yes | Yes |
+| **Prices** | No | Yes |
+| **Publish, archive, feature** | No | Yes |
+| **Cancel an order** | No | Yes |
+| **Stock valuation** | No | Yes |
+| **Manage the team** | No | Yes |
+
+Controls staff cannot use are hidden, but **hiding is not the check**. Every
+server action re-reads the role and decides for itself, because a browser can
+post anything it likes. A staff member who forges the form still cannot change
+a price.
+
 What is in there:
 
 | Page | What it does |

@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
 import { getSessionUser } from '@/lib/admin-session';
+import { can, ROLE_LABEL } from '@/lib/permissions';
 import { site } from '@/config/site';
 import { signOut } from './actions';
 
@@ -9,11 +10,12 @@ import { signOut } from './actions';
 export const dynamic = 'force-dynamic';
 
 const NAV = [
-  { href: '/admin', label: 'Overview' },
-  { href: '/admin/orders', label: 'Orders' },
-  { href: '/admin/products', label: 'Products' },
-  { href: '/admin/enquiries', label: 'Enquiries' },
-];
+  { href: '/admin', label: 'Overview', permission: null },
+  { href: '/admin/orders', label: 'Orders', permission: null },
+  { href: '/admin/products', label: 'Products', permission: null },
+  { href: '/admin/enquiries', label: 'Enquiries', permission: null },
+  { href: '/admin/team', label: 'Team', permission: 'team:manage' },
+] as const;
 
 export default async function DashboardLayout({
   children,
@@ -35,7 +37,9 @@ export default async function DashboardLayout({
             </Link>
             <nav aria-label="Admin">
               <ul className="flex items-center gap-6">
-                {NAV.map((item) => (
+                {NAV.filter(
+                  (item) => !item.permission || can(user, item.permission),
+                ).map((item) => (
                   <li key={item.href}>
                     <Link href={item.href} className="eyebrow link-sweep text-graphite">
                       {item.label}
@@ -51,7 +55,7 @@ export default async function DashboardLayout({
               View site
             </Link>
             <span className="hidden text-[0.75rem] text-stone sm:inline">
-              {user.name} &middot; {user.role}
+              {user.name} &middot; {ROLE_LABEL[user.role]}
             </span>
             <form action={signOut}>
               <button type="submit" className="eyebrow link-quiet text-stone">

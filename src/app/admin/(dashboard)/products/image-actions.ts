@@ -6,6 +6,7 @@ import { revalidatePath } from 'next/cache';
 import { db } from '@/db/client';
 import { auditLog, productImages, products } from '@/db/schema';
 import { getSessionUser } from '@/lib/admin-session';
+import { can } from '@/lib/permissions';
 import { deleteStoredImage, storeImage } from '@/lib/uploads';
 
 export type ImageActionState = { error?: string; ok?: string };
@@ -19,6 +20,9 @@ export async function uploadProductImages(
 ): Promise<ImageActionState> {
   const user = await getSessionUser();
   if (!user) return { error: 'Your session has expired. Sign in again.' };
+  if (!can(user, 'product:images')) {
+    return { error: 'You do not have permission to change images.' };
+  }
 
   const handle = String(formData.get('handle') ?? '');
   const label = String(formData.get('label') ?? '')
@@ -105,7 +109,7 @@ export async function uploadProductImages(
 /** Change an image's label, or its place in the order. */
 export async function updateProductImage(formData: FormData): Promise<void> {
   const user = await getSessionUser();
-  if (!user) return;
+  if (!user || !can(user, 'product:images')) return;
 
   const handle = String(formData.get('handle') ?? '');
   const imageId = Number(formData.get('imageId'));
@@ -131,7 +135,7 @@ export async function updateProductImage(formData: FormData): Promise<void> {
 /** Detach an image and remove the file it points at. */
 export async function deleteProductImage(formData: FormData): Promise<void> {
   const user = await getSessionUser();
-  if (!user) return;
+  if (!user || !can(user, 'product:images')) return;
 
   const handle = String(formData.get('handle') ?? '');
   const imageId = Number(formData.get('imageId'));

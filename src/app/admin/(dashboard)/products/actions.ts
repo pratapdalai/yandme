@@ -12,6 +12,7 @@ import {
   products,
 } from '@/db/schema';
 import { getSessionUser } from '@/lib/admin-session';
+import { can } from '@/lib/permissions';
 
 export type SaveState = { ok?: boolean; error?: string; savedAt?: string };
 
@@ -47,21 +48,35 @@ export async function saveProduct(
 
   /* ---- product fields ------------------------------------------- */
 
-  const title = String(formData.get('title') ?? '').trim();
+  const mayPublish = can(user, 'product:publish');
+  const mayPrice = can(user, 'product:price');
+
+  /* Staff keep whatever the owner set. The form hides these controls
+   * for them, but a hidden control is not a check - the browser can
+   * post anything, so the decision is made here. */
+  const title = mayPublish
+    ? String(formData.get('title') ?? '').trim()
+    : product.title;
   if (title.length < 2) return { error: 'The title cannot be empty.' };
 
   const statusInput = String(formData.get('status') ?? '');
-  const status = (STATUSES as readonly string[]).includes(statusInput)
-    ? (statusInput as (typeof STATUSES)[number])
-    : product.status;
+  const status =
+    mayPublish && (STATUSES as readonly string[]).includes(statusInput)
+      ? (statusInput as (typeof STATUSES)[number])
+      : product.status;
 
   const badgeInput = String(formData.get('badge') ?? '');
-  const badge = (BADGES as readonly string[]).includes(badgeInput)
-    ? badgeInput || null
-    : product.badge;
+  const badge =
+    mayPublish && (BADGES as readonly string[]).includes(badgeInput)
+      ? badgeInput || null
+      : product.badge;
 
-  const summary = String(formData.get('summary') ?? '').trim().slice(0, 320);
-  const featured = formData.get('featured') === 'on';
+  const summary = mayPublish
+    ? String(formData.get('summary') ?? '').trim().slice(0, 320)
+    : (product.summary ?? '');
+  const featured = mayPublish
+    ? formData.get('featured') === 'on'
+    : product.featured;
 
   /* ---- variants: price and stock --------------------------------- */
 
@@ -74,7 +89,7 @@ export async function saveProduct(
   const stockUpdates: { variantId: number; stocked: number }[] = [];
 
   for (const variant of variants) {
-    const rawPrice = formData.get(`price_${variant.id}`);
+    const rawPrice = mayPrice ? formData.get(`price_${variant.id}`) : null;
     if (typeof rawPrice === 'string' && rawPrice.trim() !== '') {
       const paise = rupeesToPaise(rawPrice);
       if (paise === null) {

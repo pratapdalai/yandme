@@ -4,6 +4,8 @@ import { asc, eq } from 'drizzle-orm';
 
 import { db } from '@/db/client';
 import { orderEvents, orderLineItems, orders, taxLines } from '@/db/schema';
+import { getSessionUser } from '@/lib/admin-session';
+import { can } from '@/lib/permissions';
 import { formatPrice } from '@/lib/format';
 import { whatsappLink } from '@/lib/whatsapp';
 import { site } from '@/config/site';
@@ -23,6 +25,7 @@ export default async function AdminOrderPage({
   params: Promise<{ number: string }>;
 }) {
   const { number } = await params;
+  const user = await getSessionUser();
 
   const rows = await db
     .select()
@@ -210,6 +213,7 @@ export default async function AdminOrderPage({
           )}
 
           <OrderControls
+            mayCancel={can(user, 'order:cancel')}
             orderNumber={order.orderNumber}
             financialStatus={order.financialStatus}
             fulfillmentStatus={order.fulfillmentStatus}

@@ -14,6 +14,7 @@ import {
   orders,
 } from '@/db/schema';
 import { getSessionUser } from '@/lib/admin-session';
+import { can } from '@/lib/permissions';
 
 export type OrderActionState = { error?: string; ok?: boolean };
 
@@ -50,6 +51,9 @@ export async function updateOrderStatus(
 ): Promise<OrderActionState> {
   const user = await getSessionUser();
   if (!user) return { error: 'Your session has expired. Sign in again.' };
+  if (!can(user, 'order:update')) {
+    return { error: 'You do not have permission to change orders.' };
+  }
 
   const orderNumber = String(formData.get('orderNumber') ?? '');
   const financial = String(formData.get('financialStatus') ?? '');
@@ -204,6 +208,9 @@ export async function cancelOrder(
 ): Promise<OrderActionState> {
   const user = await getSessionUser();
   if (!user) return { error: 'Your session has expired. Sign in again.' };
+  if (!can(user, 'order:cancel')) {
+    return { error: 'Only an owner can cancel an order.' };
+  }
 
   const orderNumber = String(formData.get('orderNumber') ?? '');
   const reason = String(formData.get('reason') ?? '').trim().slice(0, 120);

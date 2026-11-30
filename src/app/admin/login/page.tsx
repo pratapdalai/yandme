@@ -22,8 +22,9 @@ export default async function LoginPage({
         <h1 className="font-display mt-3 text-center text-[2rem] leading-tight">
           Back office
         </h1>
-        <p className="mt-2 text-center text-[0.8125rem] text-stone">
-          Sign in to manage the shop.
+        <p className="mt-2 text-center text-[0.8125rem] leading-relaxed text-stone">
+          One sign-in for everyone. What you see after it depends on
+          whether you are an owner or staff.
         </p>
 
         <div className="mt-8 border border-line/70 bg-porcelain p-7">

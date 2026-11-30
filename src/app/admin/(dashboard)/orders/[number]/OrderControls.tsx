@@ -27,11 +27,13 @@ export function OrderControls({
   financialStatus,
   fulfillmentStatus,
   cancelled,
+  mayCancel,
 }: {
   orderNumber: string;
   financialStatus: string;
   fulfillmentStatus: string;
   cancelled: boolean;
+  mayCancel: boolean;
 }) {
   const [state, action] = useActionState<OrderActionState, FormData>(
     updateOrderStatus,
@@ -111,7 +113,7 @@ export function OrderControls({
         <Submit label="Save changes" />
       </form>
 
-      {!cancelled && (
+      {!cancelled && mayCancel && (
         <div className="mt-8 border-t border-line/60 pt-6">
           {!confirming ? (
             <button

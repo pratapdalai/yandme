@@ -13,6 +13,8 @@ import {
 } from '@/db/schema';
 import { formatPrice } from '@/lib/format';
 import { runMaintenanceQuietly } from '@/lib/maintenance';
+import { getSessionUser } from '@/lib/admin-session';
+import { can } from '@/lib/permissions';
 
 export const metadata = { title: 'Overview' };
 
@@ -22,6 +24,9 @@ const LOW_STOCK = 2;
 export default async function AdminOverview() {
   // So the stock figures on this page are not quietly wrong.
   await runMaintenanceQuietly();
+
+  const user = await getSessionUser();
+  const maySeeValuation = can(user, 'product:price');
 
   const [
     activeProducts,
@@ -111,6 +116,14 @@ export default async function AdminOverview() {
   return (
     <div>
       <h1 className="font-display text-[2rem]">Overview</h1>
+      {user && (
+        <p className="mt-1 text-[0.8125rem] text-stone">
+          Signed in as {user.name}.{' '}
+          {maySeeValuation
+            ? 'You have full access.'
+            : 'You can manage orders, stock, photographs and enquiries.'}
+        </p>
+      )}
 
       <div className="mt-8 grid gap-px overflow-hidden border border-line/70 bg-line/70 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
         {tiles.map((tile) => (
@@ -127,13 +140,15 @@ export default async function AdminOverview() {
         ))}
       </div>
 
-      <p className="mt-4 text-[0.8125rem] text-stone">
-        Stock on hand is worth{' '}
-        <strong className="font-normal text-graphite">
-          {formatPrice(Number(stockValue[0]?.total ?? 0))}
-        </strong>{' '}
-        at retail prices.
-      </p>
+      {maySeeValuation && (
+        <p className="mt-4 text-[0.8125rem] text-stone">
+          Stock on hand is worth{' '}
+          <strong className="font-normal text-graphite">
+            {formatPrice(Number(stockValue[0]?.total ?? 0))}
+          </strong>{' '}
+          at retail prices.
+        </p>
+      )}
 
       <section className="mt-12">
         <h2 className="font-display text-[1.5rem]">

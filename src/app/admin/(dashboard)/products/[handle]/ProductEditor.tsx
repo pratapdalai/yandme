@@ -32,6 +32,8 @@ export function ProductEditor({
   badge,
   featured,
   variants,
+  mayPrice,
+  mayPublish,
 }: {
   handle: string;
   title: string;
@@ -40,6 +42,9 @@ export function ProductEditor({
   badge: string;
   featured: boolean;
   variants: VariantRow[];
+  /** Staff keep the shop running; owners set what it sells and for how much. */
+  mayPrice: boolean;
+  mayPublish: boolean;
 }) {
   const [state, formAction] = useActionState<SaveState, FormData>(
     saveProduct,
@@ -53,11 +58,19 @@ export function ProductEditor({
       <section className="space-y-6">
         <h2 className="eyebrow text-stone">Details</h2>
 
+        {!mayPublish && (
+          <p className="border border-line/70 bg-bone/40 px-4 py-3 text-[0.75rem] leading-relaxed text-graphite">
+            Only an owner can change the title, wording, status or badge.
+            You can still update stock and photographs below.
+          </p>
+        )}
+
         <div>
           <label htmlFor="title" className="field-label">Title</label>
           <input
             id="title"
             name="title"
+            disabled={!mayPublish}
             defaultValue={title}
             required
             maxLength={200}
@@ -72,6 +85,7 @@ export function ProductEditor({
           <input
             id="summary"
             name="summary"
+            disabled={!mayPublish}
             defaultValue={summary}
             maxLength={320}
             className="field"
@@ -81,7 +95,13 @@ export function ProductEditor({
         <div className="grid gap-6 sm:grid-cols-2">
           <div>
             <label htmlFor="status" className="field-label">Status</label>
-            <select id="status" name="status" defaultValue={status} className="field">
+            <select
+              id="status"
+              name="status"
+              defaultValue={status}
+              disabled={!mayPublish}
+              className="field disabled:opacity-60"
+            >
               <option value="draft">Draft &mdash; hidden from the shop</option>
               <option value="active">Active &mdash; on sale</option>
               <option value="archived">Archived</option>
@@ -90,7 +110,13 @@ export function ProductEditor({
 
           <div>
             <label htmlFor="badge" className="field-label">Badge</label>
-            <select id="badge" name="badge" defaultValue={badge} className="field">
+            <select
+              id="badge"
+              name="badge"
+              defaultValue={badge}
+              disabled={!mayPublish}
+              className="field disabled:opacity-60"
+            >
               <option value="">None</option>
               <option value="new">New</option>
               <option value="bestseller">Bestseller</option>
@@ -105,6 +131,7 @@ export function ProductEditor({
             type="checkbox"
             name="featured"
             defaultChecked={featured}
+            disabled={!mayPublish}
             className="h-4 w-4 accent-[var(--color-ink)]"
           />
           Show on the home page
@@ -112,9 +139,11 @@ export function ProductEditor({
       </section>
 
       <section>
-        <h2 className="eyebrow text-stone">Sizes, prices and stock</h2>
+        <h2 className="eyebrow text-stone">
+          {mayPrice ? 'Sizes, prices and stock' : 'Sizes and stock'}
+        </h2>
         <p className="mt-2 text-[0.75rem] text-stone">
-          Prices are in rupees. Stock is what is physically on the shelf &mdash;
+          {mayPrice ? 'Prices are in rupees. ' : ''}Stock is what is physically on the shelf &mdash;
           anything reserved for an order in progress is shown separately and is
           not editable here.
         </p>
@@ -124,7 +153,11 @@ export function ProductEditor({
             <thead>
               <tr className="border-y border-line">
                 <th scope="col" className="eyebrow py-3 pr-4 text-stone">Size</th>
-                <th scope="col" className="eyebrow py-3 pr-4 text-stone">Price &#8377;</th>
+                {mayPrice && (
+                  <th scope="col" className="eyebrow py-3 pr-4 text-stone">
+                    Price &#8377;
+                  </th>
+                )}
                 <th scope="col" className="eyebrow py-3 pr-4 text-stone">In stock</th>
                 <th scope="col" className="eyebrow py-3 text-stone">Reserved</th>
               </tr>
@@ -138,18 +171,20 @@ export function ProductEditor({
                       {variant.sku}
                     </span>
                   </td>
-                  <td className="py-3 pr-4">
-                    <label htmlFor={`price_${variant.id}`} className="sr-only">
-                      Price for size {variant.title}
-                    </label>
-                    <input
-                      id={`price_${variant.id}`}
-                      name={`price_${variant.id}`}
-                      inputMode="decimal"
-                      defaultValue={(variant.pricePaise / 100).toFixed(0)}
-                      className="field w-28"
-                    />
-                  </td>
+                  {mayPrice && (
+                    <td className="py-3 pr-4">
+                      <label htmlFor={`price_${variant.id}`} className="sr-only">
+                        Price for size {variant.title}
+                      </label>
+                      <input
+                        id={`price_${variant.id}`}
+                        name={`price_${variant.id}`}
+                        inputMode="decimal"
+                        defaultValue={(variant.pricePaise / 100).toFixed(0)}
+                        className="field w-28"
+                      />
+                    </td>
+                  )}
                   <td className="py-3 pr-4">
                     <label htmlFor={`stock_${variant.id}`} className="sr-only">
                       Stock for size {variant.title}
