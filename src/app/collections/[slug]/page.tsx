@@ -6,19 +6,23 @@ import { JsonLd } from '@/components/seo/JsonLd';
 import { ShopBrowser } from '@/components/shop/ShopBrowser';
 import { PageHeader } from '@/components/ui/PageHeader';
 import {
-  categories,
+  getAvailableSizes,
+  getCategories,
   getCategory,
-  productsInCategory,
-  type CategoryId,
-} from '@/data/products';
+  getCategorySlugs,
+  getProductsByCategory,
+} from '@/db/queries/catalogue';
 import { breadcrumbJsonLd, itemListJsonLd } from '@/lib/seo';
 import { site } from '@/config/site';
 
 type Params = { slug: string };
 
-/** One static page per collection, built ahead of time. */
-export function generateStaticParams(): Params[] {
-  return categories.map((category) => ({ slug: category.id }));
+export const revalidate = 300;
+
+/** One page per collection, built ahead of time and refreshed by ISR. */
+export async function generateStaticParams(): Promise<Params[]> {
+  const slugs = await getCategorySlugs();
+  return slugs.map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({
@@ -27,7 +31,7 @@ export async function generateMetadata({
   params: Promise<Params>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const category = getCategory(slug);
+  const category = await getCategory(slug);
   if (!category) return {};
 
   const title = category.title;
@@ -52,10 +56,14 @@ export default async function CollectionPage({
   params: Promise<Params>;
 }) {
   const { slug } = await params;
-  const category = getCategory(slug);
+  const category = await getCategory(slug);
   if (!category) notFound();
 
-  const items = productsInCategory(category.id as CategoryId);
+  const [items, categories, availableSizes] = await Promise.all([
+    getProductsByCategory(category.id),
+    getCategories(),
+    getAvailableSizes(),
+  ]);
   const path = `/collections/${category.id}`;
 
   return (
@@ -73,7 +81,9 @@ export default async function CollectionPage({
       <Suspense fallback={null}>
         <ShopBrowser
           products={items}
-          lockedCategory={category.id as CategoryId}
+          categories={categories}
+          availableSizes={availableSizes}
+          lockedCategory={category.id}
         />
       </Suspense>
 

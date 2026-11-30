@@ -12,13 +12,13 @@ import {
   WhatsAppIcon,
 } from '@/components/ui/Icons';
 import { primaryNav, site } from '@/config/site';
-import { categories } from '@/data/products';
+import type { CategoryView } from '@/db/queries/catalogue';
 import { generalEnquiryLink } from '@/lib/whatsapp';
 
 /** Routes where the hero sits behind a transparent header. */
 const OVERLAY_ROUTES = new Set(['/', '/lookbook']);
 
-export function Header() {
+export function Header({ categories }: { categories: CategoryView[] }) {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);

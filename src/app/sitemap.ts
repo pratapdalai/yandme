@@ -1,12 +1,16 @@
 import type { MetadataRoute } from 'next';
 
 import { absoluteUrl } from '@/config/site';
-import { categories, products } from '@/data/products';
+import { getCategories, getProducts } from '@/db/queries/catalogue';
 import { policies } from '@/data/policies';
 
 /** Served at /sitemap.xml. Every new product lands here automatically. */
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
+  const [categories, products] = await Promise.all([
+    getCategories(),
+    getProducts(),
+  ]);
 
   const staticPages: MetadataRoute.Sitemap = [
     { url: absoluteUrl('/'), changeFrequency: 'weekly', priority: 1 },

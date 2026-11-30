@@ -4,15 +4,17 @@ import Link from 'next/link';
 import { useRef, useState } from 'react';
 
 import { WhatsAppIcon } from '@/components/ui/Icons';
-import type { Product, Size } from '@/data/products';
+import type { ProductView, Size } from '@/db/queries/catalogue';
 import { formatPrice } from '@/lib/format';
 import { productOrderLink, sizeHelpLink, whatsappLink } from '@/lib/whatsapp';
 import { site } from '@/config/site';
 
-export function ProductPurchase({ product }: { product: Product }) {
-  const onlyOneSize = product.sizes.length === 1;
+export function ProductPurchase({ product }: { product: ProductView }) {
+  // Only sizes that can actually be bought count. If exactly one is
+  // left, choose it for them rather than making them tap it.
+  const buyable = product.variants.filter((variant) => variant.inStock);
   const [size, setSize] = useState<Size | null>(
-    onlyOneSize ? (product.sizes[0] as Size) : null,
+    buyable.length === 1 ? (buyable[0]!.size as Size) : null,
   );
   const [needsSize, setNeedsSize] = useState(false);
   const sizeGroupRef = useRef<HTMLDivElement>(null);
@@ -57,25 +59,39 @@ export function ProductPurchase({ product }: { product: Product }) {
           aria-labelledby="size-label"
           aria-describedby={needsSize ? 'size-error' : undefined}
         >
-          {product.sizes.map((option) => {
-            const selected = option === size;
+          {product.variants.map((variant) => {
+            const selected = variant.size === size;
+            const soldOut = !variant.inStock;
             return (
               <button
-                key={option}
+                key={variant.sku}
                 type="button"
                 onClick={() => {
-                  setSize(option);
+                  setSize(variant.size);
                   setNeedsSize(false);
                 }}
                 aria-pressed={selected}
-                disabled={!product.inStock}
-                className={`min-w-[3.25rem] border px-4 py-3 text-[0.8125rem] transition-colors duration-300 ease-[var(--ease-luxe)] disabled:cursor-not-allowed disabled:opacity-45 ${
+                disabled={soldOut}
+                title={soldOut ? `${variant.size} is sold out` : undefined}
+                className={`relative min-w-[3.25rem] border px-4 py-3 text-[0.8125rem] transition-colors duration-300 ease-[var(--ease-luxe)] disabled:cursor-not-allowed ${
                   selected
                     ? 'border-ink bg-ink text-porcelain'
-                    : 'border-line text-graphite hover:border-ink'
+                    : soldOut
+                      ? 'border-line/60 text-stone'
+                      : 'border-line text-graphite hover:border-ink'
                 }`}
               >
-                {option}
+                {variant.size}
+                {soldOut && (
+                  <>
+                    {/* A line through the size reads faster than a label */}
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 m-auto h-px w-[76%] rotate-[-16deg] bg-stone/50"
+                    />
+                    <span className="sr-only"> (sold out)</span>
+                  </>
+                )}
               </button>
             );
           })}
@@ -138,7 +154,7 @@ export function ProductPurchase({ product }: { product: Product }) {
           <div className="min-w-0 flex-1">
             <p className="truncate text-[0.8125rem]">{product.name}</p>
             <p className="text-[0.75rem] text-stone">
-              {formatPrice(product.price)}
+              {formatPrice(product.pricePaise)}
               {size ? ` · ${size}` : ''}
             </p>
           </div>

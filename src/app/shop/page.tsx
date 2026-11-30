@@ -4,7 +4,11 @@ import { Suspense } from 'react';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { ShopBrowser } from '@/components/shop/ShopBrowser';
 import { PageHeader } from '@/components/ui/PageHeader';
-import { products } from '@/data/products';
+import {
+  getAvailableSizes,
+  getCategories,
+  getProducts,
+} from '@/db/queries/catalogue';
 import { breadcrumbJsonLd, itemListJsonLd } from '@/lib/seo';
 
 export const metadata: Metadata = {
@@ -20,7 +24,17 @@ export const metadata: Metadata = {
   },
 };
 
-export default function ShopPage() {
+/* Rebuilt in the background every five minutes, and immediately when
+ * an admin edit calls /api/revalidate. */
+export const revalidate = 300;
+
+export default async function ShopPage() {
+  const [products, categories, availableSizes] = await Promise.all([
+    getProducts(),
+    getCategories(),
+    getAvailableSizes(),
+  ]);
+
   return (
     <>
       <PageHeader
@@ -32,7 +46,11 @@ export default function ShopPage() {
 
       {/* useSearchParams needs a boundary so the shell can still be static */}
       <Suspense fallback={<BrowserFallback />}>
-        <ShopBrowser products={products} />
+        <ShopBrowser
+          products={products}
+          categories={categories}
+          availableSizes={availableSizes}
+        />
       </Suspense>
 
       <JsonLd data={itemListJsonLd(products, 'Y & ME - all pieces')} />

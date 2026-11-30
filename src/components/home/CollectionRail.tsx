@@ -3,9 +3,11 @@ import Link from 'next/link';
 
 import { SectionHeading } from '@/components/ui/SectionHeading';
 import { Reveal } from '@/components/ui/Reveal';
-import { categories } from '@/data/products';
+import { getCategories } from '@/db/queries/catalogue';
 
-export function CollectionRail() {
+export async function CollectionRail() {
+  const categories = await getCategories();
+
   return (
     <section className="py-20 lg:py-28">
       <div className="shell">

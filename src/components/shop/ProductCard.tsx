@@ -1,11 +1,11 @@
 import Image from 'next/image';
 import Link from 'next/link';
 
-import type { Product } from '@/data/products';
+import type { ProductView } from '@/db/queries/catalogue';
 import { discountPercent, formatPrice } from '@/lib/format';
 
 type ProductCardProps = {
-  product: Product;
+  product: ProductView;
   /** Tells next/image how wide the card renders, per breakpoint. */
   sizes?: string;
   /** Load the first row eagerly; everything else lazily. */
@@ -21,8 +21,8 @@ export function ProductCard({
   priority = false,
 }: ProductCardProps) {
   const [front, back] = product.images;
-  const off = product.compareAtPrice
-    ? discountPercent(product.price, product.compareAtPrice)
+  const off = product.compareAtPricePaise
+    ? discountPercent(product.pricePaise, product.compareAtPricePaise)
     : 0;
 
   return (
@@ -85,11 +85,11 @@ export function ProductCard({
           </p>
           <p className="mt-2 flex items-baseline gap-2 text-[0.875rem]">
             <span className={off > 0 ? 'text-sienna' : 'text-ink'}>
-              {formatPrice(product.price)}
+              {formatPrice(product.pricePaise)}
             </span>
-            {product.compareAtPrice && (
+            {product.compareAtPricePaise && (
               <span className="text-[0.8125rem] text-stone line-through">
-                {formatPrice(product.compareAtPrice)}
+                {formatPrice(product.compareAtPricePaise)}
               </span>
             )}
           </p>

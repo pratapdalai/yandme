@@ -1,6 +1,6 @@
 import { absoluteUrl, site } from '@/config/site';
 import { formatPrice } from '@/lib/format';
-import type { Product, Size } from '@/data/products';
+import type { ProductView, Size } from '@/db/queries/catalogue';
 
 /** Build a wa.me link with a pre-filled message. */
 export function whatsappLink(message: string): string {
@@ -10,7 +10,7 @@ export function whatsappLink(message: string): string {
 
 /** The message that lands in your WhatsApp when someone taps Order. */
 export function productOrderMessage(
-  product: Product,
+  product: ProductView,
   size?: Size | null,
 ): string {
   const lines = [
@@ -19,7 +19,7 @@ export function productOrderMessage(
     `• ${product.name}`,
     `• Style code: ${product.sku}`,
     `• Size: ${size ?? 'not chosen yet — please advise'}`,
-    `• Price: ${formatPrice(product.price)}`,
+    `• Price: ${formatPrice(product.pricePaise)}`,
     '',
     absoluteUrl(`/product/${product.slug}`),
   ];
@@ -27,7 +27,7 @@ export function productOrderMessage(
 }
 
 export function productOrderLink(
-  product: Product,
+  product: ProductView,
   size?: Size | null,
 ): string {
   return whatsappLink(productOrderMessage(product, size));
@@ -43,7 +43,7 @@ export function generalEnquiryLink(topic?: string): string {
 }
 
 /** Styling-help link shown next to the size selector. */
-export function sizeHelpLink(product: Product): string {
+export function sizeHelpLink(product: ProductView): string {
   return whatsappLink(
     `Hi ${site.name}! Could you help me pick a size for the ${product.name} (${product.sku})?`,
   );

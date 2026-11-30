@@ -1,8 +1,10 @@
 import Link from 'next/link';
 
-import { categories } from '@/data/products';
+import { getCategories } from '@/db/queries/catalogue';
 
-export default function NotFound() {
+export default async function NotFound() {
+  const categories = await getCategories();
+
   return (
     <div className="shell flex min-h-[70svh] flex-col items-center justify-center py-24 text-center">
       <p className="eyebrow text-sienna">404</p>

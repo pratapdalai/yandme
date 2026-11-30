@@ -1,8 +1,8 @@
 import { ProductCard } from '@/components/shop/ProductCard';
 import { Reveal } from '@/components/ui/Reveal';
-import type { Product } from '@/data/products';
+import type { ProductView } from '@/db/queries/catalogue';
 
-export function RelatedProducts({ products }: { products: Product[] }) {
+export function RelatedProducts({ products }: { products: ProductView[] }) {
   if (!products.length) return null;
 
   return (

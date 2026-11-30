@@ -11,17 +11,20 @@ import { site } from '@/config/site';
 import {
   getCategory,
   getProduct,
-  products,
-  relatedProducts,
-} from '@/data/products';
+  getProductSlugs,
+  getRelatedProducts,
+} from '@/db/queries/catalogue';
 import { discountPercent, formatPrice } from '@/lib/format';
 import { breadcrumbJsonLd, productJsonLd } from '@/lib/seo';
 
 type Params = { slug: string };
 
-/** Every product is pre-rendered at build time. */
-export function generateStaticParams(): Params[] {
-  return products.map((product) => ({ slug: product.slug }));
+export const revalidate = 300;
+
+/** Every product is pre-rendered at build time, then refreshed by ISR. */
+export async function generateStaticParams(): Promise<Params[]> {
+  const slugs = await getProductSlugs();
+  return slugs.map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({
@@ -30,12 +33,12 @@ export async function generateMetadata({
   params: Promise<Params>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const product = getProduct(slug);
+  const product = await getProduct(slug);
   if (!product) return {};
 
   const title = product.name;
   const description = `${product.summary} ${product.fabric}, ${formatPrice(
-    product.price,
+    product.pricePaise,
   )}. Order on WhatsApp from ${site.name}.`;
 
   return {
@@ -63,14 +66,16 @@ export default async function ProductPage({
   params: Promise<Params>;
 }) {
   const { slug } = await params;
-  const product = getProduct(slug);
+  const product = await getProduct(slug);
   if (!product) notFound();
 
-  const category = getCategory(product.category);
-  const off = product.compareAtPrice
-    ? discountPercent(product.price, product.compareAtPrice)
+  const [category, related] = await Promise.all([
+    product.category ? getCategory(product.category) : null,
+    getRelatedProducts(product, 4),
+  ]);
+  const off = product.compareAtPricePaise
+    ? discountPercent(product.pricePaise, product.compareAtPricePaise)
     : 0;
-  const related = relatedProducts(product, 4);
 
   const crumbs = [
     { name: 'Shop', path: '/shop' },
@@ -134,12 +139,12 @@ export default async function ProductPage({
             <p
               className={`text-[1.375rem] ${off > 0 ? 'text-sienna' : 'text-ink'}`}
             >
-              {formatPrice(product.price)}
+              {formatPrice(product.pricePaise)}
             </p>
-            {product.compareAtPrice && (
+            {product.compareAtPricePaise && (
               <>
                 <p className="text-[1rem] text-stone line-through">
-                  {formatPrice(product.compareAtPrice)}
+                  {formatPrice(product.compareAtPricePaise)}
                 </p>
                 <span className="eyebrow bg-sienna-tint px-2 py-1 text-[0.625rem] text-sienna-dark">
                   {off}% off
@@ -201,7 +206,7 @@ export default async function ProductPage({
             <Accordion title="Shipping & returns">
               <p>
                 Dispatched in 3&ndash;5 working days. Free shipping across India
-                on orders above {formatPrice(3000)}. Unworn pieces can be
+                on orders above {formatPrice(300_000)}. Unworn pieces can be
                 returned or exchanged within 7 days.
               </p>
               <Link

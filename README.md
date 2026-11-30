@@ -223,8 +223,35 @@ MariaDB/MySQL, accessed with [Drizzle](https://orm.drizzle.team). The schema liv
 ```bash
 npm run db:generate   # turn schema changes into a .sql file in /drizzle
 npm run db:migrate    # apply pending migrations
+npm run db:seed       # load src/data/products.ts into the catalogue (once)
 npm run db:studio     # browse the data in a local UI
+npm run shopify:csv   # export the catalogue as a Shopify import file
 ```
+
+> **The build now needs a database.** Product, collection and shop pages are
+> pre-rendered from the catalogue, so `npm run build` fails without a reachable
+> `DATABASE_URL`. Set it in hPanel's environment variables before deploying.
+
+### Where products live now
+
+`src/data/products.ts` is **the seed, not the source**. The live catalogue is in
+the `products`, `product_variants` and `inventory_levels` tables. Re-running
+`db:seed` rebuilds those rows from the file and discards edits made elsewhere,
+so do not run it against production once you start editing there.
+
+Pages refresh themselves every five minutes. To make an edit appear immediately,
+POST to `/api/revalidate` with `REVALIDATE_SECRET`:
+
+```bash
+curl -X POST https://yandm.in/api/revalidate   -H 'Content-Type: application/json'   -d '{"secret":"...","paths":["/product/fiorella-wrap-dress"]}'
+```
+
+### A MariaDB constraint worth knowing
+
+Drizzle's relational query API (`db.query.x.findMany({ with: ... })`) generates
+`LEFT JOIN LATERAL`, which MySQL 8 supports and **MariaDB does not implement**.
+Hostinger runs MariaDB, so the queries in `src/db/queries/` deliberately use
+plain selects joined in JavaScript instead. If you add queries, do the same.
 
 `db:migrate` is deliberately plain JavaScript using only runtime dependencies, so it
 also runs on the production server where `drizzle-kit` is not installed.

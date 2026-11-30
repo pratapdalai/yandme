@@ -1,13 +1,22 @@
-/** Indian-grouped rupee amount, e.g. 189000 -> "₹1,89,000". */
 const inr = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 });
 
-export function formatPrice(amount: number): string {
-  return `₹${inr.format(amount)}`;
+/**
+ * Format an amount held in paise.
+ *
+ * Money is an integer count of paise everywhere in this codebase - the
+ * database, the view models and the WhatsApp messages - and becomes
+ * rupees only here, at the moment it is shown to a person. One unit
+ * throughout is what stops rounding errors creeping in.
+ *
+ * 589000 -> "₹5,890"
+ */
+export function formatPrice(paise: number): string {
+  return `₹${inr.format(Math.round(paise / 100))}`;
 }
 
-/** Plain digits for structured data / WhatsApp text. */
-export function priceValue(amount: number): string {
-  return amount.toFixed(2);
+/** Decimal rupees for structured data, e.g. "5890.00". */
+export function priceValue(paise: number): string {
+  return (paise / 100).toFixed(2);
 }
 
 export function discountPercent(price: number, compareAt: number): number {

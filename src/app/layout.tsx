@@ -9,6 +9,7 @@ import { WhatsAppFab } from '@/components/layout/WhatsAppFab';
 import { ServiceWorkerRegistrar } from '@/components/pwa/ServiceWorkerRegistrar';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { site } from '@/config/site';
+import { getCategories } from '@/db/queries/catalogue';
 import { organizationJsonLd, websiteJsonLd } from '@/lib/seo';
 
 export const metadata: Metadata = {
@@ -93,9 +94,11 @@ export const viewport: Viewport = {
   colorScheme: 'light',
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  const categories = await getCategories();
+
   return (
     <html lang="en-IN">
       <head>
@@ -124,7 +127,7 @@ export default function RootLayout({
         </a>
 
         <AnnouncementBar />
-        <Header />
+        <Header categories={categories} />
 
         <main id="main">{children}</main>
 

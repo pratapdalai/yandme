@@ -5,13 +5,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { ProductCard } from '@/components/shop/ProductCard';
 import { CloseIcon, FilterIcon } from '@/components/ui/Icons';
-import {
-  availableSizes,
-  categories,
-  type CategoryId,
-  type Product,
-  type Size,
-} from '@/data/products';
+import type {
+  CategoryView,
+  ProductView,
+  Size,
+} from '@/db/queries/catalogue';
 
 /* ------------------------------------------------------------------ */
 /*  Price bands - easier to tap than a slider, and clearer to read     */
@@ -19,11 +17,12 @@ import {
 
 type PriceBand = { id: string; label: string; min: number; max: number };
 
+/** Bounds are in paise, like every other amount in the codebase. */
 const PRICE_BANDS: PriceBand[] = [
-  { id: 'under-3000', label: 'Under ₹3,000', min: 0, max: 2999 },
-  { id: '3000-6000', label: '₹3,000 – ₹6,000', min: 3000, max: 6000 },
-  { id: '6000-10000', label: '₹6,000 – ₹10,000', min: 6001, max: 10000 },
-  { id: 'over-10000', label: 'Over ₹10,000', min: 10001, max: Infinity },
+  { id: 'under-3000', label: 'Under ₹3,000', min: 0, max: 299_999 },
+  { id: '3000-6000', label: '₹3,000 – ₹6,000', min: 300_000, max: 600_000 },
+  { id: '6000-10000', label: '₹6,000 – ₹10,000', min: 600_001, max: 1_000_000 },
+  { id: 'over-10000', label: 'Over ₹10,000', min: 1_000_001, max: Infinity },
 ];
 
 const SORTS = [
@@ -107,16 +106,25 @@ function FilterGroup({
 /* ------------------------------------------------------------------ */
 
 type ShopBrowserProps = {
-  products: Product[];
+  products: ProductView[];
+  /** Passed in rather than imported: this is a client component and
+   *  the catalogue now lives in the database. */
+  categories: CategoryView[];
+  availableSizes: Size[];
   /** Set on /collections/<id> - hides the category filter. */
-  lockedCategory?: CategoryId;
+  lockedCategory?: string;
 };
 
 function parseList(value: string | null): string[] {
   return value ? value.split(',').filter(Boolean) : [];
 }
 
-export function ShopBrowser({ products, lockedCategory }: ShopBrowserProps) {
+export function ShopBrowser({
+  products,
+  categories,
+  availableSizes,
+  lockedCategory,
+}: ShopBrowserProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -190,20 +198,25 @@ export function ShopBrowser({ products, lockedCategory }: ShopBrowserProps) {
       if (
         !lockedCategory &&
         selectedCategories.length &&
-        !selectedCategories.includes(product.category)
+        (!product.category || !selectedCategories.includes(product.category))
       ) {
         return false;
       }
       if (
         selectedSizes.length &&
-        !product.sizes.some((size) => selectedSizes.includes(size))
+        // Only count a size that can actually be bought, so filtering by
+        // "M" never surfaces a piece whose M is gone.
+        !product.variants.some(
+          (variant) => variant.inStock && selectedSizes.includes(variant.size),
+        )
       ) {
         return false;
       }
       if (
         bands.length &&
         !bands.some(
-          (band) => product.price >= band.min && product.price <= band.max,
+          (band) =>
+            product.pricePaise >= band.min && product.pricePaise <= band.max,
         )
       ) {
         return false;
@@ -212,13 +225,15 @@ export function ShopBrowser({ products, lockedCategory }: ShopBrowserProps) {
     });
 
     const sorted = [...filtered];
-    if (sort === 'price-asc') sorted.sort((a, b) => a.price - b.price);
-    else if (sort === 'price-desc') sorted.sort((a, b) => b.price - a.price);
+    if (sort === 'price-asc')
+      sorted.sort((a, b) => a.pricePaise - b.pricePaise);
+    else if (sort === 'price-desc')
+      sorted.sort((a, b) => b.pricePaise - a.pricePaise);
     else if (sort === 'name') sorted.sort((a, b) => a.name.localeCompare(b.name));
     else {
       // Featured first, then sold-out last, otherwise catalogue order.
       sorted.sort((a, b) => {
-        const score = (p: Product) =>
+        const score = (p: ProductView) =>
           (p.featured ? -2 : 0) + (p.inStock ? 0 : 5);
         return score(a) - score(b);
       });
@@ -271,10 +286,7 @@ export function ShopBrowser({ products, lockedCategory }: ShopBrowserProps) {
       <FilterGroup
         legend="Size"
         idPrefix="size"
-        options={availableSizes.map((size: Size) => ({
-          id: size,
-          label: size,
-        }))}
+        options={availableSizes.map((size) => ({ id: size, label: size }))}
         selected={selectedSizes}
         onToggle={(id) => {
           const next = toggle(selectedSizes, id);

@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import type { ProductImage } from '@/data/products';
+type ProductImage = { src: string; alt: string };
 
 /**
  * One scroller drives both layouts: swipe on a phone, thumbnails on a

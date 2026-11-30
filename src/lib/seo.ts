@@ -1,5 +1,5 @@
 import { absoluteUrl, site } from '@/config/site';
-import type { Product } from '@/data/products';
+import type { ProductView } from '@/db/queries/catalogue';
 import { priceValue } from '@/lib/format';
 
 /** The brand itself. Rendered once, in the root layout. */
@@ -40,7 +40,7 @@ export function websiteJsonLd(): Record<string, unknown> {
   };
 }
 
-export function productJsonLd(product: Product): Record<string, unknown> {
+export function productJsonLd(product: ProductView): Record<string, unknown> {
   return {
     '@context': 'https://schema.org',
     '@type': 'Product',
@@ -56,7 +56,7 @@ export function productJsonLd(product: Product): Record<string, unknown> {
       '@type': 'Offer',
       url: absoluteUrl(`/product/${product.slug}`),
       priceCurrency: 'INR',
-      price: priceValue(product.price),
+      price: priceValue(product.pricePaise),
       availability: product.inStock
         ? 'https://schema.org/InStock'
         : 'https://schema.org/OutOfStock',
@@ -82,7 +82,7 @@ export function breadcrumbJsonLd(
 }
 
 export function itemListJsonLd(
-  products: Product[],
+  products: ProductView[],
   listName: string,
 ): Record<string, unknown> {
   return {

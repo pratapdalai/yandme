@@ -1,10 +1,10 @@
 import { ProductCard } from '@/components/shop/ProductCard';
 import { SectionHeading } from '@/components/ui/SectionHeading';
 import { Reveal } from '@/components/ui/Reveal';
-import { featuredProducts } from '@/data/products';
+import { getFeaturedProducts } from '@/db/queries/catalogue';
 
-export function FeaturedCollection() {
-  const selection = featuredProducts.slice(0, 8);
+export async function FeaturedCollection() {
+  const selection = await getFeaturedProducts(8);
 
   return (
     <section className="bg-bone/50 py-20 lg:py-28">
