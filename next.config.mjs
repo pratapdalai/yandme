@@ -1,6 +1,15 @@
-import type { NextConfig } from 'next';
-
-const nextConfig: NextConfig = {
+/**
+ * Plain JavaScript rather than TypeScript on purpose.
+ *
+ * Next can read a next.config.ts, but doing so means compiling it
+ * before anything else can start, and Hostinger's build container
+ * fails at exactly that step. A .mjs config needs no compilation, so
+ * there is one fewer thing between a push and a working site. The
+ * jsdoc type below keeps editor autocomplete either way.
+ *
+ * @type {import('next').NextConfig}
+ */
+const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   compress: true,
@@ -11,7 +20,7 @@ const nextConfig: NextConfig = {
   // It is opt-in because `next start` (and so `npm start`) refuses to run
   // against a standalone build, which would break local testing.
   ...(process.env.NEXT_OUTPUT_STANDALONE === 'true'
-    ? { output: 'standalone' as const }
+    ? { output: 'standalone' }
     : {}),
 
   images: {
