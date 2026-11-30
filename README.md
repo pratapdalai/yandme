@@ -478,6 +478,37 @@ NEXT_PUBLIC_SITE_URL=https://yandm.in
 CONTACT_WEBHOOK_URL=        # optional, see "The contact form" above
 ```
 
+### Getting the schema into the production database
+
+Shared hosting may not give you a shell, so there are two routes.
+
+**Via phpMyAdmin (no shell needed):**
+
+```bash
+npm run db:sql        # writes exports/schema.sql
+```
+
+Open hPanel → Databases → phpMyAdmin, select your database, and run that file
+**once**, on an empty database. It creates all 27 tables and records the
+migrations as applied, so a later `npm run db:migrate` continues from there
+instead of trying to create everything again.
+
+**Via a shell**, if you have one:
+
+```bash
+npm run db:migrate
+```
+
+Then, once only, load the starting catalogue and create your account:
+
+```bash
+npm run db:seed
+npm run admin:create -- you@example.com "Your Name" --role owner
+```
+
+`db:seed` can also be run from your own machine against the production
+database if remote MySQL is enabled for your IP.
+
 ### After that
 
 Push to `main` and Hostinger rebuilds automatically — GitHub notifies it by webhook, it
