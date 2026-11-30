@@ -341,6 +341,16 @@ function labelFromPath(relPath) {
   return { title: words, index: m ? m[2].padStart(2, '0') : null };
 }
 
+/**
+ * A placeholder plate.
+ *
+ * Deliberately almost empty: a tonal field with one small caption in the
+ * corner. An earlier version centred a large bitmap wordmark on every
+ * image, which looked passable on a product card and awful behind the
+ * hero, where it competed with the real logo in the header. A
+ * placeholder should read as a photograph that has not arrived yet, not
+ * as a piece of design in its own right.
+ */
 function composeImage(relPath, width, height, opts = {}) {
   const seed = hash(relPath);
   const palette = opts.palette ?? PALETTES[seed % PALETTES.length];
@@ -349,80 +359,50 @@ function composeImage(relPath, width, height, opts = {}) {
   const canvas = createCanvas(width, height);
   paintField(canvas, { ...palette, lightFrom });
 
-  const unit = Math.max(1, Math.round(Math.min(width, height) / 220));
   const dark = palette.bottom[0] + palette.bottom[1] + palette.bottom[2] < 330;
   const fg = dark ? PAPER : INK;
 
-  // Hairline frame
-  drawFrame(canvas, unit * 7, fg, 0.14, Math.max(1, Math.round(unit * 0.6)));
-
   const { title, index } = labelFromPath(relPath);
-  const wordmarkScale = Math.max(2, Math.round(Math.min(width, height) / 95));
-  const captionScale = Math.max(1, Math.round(Math.min(width, height) / 230));
+  const caption = (opts.caption ?? title).toUpperCase();
 
-  // Wordmark, optically centred
-  const wordmark = opts.wordmark ?? 'Y & ME';
-  const wordmarkY = Math.round(height / 2 - GLYPH_H * wordmarkScale * 0.85);
-  drawCenteredText(canvas, wordmark, {
-    y: wordmarkY,
-    scale: wordmarkScale,
-    tracking: 3,
-    colour: fg,
-    alpha: 0.82,
-  });
+  // Small and fixed-ish: about 2% of the shorter edge, never large.
+  const scale = Math.max(1, Math.min(5, Math.round(Math.min(width, height) / 320)));
+  const pad = Math.max(12, Math.round(Math.min(width, height) * 0.035));
+  const lineGap = Math.round(GLYPH_H * scale * 0.9);
 
-  // Rule under the wordmark
-  const ruleW = Math.round(width * 0.09);
-  drawRect(
-    canvas,
-    Math.round((width - ruleW) / 2),
-    wordmarkY + GLYPH_H * wordmarkScale + captionScale * 9,
-    Math.round((width + ruleW) / 2),
-    wordmarkY + GLYPH_H * wordmarkScale + captionScale * 9 + Math.max(1, unit * 0.5),
-    fg,
-    0.4,
-  );
-
-  // Caption
-  const caption = opts.caption ?? title;
-  drawCenteredText(canvas, caption, {
-    y: wordmarkY + GLYPH_H * wordmarkScale + captionScale * 20,
-    scale: captionScale,
+  // Bottom left: what this is, and that it is not real.
+  drawText(canvas, 'placeholder', {
+    x: pad,
+    y: height - pad - GLYPH_H * scale * 2 - lineGap,
+    scale,
     tracking: 4,
     colour: fg,
-    alpha: 0.6,
+    alpha: 0.38,
+  });
+  drawText(canvas, caption.slice(0, 34), {
+    x: pad,
+    y: height - pad - GLYPH_H * scale,
+    scale,
+    tracking: 4,
+    colour: fg,
+    alpha: 0.26,
   });
 
-  // Plate number, bottom right
+  // Bottom right: the plate number, where there is one.
   if (index) {
     drawText(canvas, index, {
-      x: width - unit * 14 - textWidth(index, captionScale, 4),
-      y: height - unit * 14 - GLYPH_H * captionScale,
-      scale: captionScale,
+      x: width - pad - textWidth(index, scale, 4),
+      y: height - pad - GLYPH_H * scale,
+      scale,
       tracking: 4,
       colour: fg,
-      alpha: 0.45,
+      alpha: 0.26,
     });
   }
-
-  // "Placeholder" note, bottom left - so nobody ships these by accident
-  drawText(canvas, 'placeholder', {
-    x: unit * 14,
-    y: height - unit * 14 - GLYPH_H * Math.max(1, captionScale - 1),
-    scale: Math.max(1, captionScale - 1),
-    tracking: 4,
-    colour: fg,
-    alpha: 0.3,
-  });
 
   return encodePng(width, height, canvas.data);
 }
 
-/**
- * App icon. `maskable` keeps everything inside the central safe zone,
- * because Android crops maskable icons to whatever shape the launcher
- * uses - a frame near the edge would be sliced off.
- */
 function composeAppIcon(size, { maskable = false } = {}) {
   const canvas = createCanvas(size, size);
   paintField(canvas, {
