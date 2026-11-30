@@ -6,6 +6,7 @@ import { AnnouncementBar } from '@/components/layout/AnnouncementBar';
 import { Footer } from '@/components/layout/Footer';
 import { Header } from '@/components/layout/Header';
 import { WhatsAppFab } from '@/components/layout/WhatsAppFab';
+import { ServiceWorkerRegistrar } from '@/components/pwa/ServiceWorkerRegistrar';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { site } from '@/config/site';
 import { organizationJsonLd, websiteJsonLd } from '@/lib/seo';
@@ -69,6 +70,12 @@ export const metadata: Metadata = {
     },
   },
   category: 'shopping',
+  manifest: '/manifest.webmanifest',
+  appleWebApp: {
+    capable: true,
+    title: site.name,
+    statusBarStyle: 'default',
+  },
   formatDetection: {
     telephone: false,
     address: false,
@@ -123,6 +130,7 @@ export default function RootLayout({
 
         <Footer />
         <WhatsAppFab />
+        <ServiceWorkerRegistrar />
 
         <JsonLd data={organizationJsonLd()} />
         <JsonLd data={websiteJsonLd()} />

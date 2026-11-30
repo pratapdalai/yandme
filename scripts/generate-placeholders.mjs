@@ -418,6 +418,38 @@ function composeImage(relPath, width, height, opts = {}) {
   return encodePng(width, height, canvas.data);
 }
 
+/**
+ * App icon. `maskable` keeps everything inside the central safe zone,
+ * because Android crops maskable icons to whatever shape the launcher
+ * uses - a frame near the edge would be sliced off.
+ */
+function composeAppIcon(size, { maskable = false } = {}) {
+  const canvas = createCanvas(size, size);
+  paintField(canvas, {
+    top: [38, 36, 33],
+    bottom: [18, 17, 16],
+    glow: [70, 64, 56],
+    lightFrom: 0.3,
+  });
+
+  const unit = Math.max(1, Math.round(size / 64));
+  if (!maskable) {
+    drawFrame(canvas, unit * 4, PAPER, 0.2, Math.max(1, Math.round(unit * 0.8)));
+  }
+
+  // 1/26 of the width per glyph row normally; smaller inside the safe zone.
+  const scale = Math.max(1, Math.round(size / (maskable ? 34 : 26)));
+  const y = Math.round((size - GLYPH_H * scale) / 2);
+  drawCenteredText(canvas, 'YM', {
+    y,
+    scale,
+    tracking: 2,
+    colour: PAPER,
+    alpha: 0.95,
+  });
+  return encodePng(size, size, canvas.data);
+}
+
 function composeIcon(size) {
   const canvas = createCanvas(size, size);
   paintField(canvas, {
@@ -582,6 +614,17 @@ for (const [file, size] of icons) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, composeIcon(size));
   written += 1;
+}
+
+/* PWA icons, referenced from the web app manifest */
+const appIcons = [
+  ['/icons/icon-192.png', 192, false],
+  ['/icons/icon-512.png', 512, false],
+  ['/icons/icon-maskable-512.png', 512, true],
+];
+for (const [rel, size, maskable] of appIcons) {
+  if (write(rel, composeAppIcon(size, { maskable }))) written += 1;
+  else skipped += 1;
 }
 
 console.log(
