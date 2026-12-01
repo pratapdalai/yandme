@@ -65,19 +65,35 @@ export function Footer({ settings }: { settings: SiteSettings }) {
     <footer>
       <TempleBorder id="footer" />
 
-      {/* Newsletter */}
+      {/* Newsletter
+        *
+        * Two columns from lg up, one below it. Centred, the form was a
+        * 448px column inside a 1512px band: 70% of the width empty and
+        * the content forced downwards to compensate, 390px of green for
+        * a heading, two lines and one input. Side by side it uses the
+        * width it already had and the band comes in at roughly 240px.
+        *
+        * The phone keeps the original centred stack - at 390px wide
+        * there is no second column to move anything into. */}
       <div className="tone-noir">
-        <div className="shell py-14 text-center lg:py-16">
-          <h2 className="font-display display-md">
-            First to know about{' '}
-            <em className="surface-accent italic">new drops.</em>
-          </h2>
-          <p className="mx-auto mt-4 max-w-md text-[0.9375rem] leading-relaxed text-sage">
-            One or two emails a month, when something leaves the cutting
-            table. No resale of your details, ever.
-          </p>
-          <div className="mx-auto mt-8 max-w-md text-left">
-            <Newsletter />
+        <div className="shell py-10 lg:py-12">
+          <div className="grid gap-8 lg:grid-cols-2 lg:items-center lg:gap-16">
+            <div className="text-center lg:text-left">
+              <h2 className="font-display display-md">
+                First to know about{' '}
+                <em className="surface-accent italic">new drops.</em>
+              </h2>
+              <p className="mx-auto mt-4 max-w-md text-[0.9375rem] leading-relaxed text-sage lg:mx-0">
+                One or two emails a month, when something leaves the cutting
+                table. No resale of your details, ever.
+              </p>
+            </div>
+
+            {/* text-left because a label above an input reads as part of
+              * the field; centred, it detaches from it. */}
+            <div className="mx-auto w-full max-w-md text-left lg:mr-0">
+              <Newsletter />
+            </div>
           </div>
         </div>
       </div>
@@ -85,15 +101,27 @@ export function Footer({ settings }: { settings: SiteSettings }) {
       {/* Links */}
       <div className="tone-noir border-t border-emerald-line/40">
         <div className="shell">
-          <div className="py-14 text-center">
-            <Logo asLink={false} name={settings.brandName} />
-            <p className="font-display mx-auto mt-6 max-w-2xl text-[1.5rem] leading-[1.3]">
-              Made by hand,{' '}
-              <em className="surface-accent italic">for you.</em>
-            </p>
-          </div>
+          {/* The wordmark used to have a 196px band of its own between
+            * the newsletter and these columns. It said nothing the
+            * header had not already said, and it was the second half of
+            * 586px of near-empty green standing between someone who has
+            * just scrolled a collection and the Shipping & Returns link
+            * they were looking for. Folded in as a fifth column it
+            * still opens the footer, and costs nothing. */}
+          <div className="grid gap-10 py-10 sm:grid-cols-2 lg:grid-cols-5 lg:py-12">
+            {/* Spans both columns on a tablet so the four link lists
+              * below it still pair off evenly; one column of five on a
+              * desktop. Smaller than the 1.5rem it was set at when it
+              * had a band to itself - it is a column heading now, not a
+              * centrepiece. */}
+            <div className="sm:col-span-2 lg:col-span-1">
+              <Logo asLink={false} name={settings.brandName} />
+              <p className="font-display mt-4 max-w-xs text-[1.25rem] leading-[1.3]">
+                Made by hand,{' '}
+                <em className="surface-accent italic">for you.</em>
+              </p>
+            </div>
 
-          <div className="grid gap-10 border-t border-emerald-line/40 py-14 sm:grid-cols-2 lg:grid-cols-4">
             {footerNav.map((column) => (
               <nav key={column.heading} aria-label={column.heading}>
                 <h2 className="text-[0.8125rem] font-medium uppercase tracking-[0.2em] text-gold">
