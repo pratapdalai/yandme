@@ -115,7 +115,7 @@ scripts carry the nonce.
 
 | Gap | Why it is still open |
 |---|---|
-| 4 moderate `npm audit` findings | All in `drizzle-kit`, a devDependency. Not in the production bundle. Fixing means a breaking major upgrade of the migration tool for no runtime benefit. |
+| 4 moderate `npm audit` findings | All in `drizzle-kit`, a devDependency. See below. |
 | No Dependabot/Renovate, no CI audit step | Needs a GitHub Actions workflow. Worth adding. |
 | Breach notification deadlines | Marked TODO in `docs/INCIDENT-RESPONSE.md`. Sources disagree and we could not verify against the Gazette text. **A lawyer must confirm.** |
 | Statutory footer details | `registeredAddress`, `grievanceOfficer` and `gstin` are empty in `src/config/site.ts`. The footer omits the lines rather than faking them. **Indian e-commerce rules require these to be displayed.** |
@@ -123,6 +123,59 @@ scripts carry the nonce.
 | Tested backup restore | Nobody has restored a backup. An untested backup is a guess. |
 | Field-level form errors | Validation returns one message at a time. Correct, just not ideal. |
 | Customer accounts | None exist. Guest checkout only. This is why the wishlist is device-local. |
+
+---
+
+## How to read an `npm audit` report
+
+Two commands, and they answer different questions:
+
+```
+npm run audit        # production only - this is the one that matters
+npm run audit:all    # everything, including tools that never deploy
+```
+
+`npm audit` with no arguments counts build and test tooling. Those
+packages are installed on a developer laptop; Hostinger runs
+`npm ci --omit=dev` and never receives them. A long report from the
+plain command can sit on top of a production tree with nothing wrong
+with it, and that is the situation here.
+
+As of 1 December 2026: **production 0, full tree 4 moderate.**
+
+### The 4 that remain, and why they stay
+
+All four are one chain: `drizzle-kit` → `@esbuild-kit/esm-loader` →
+`@esbuild-kit/core-utils` → `esbuild@0.18.20`.
+
+The advisory against that esbuild is GHSA-67mh-4wv8-2f99: its
+**development server** sets a permissive CORS header, so any website
+can read what the dev server serves. `drizzle-kit` uses esbuild to
+compile `drizzle.config.ts`. It never starts a dev server, so the
+vulnerable path is not reached.
+
+**Do not take npm's suggested fix.** It prints:
+
+> `fix available via npm audit fix --force` → `drizzle-kit@0.18.1`
+
+`drizzle-kit@0.18.1` was published in **September 2021**. Installing it
+would replace the current migration tool with a four-year-old one that
+does not understand this project's config or schema format, and the
+migration workflow would stop working. npm prints this whenever no
+real fix exists, because it looks only for *some* version without the
+advisory, not a sensible one.
+
+`drizzle-kit@0.31.11` is the newest release and still carries the
+`@esbuild-kit` packages, which are deprecated and merged into `tsx`.
+There is no version to upgrade to. Note that drizzle-kit already
+depends on a current `esbuild@0.25` and on `tsx` directly; the old
+copy appears to be a vestigial dependency.
+
+Forcing it with an npm `override` was tried and rejected:
+`@esbuild-kit/core-utils@3.3.2` is built against the esbuild 0.18 API,
+and breaking the tool that generates migrations — to close a dev-server
+hole in a dev server that is never started — is a bad trade. Revisit
+when drizzle-kit drops the dependency upstream.
 
 ---
 
