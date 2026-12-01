@@ -1,59 +1,83 @@
-import Image from 'next/image';
 import Link from 'next/link';
 
-import { SectionHeading } from '@/components/ui/SectionHeading';
+import { ArchFrame } from '@/components/ui/ArchFrame';
+import { EditorialHeading } from '@/components/ui/EditorialHeading';
 import { Reveal } from '@/components/ui/Reveal';
-import { getCategories } from '@/db/queries/catalogue';
+import { Section } from '@/components/ui/Section';
+import { getCategories, getProducts } from '@/db/queries/catalogue';
+import { formatPrice } from '@/lib/format';
+
+/* ==================================================================
+ *  Shop by collection
+ *  ------------------------------------------------------------------
+ *  Five arched tiles. The "from" price under each one is the real
+ *  minimum of what is in that category right now, not a number typed
+ *  into a config file - so it cannot quietly go wrong when a piece is
+ *  added, discounted or sold out.
+ *
+ *  Scroll-snaps sideways on a phone and becomes a five-column grid
+ *  from large up.
+ * ================================================================== */
 
 export async function CollectionRail() {
-  const categories = await getCategories();
+  const [categories, products] = await Promise.all([
+    getCategories(),
+    getProducts(),
+  ]);
+
+  const cheapestIn = new Map<string, number>();
+  for (const product of products) {
+    if (!product.category) continue;
+    const current = cheapestIn.get(product.category);
+    if (current === undefined || product.pricePaise < current) {
+      cheapestIn.set(product.category, product.pricePaise);
+    }
+  }
 
   return (
-    <section className="py-14 lg:py-14">
+    <Section tone="dark" className="py-14 lg:py-20">
       <div className="shell">
-        <SectionHeading
+        <EditorialHeading
           eyebrow="Collections"
-          title="Find your way in"
-          action={{ label: 'Shop everything', href: '/shop' }}
+          eyebrowRules
+          title="Shop by"
+          accent="collection"
+          action={
+            <Link href="/shop" className="text-link tap">
+              Shop everything
+            </Link>
+          }
         />
       </div>
 
-      {/* Edge-to-edge scroll on phones, an even grid from large up */}
-      {/* Matches .shell's max width and gutters so the rail lines up
-          with the heading above it on wide screens. */}
       <Reveal className="mx-auto mt-10 w-full max-w-[102rem] lg:mt-14">
-        <ul className="rail gap-3 px-5 sm:px-8 lg:grid lg:grid-cols-5 lg:gap-4 lg:overflow-visible lg:px-14 2xl:px-[4.5rem]">
-          {categories.map((category) => (
-            <li
-              key={category.id}
-              className="w-[68vw] sm:w-[40vw] lg:w-auto"
-            >
-              <Link href={`/collections/${category.id}`} className="group block">
-                <div className="media media-zoom aspect-[4/5]">
-                  <Image
+        <ul className="rail gap-4 px-5 sm:px-8 lg:grid lg:grid-cols-5 lg:overflow-visible lg:px-14 2xl:px-[4.5rem]">
+          {categories.map((category) => {
+            const from = cheapestIn.get(category.id);
+            return (
+              <li key={category.id} className="w-[62vw] sm:w-[38vw] lg:w-auto">
+                <Link href={`/collections/${category.id}`} className="group block">
+                  <ArchFrame
                     src={category.image}
                     alt=""
-                    fill
-                    sizes="(min-width: 1024px) 19vw, (min-width: 640px) 40vw, 68vw"
-                    loading="lazy"
-                    className="object-cover"
+                    ratio="4 / 5"
+                    sizes="(min-width: 1024px) 19vw, (min-width: 640px) 38vw, 62vw"
+                    lift
                   />
-                  <div
-                    aria-hidden="true"
-                    className="absolute inset-0 bg-gradient-to-t from-noir/55 to-transparent"
-                  />
-                  <h3 className="font-display absolute bottom-4 left-4 right-4 text-[1.375rem] text-porcelain">
+                  <h3 className="font-display mt-4 text-center text-[1.25rem]">
                     {category.label}
                   </h3>
-                </div>
-                <p className="mt-3 pr-4 text-[0.8125rem] leading-relaxed text-stone">
-                  {category.blurb}
-                </p>
-              </Link>
-            </li>
-          ))}
+                  {from !== undefined && (
+                    <p className="mt-1 text-center text-[0.8125rem] text-gold">
+                      from {formatPrice(from)}
+                    </p>
+                  )}
+                </Link>
+              </li>
+            );
+          })}
         </ul>
       </Reveal>
-    </section>
+    </Section>
   );
 }

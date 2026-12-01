@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useState } from 'react';
 import { ArrowRightIcon, CheckIcon } from '@/components/ui/Icons';
 
@@ -43,10 +44,10 @@ export function Newsletter({ compact = false }: { compact?: boolean }) {
   if (state === 'done') {
     return (
       <p
-        className="flex items-center gap-2 text-[0.875rem] text-graphite"
+        className="surface-text flex items-center gap-2 text-[0.875rem]"
         role="status"
       >
-        <CheckIcon className="h-4 w-4 text-sienna" />
+        <CheckIcon className="surface-accent h-4 w-4" />
         {message}
       </p>
     );
@@ -63,7 +64,12 @@ export function Newsletter({ compact = false }: { compact?: boolean }) {
           type="email"
           name="email"
           required
+          inputMode="email"
           autoComplete="email"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
+          enterKeyHint="send"
           value={email}
           onChange={(event) => {
             setEmail(event.target.value);
@@ -72,22 +78,29 @@ export function Newsletter({ compact = false }: { compact?: boolean }) {
           placeholder="you@example.com"
           aria-invalid={state === 'error' ? true : undefined}
           aria-describedby={message ? 'newsletter-status' : undefined}
-          className="field flex-1"
+          className="field surface-line flex-1 placeholder:opacity-60"
         />
         <button
           type="submit"
           disabled={state === 'sending'}
-          className="inline-flex h-11 w-11 shrink-0 items-center justify-center border border-ink/25 transition-colors duration-500 hover:border-ink hover:bg-ink hover:text-porcelain disabled:opacity-40"
+          className="surface-accent surface-line tap inline-flex shrink-0 items-center justify-center border transition-colors duration-500 hover:border-current disabled:opacity-40"
           aria-label="Subscribe"
         >
           <ArrowRightIcon className="h-4 w-4" />
         </button>
       </div>
+      <p className="mt-3 text-[0.8125rem] leading-relaxed opacity-80">
+        Just new pieces, once or twice a month. Unsubscribe from any email.{' '}
+        <Link href="/policies/privacy" className="underline underline-offset-2">
+          Privacy policy
+        </Link>
+      </p>
+
       {message && (
         <p
           id="newsletter-status"
           role="alert"
-          className="mt-2 text-[0.8125rem] text-[#b4432c]"
+          className="mt-2 text-[0.8125rem] text-maroon"
         >
           {message}
         </p>

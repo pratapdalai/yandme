@@ -284,7 +284,7 @@ export function SettingsForm({
       <div className="flex flex-wrap items-center gap-4 border-t border-line/70 pt-6">
         <Save />
         {state.error && (
-          <p role="alert" className="text-[0.8125rem] text-[#b4432c]">
+          <p role="alert" className="text-[0.8125rem] text-maroon">
             {state.error}
           </p>
         )}

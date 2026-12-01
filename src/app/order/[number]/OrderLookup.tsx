@@ -41,7 +41,7 @@ export function OrderLookup({
           </div>
 
           {wrong && (
-            <p role="alert" className="mt-3 text-[0.8125rem] text-[#b4432c]">
+            <p role="alert" className="mt-3 text-[0.8125rem] text-maroon">
               That number does not match this order.
             </p>
           )}

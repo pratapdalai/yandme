@@ -155,6 +155,13 @@ export const orders = mysqlTable(
     /** What a customer quotes back to you. Never the primary key. */
     orderNumber: varchar('order_number', { length: 32 }).notNull().unique(),
 
+    /* Sent by the browser with the checkout form and unique across
+     * orders, so a double-tap, a flaky connection or a retried request
+     * cannot place the same order twice. The second attempt collides
+     * on this index and we hand back the order that already exists
+     * instead of cutting a second one. */
+    idempotencyKey: varchar('idempotency_key', { length: 64 }).unique(),
+
     customerId: int('customer_id').references(() => customers.id, {
       onDelete: 'set null',
     }),

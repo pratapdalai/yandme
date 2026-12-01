@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 
 import { Accordion, AccordionList } from '@/components/product/Accordion';
 import { ProductGallery } from '@/components/product/ProductGallery';
+import { DiamondDivider } from '@/components/ui/Ornament';
 import { ProductPurchase } from '@/components/product/ProductPurchase';
 import { RelatedProducts } from '@/components/product/RelatedProducts';
 import { JsonLd } from '@/components/seo/JsonLd';
@@ -90,7 +91,7 @@ export default async function ProductPage({
     <div className="shell pb-10 pt-8 lg:pt-12">
       {/* Breadcrumb */}
       <nav aria-label="Breadcrumb">
-        <ol className="flex flex-wrap items-center gap-2 text-[0.6875rem] uppercase tracking-[0.18em] text-stone">
+        <ol className="flex flex-wrap items-center gap-2 text-[0.8125rem] uppercase tracking-[0.18em] text-stone">
           <li>
             <Link href="/" className="link-sweep">
               Home
@@ -124,13 +125,13 @@ export default async function ProductPage({
           {category && (
             <Link
               href={`/collections/${category.id}`}
-              className="eyebrow link-sweep text-sienna"
+              className="eyebrow link-sweep inline-flex min-h-11 items-center text-sienna"
             >
               {category.label}
             </Link>
           )}
 
-          <h1 className="display-sm font-display mt-4">{product.name}</h1>
+          <h1 className="display-lg font-display mt-4">{product.name}</h1>
 
           <p className="mt-3 text-[0.9375rem] leading-relaxed text-graphite">
             {product.summary}
@@ -147,15 +148,17 @@ export default async function ProductPage({
                 <p className="text-[1rem] text-stone line-through">
                   {formatPrice(product.compareAtPricePaise)}
                 </p>
-                <span className="eyebrow bg-sienna-tint px-2 py-1 text-[0.625rem] text-sienna-dark">
+                <span className="eyebrow bg-maroon px-2 py-1 text-[0.8125rem] text-white">
                   {off}% off
                 </span>
               </>
             )}
           </div>
-          <p className="mt-1 text-[0.75rem] text-stone">
+          <p className="mt-1 text-[0.8125rem] text-stone">
             Inclusive of all taxes. Shipping calculated on WhatsApp.
           </p>
+
+          <DiamondDivider className="mt-6 text-sienna" />
 
           {/* Quick facts */}
           <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-3 border-y border-line/70 py-5 text-[0.8125rem]">
@@ -167,7 +170,22 @@ export default async function ProductPage({
               <dt className="eyebrow text-stone">Fabric</dt>
               <dd className="mt-1 text-graphite">{product.fabric}</dd>
             </div>
+            <div className="col-span-2">
+              <dt className="eyebrow text-stone">Style code</dt>
+              <dd className="mt-1 uppercase tracking-[0.16em] text-graphite">
+                {product.sku}
+              </dd>
+            </div>
           </dl>
+
+          {/* Lead time comes from the product, not from a blanket
+           * promise - a made-to-order piece and a stocked one do not
+           * ship on the same timetable. */}
+          <p className="mt-4 text-[0.8125rem] text-stone">
+            {product.madeToOrder
+              ? 'Cut to order — dispatched in 10–14 working days.'
+              : 'Dispatched in 3–5 working days.'}
+          </p>
 
           {product.madeToOrder && (
             <p className="mt-5 border border-sienna/30 bg-sienna-tint/60 px-4 py-3 text-[0.8125rem] leading-relaxed text-sienna-dark">
@@ -235,16 +253,13 @@ export default async function ProductPage({
               </p>
               <Link
                 href="/policies/shipping-returns"
-                className="link-quiet mt-3 inline-block text-[0.8125rem]"
+                className="link-quiet mt-3 inline-flex min-h-11 items-center text-[0.8125rem]"
               >
                 Read the full policy
               </Link>
             </Accordion>
           </div>
 
-          <p className="mt-6 text-[0.75rem] text-stone">
-            Style code {product.sku}
-          </p>
         </div>
       </div>
 

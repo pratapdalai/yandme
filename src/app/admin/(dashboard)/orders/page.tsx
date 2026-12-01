@@ -137,7 +137,7 @@ export default async function AdminOrders({
                         {row.orderNumber}
                       </Link>
                       {row.status === 'cancelled' && (
-                        <span className="mt-0.5 block text-[0.6875rem] text-[#b4432c]">
+                        <span className="mt-0.5 block text-[0.6875rem] text-maroon">
                           cancelled
                         </span>
                       )}

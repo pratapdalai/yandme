@@ -98,7 +98,7 @@ export default async function AdminProducts() {
                 <td className="py-3 pr-4 text-graphite">{row.variantCount}</td>
                 <td
                   className={`py-3 pr-4 ${
-                    Number(row.onHand) <= 0 ? 'text-[#b4432c]' : 'text-graphite'
+                    Number(row.onHand) <= 0 ? 'text-maroon' : 'text-graphite'
                   }`}
                 >
                   {Number(row.onHand)}

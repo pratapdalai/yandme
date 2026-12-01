@@ -2,6 +2,7 @@ import Link from 'next/link';
 
 import { Logo } from '@/components/ui/Logo';
 import { Newsletter } from '@/components/ui/Newsletter';
+import { TempleBorder } from '@/components/ui/Ornament';
 import {
   InstagramIcon,
   MailIcon,
@@ -15,6 +16,29 @@ import {
   type SiteSettings,
 } from '@/lib/settings';
 
+/* ==================================================================
+ *  Footer
+ *  ------------------------------------------------------------------
+ *  The tail of every page, in one fixed order:
+ *
+ *    trust strip (light, rendered by the layout)
+ *      -> TempleBorder
+ *      -> newsletter (noir)
+ *      -> link columns (noir)
+ *      -> copyright bar
+ *
+ *  Exactly one temple border, at the top. The previous version put one
+ *  above the links and another above the newsletter, and because the
+ *  newsletter sat last in the file it rendered *below* the copyright
+ *  line - a sign-up form after the legal small print, which is both
+ *  wrong and invisible.
+ *
+ *  Statutory lines (registered address, GSTIN, grievance officer) are
+ *  required of an Indian online seller but are facts about a real
+ *  business, so they are empty in config and each renders only when
+ *  filled in. A missing line is omitted rather than faked.
+ * ================================================================== */
+
 export function Footer({ settings }: { settings: SiteSettings }) {
   const year = new Date().getFullYear();
   const whatsapp = whatsappLinkFor(
@@ -22,36 +46,65 @@ export function Footer({ settings }: { settings: SiteSettings }) {
     `Hi ${settings.brandName}! I'd like to ask about a piece.`,
   );
   const instagram = instagramUrl(settings.instagramHandle);
+  const officer = site.grievanceOfficer;
+
+  const legalBits = [
+    site.legalName,
+    site.registeredAddress,
+    site.commerce.gstin ? `GSTIN ${site.commerce.gstin}` : '',
+  ].filter(Boolean);
+
+  const officerBits = [
+    officer.name,
+    officer.designation,
+    officer.email,
+    officer.phone,
+  ].filter(Boolean);
 
   return (
-    <footer className="border-t border-line/70 bg-bone/60">
-      <div className="shell">
-        {/* Newsletter + wordmark */}
-        <div className="grid gap-12 py-16 lg:grid-cols-[1.1fr_1fr] lg:gap-20 lg:py-14">
-          <div>
-            <Logo asLink={false} className="text-ink" name={settings.brandName} />
-            <p className="font-display mt-4 max-w-sm text-[1.375rem] leading-[1.3] text-graphite">
-              New pieces, in small numbers, told first to the people on this
-              list.
-            </p>
-            <div className="mt-6">
-              <Newsletter />
-            </div>
-            <p className="mt-4 max-w-sm text-[0.75rem] leading-relaxed text-stone">
-              One or two emails a month. No resale of your details, ever.
+    <footer>
+      <TempleBorder id="footer" />
+
+      {/* Newsletter */}
+      <div className="tone-noir">
+        <div className="shell py-14 text-center lg:py-16">
+          <h2 className="font-display display-md">
+            First to know about{' '}
+            <em className="surface-accent italic">new drops.</em>
+          </h2>
+          <p className="mx-auto mt-4 max-w-md text-[0.9375rem] leading-relaxed text-sage">
+            One or two emails a month, when something leaves the cutting
+            table. No resale of your details, ever.
+          </p>
+          <div className="mx-auto mt-8 max-w-md text-left">
+            <Newsletter />
+          </div>
+        </div>
+      </div>
+
+      {/* Links */}
+      <div className="tone-noir border-t border-emerald-line/40">
+        <div className="shell">
+          <div className="py-14 text-center">
+            <Logo asLink={false} name={settings.brandName} />
+            <p className="font-display mx-auto mt-6 max-w-2xl text-[1.5rem] leading-[1.3]">
+              Made by hand,{' '}
+              <em className="surface-accent italic">for you.</em>
             </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-8 sm:grid-cols-3">
+          <div className="grid gap-10 border-t border-emerald-line/40 py-14 sm:grid-cols-2 lg:grid-cols-4">
             {footerNav.map((column) => (
               <nav key={column.heading} aria-label={column.heading}>
-                <h2 className="eyebrow text-stone">{column.heading}</h2>
+                <h2 className="text-[0.8125rem] font-medium uppercase tracking-[0.2em] text-gold">
+                  {column.heading}
+                </h2>
                 <ul className="mt-5 space-y-3">
                   {column.links.map((link) => (
                     <li key={link.href}>
                       <Link
                         href={link.href}
-                        className="link-sweep text-[0.875rem] text-graphite"
+                        className="link-sweep text-[0.875rem] text-bone transition-colors duration-500 hover:text-gold"
                       >
                         {link.label}
                       </Link>
@@ -60,80 +113,123 @@ export function Footer({ settings }: { settings: SiteSettings }) {
                 </ul>
               </nav>
             ))}
+
+            <div>
+              <h2 className="text-[0.8125rem] font-medium uppercase tracking-[0.2em] text-gold">
+                Talk to us
+              </h2>
+              <ul className="mt-5 space-y-4">
+                <li>
+                  <a
+                    href={whatsapp}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group flex items-start gap-3"
+                  >
+                    <WhatsAppIcon className="mt-0.5 h-4 w-4 shrink-0 text-gold" />
+                    <span>
+                      <span className="block text-[0.8125rem] uppercase tracking-[0.16em] text-sage">
+                        WhatsApp
+                      </span>
+                      <span className="mt-1 block text-[0.875rem] text-bone transition-colors duration-500 group-hover:text-gold">
+                        {settings.whatsappDisplay}
+                      </span>
+                    </span>
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href={instagram}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group flex items-start gap-3"
+                  >
+                    <InstagramIcon className="mt-0.5 h-4 w-4 shrink-0 text-gold" />
+                    <span>
+                      <span className="block text-[0.8125rem] uppercase tracking-[0.16em] text-sage">
+                        Instagram
+                      </span>
+                      <span className="mt-1 block text-[0.875rem] text-bone transition-colors duration-500 group-hover:text-gold">
+                        @{settings.instagramHandle}
+                      </span>
+                    </span>
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href={`mailto:${settings.email}`}
+                    className="group flex items-start gap-3"
+                  >
+                    <MailIcon className="mt-0.5 h-4 w-4 shrink-0 text-gold" />
+                    <span>
+                      <span className="block text-[0.8125rem] uppercase tracking-[0.16em] text-sage">
+                        Email
+                      </span>
+                      <span className="mt-1 block text-[0.875rem] text-bone transition-colors duration-500 group-hover:text-gold">
+                        {settings.email}
+                      </span>
+                    </span>
+                  </a>
+                </li>
+                <li className="flex items-start gap-3">
+                  <PinIcon className="mt-0.5 h-4 w-4 shrink-0 text-gold" />
+                  <span>
+                    <span className="block text-[0.8125rem] uppercase tracking-[0.16em] text-sage">
+                      Studio
+                    </span>
+                    <span className="mt-1 block text-[0.875rem] text-bone">
+                      {settings.location}
+                    </span>
+                  </span>
+                </li>
+              </ul>
+            </div>
           </div>
         </div>
+      </div>
 
-        {/* Contact strip */}
-        <div className="grid gap-6 border-t border-line/70 py-10 sm:grid-cols-2 lg:grid-cols-4">
-          <a
-            href={whatsapp}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group flex items-start gap-3"
-          >
-            <WhatsAppIcon className="mt-0.5 h-4 w-4 shrink-0 text-stone" />
-            <span>
-              <span className="eyebrow block text-stone">WhatsApp</span>
-              <span className="mt-1 block text-[0.875rem] text-graphite transition-colors duration-500 group-hover:text-sienna">
-                {settings.whatsappDisplay}
-              </span>
-            </span>
-          </a>
+      {/* Copyright bar */}
+      <div className="tone-noir border-t border-emerald-line/40">
+        <div className="shell">
+          <div className="flex flex-col gap-5 py-8 text-[0.8125rem] text-sage lg:flex-row lg:items-start lg:justify-between lg:gap-12">
+            <div className="space-y-1.5 leading-relaxed">
+              <p>
+                &copy; {year} {settings.brandName}. All rights reserved.
+              </p>
+              {legalBits.length > 0 && (
+                <p>{legalBits.join(' · ')}</p>
+              )}
+              {officerBits.length > 0 && (
+                <p>Grievance officer: {officerBits.join(', ')}</p>
+              )}
+            </div>
 
-          <a
-            href={instagram}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group flex items-start gap-3"
-          >
-            <InstagramIcon className="mt-0.5 h-4 w-4 shrink-0 text-stone" />
-            <span>
-              <span className="eyebrow block text-stone">Instagram</span>
-              <span className="mt-1 block text-[0.875rem] text-graphite transition-colors duration-500 group-hover:text-sienna">
-                @{settings.instagramHandle}
-              </span>
-            </span>
-          </a>
-
-          <a href={`mailto:${settings.email}`} className="group flex items-start gap-3">
-            <MailIcon className="mt-0.5 h-4 w-4 shrink-0 text-stone" />
-            <span>
-              <span className="eyebrow block text-stone">Email</span>
-              <span className="mt-1 block text-[0.875rem] text-graphite transition-colors duration-500 group-hover:text-sienna">
-                {settings.email}
-              </span>
-            </span>
-          </a>
-
-          <p className="flex items-start gap-3">
-            <PinIcon className="mt-0.5 h-4 w-4 shrink-0 text-stone" />
-            <span>
-              <span className="eyebrow block text-stone">Studio</span>
-              <span className="mt-1 block text-[0.875rem] text-graphite">
-                {settings.location}
-              </span>
-            </span>
-          </p>
-        </div>
-
-        {/* Legal line */}
-        <div className="flex flex-col gap-3 border-t border-line/70 py-8 text-[0.75rem] text-stone sm:flex-row sm:items-center sm:justify-between">
-          <p>
-            &copy; {year} {settings.brandName}. All rights reserved.
-          </p>
-          <p className="flex items-center gap-4">
-            <Link href="/admin/login" className="link-sweep" rel="nofollow">
-              Staff sign in
-            </Link>
-            <span aria-hidden="true" className="text-line">
-              &middot;
-            </span>
-            <span>{settings.tagline}</span>
-            <span aria-hidden="true" className="text-line">
-              &middot;
-            </span>
-            <span>Made in India</span>
-          </p>
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-3 lg:shrink-0 lg:justify-end">
+              {/* The glyph stays 16px; the hit area is 44. Negative
+                  margin keeps the row looking the same width it did
+                  while the target grows around the icon. */}
+              <a
+                href={instagram}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="-m-3 inline-flex h-11 w-11 items-center justify-center transition-colors duration-500 hover:text-gold"
+                aria-label={`${settings.brandName} on Instagram`}
+              >
+                <InstagramIcon className="h-4 w-4" />
+              </a>
+              <a
+                href={whatsapp}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="-m-3 inline-flex h-11 w-11 items-center justify-center transition-colors duration-500 hover:text-gold"
+                aria-label="Message us on WhatsApp"
+              >
+                <WhatsAppIcon className="h-4 w-4" />
+              </a>
+              <span>Made in India</span>
+              <span>Prices include GST</span>
+            </div>
+          </div>
         </div>
       </div>
     </footer>

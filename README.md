@@ -59,9 +59,9 @@ in hPanel and out of the database entirely:
 `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`.
 
 --- | --- | --- |
-| WhatsApp number | `site.whatsapp.number` and `site.whatsapp.display` | `919000000000` — **orders will not reach you until this is real** |
+| WhatsApp number | Admin → Settings, or `site.whatsapp.number` / `site.whatsapp.display` as the default | `917619396537` |
 | Instagram handle | `site.instagram.handle` | `yandm.in` |
-| Email address | `site.email` | `hello@yandm.in` |
+| Email address | Admin → Settings, or `site.email` as the default | `contact@yandm.in` |
 | Studio location | `site.location` | `Bhubaneswar, Odisha, India` |
 
 The number must be **country code first, digits only** — no `+`, no spaces, no dashes.

@@ -11,6 +11,13 @@ import { breadcrumbJsonLd } from '@/lib/seo';
 
 type Params = { slug: string };
 
+/** Stable anchor for a heading, so the contents list can link to it. */
+const headingId = (heading: string) =>
+  heading
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+
 export function generateStaticParams(): Params[] {
   return policies.map((policy) => ({ slug: policy.slug }));
 }
@@ -52,29 +59,39 @@ export default async function PolicyPage({
         title={policy.title}
         lede={policy.summary}
         crumbs={[{ name: policy.title, path: `/policies/${policy.slug}` }]}
+        meta={`Last updated ${policy.updated}`}
+        compact
       />
 
-      <article className="shell pb-16">
-        <div className="max-w-2xl">
-          <p className="eyebrow text-stone">Last updated {policy.updated}</p>
-
-          <div className="mt-10 space-y-12">
+      <article className="shell py-14">
+        <div className="lg:grid lg:grid-cols-[1fr_15rem] lg:items-start lg:gap-16">
+        <div className="max-w-[68ch] lg:order-1">
+          <div className="space-y-12">
             {policy.blocks.map((block, index) => (
               <Reveal key={block.heading} delay={Math.min(index, 4) * 60}>
-                <h2 className="font-display text-[1.5rem]">{block.heading}</h2>
+                <span
+                  aria-hidden="true"
+                  className="block h-px w-10 bg-sienna"
+                />
+                <h2
+                  id={headingId(block.heading)}
+                  className="font-display mt-5 scroll-mt-28 text-[1.5rem]"
+                >
+                  {block.heading}
+                </h2>
                 {'body' in block ? (
-                  <div className="mt-4 space-y-4 text-[0.9375rem] leading-relaxed text-graphite">
+                  <div className="mt-4 space-y-4 text-[1.0625rem] leading-relaxed text-graphite">
                     {block.body.map((paragraph) => (
                       <p key={paragraph}>{paragraph}</p>
                     ))}
                   </div>
                 ) : (
-                  <ul className="mt-4 space-y-2.5 text-[0.9375rem] leading-relaxed text-graphite">
+                  <ul className="mt-4 space-y-2.5 text-[1.0625rem] leading-relaxed text-graphite">
                     {block.list.map((item) => (
                       <li key={item} className="flex gap-3">
                         <span
                           aria-hidden="true"
-                          className="mt-[0.7rem] h-px w-3 shrink-0 bg-line"
+                          className="mt-[0.8rem] h-px w-3 shrink-0 bg-sienna"
                         />
                         <span>{item}</span>
                       </li>
@@ -94,6 +111,29 @@ export default async function PolicyPage({
               and we will sort it out.
             </p>
           </div>
+        </div>
+
+        {/* Contents, desktop only. A policy is the one page people
+            arrive at with a specific question, so give them the list
+            of answers rather than a scroll. */}
+        <nav
+          aria-label="On this page"
+          className="hidden lg:order-2 lg:block lg:sticky lg:top-24"
+        >
+          <p className="eyebrow text-stone">On this page</p>
+          <ul className="mt-5 space-y-3">
+            {policy.blocks.map((block) => (
+              <li key={block.heading}>
+                <a
+                  href={`#${headingId(block.heading)}`}
+                  className="link-quiet text-[0.8125rem] leading-snug text-graphite"
+                >
+                  {block.heading}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
         </div>
       </article>
 

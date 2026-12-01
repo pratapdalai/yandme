@@ -23,14 +23,14 @@ export function AnnouncementBar() {
   }, [messages.length]);
 
   return (
-    <div className="bg-ink text-porcelain">
+    <div className="tone-noir">
       <div className="shell">
         <div className="relative flex h-9 items-center justify-center overflow-hidden">
           {messages.map((message, i) => (
             <p
               key={message}
               aria-hidden={i !== index}
-              className="eyebrow absolute inset-0 flex items-center justify-center px-6 text-center text-[0.625rem] transition-all duration-700 ease-[var(--ease-luxe)] sm:text-[0.6875rem]"
+              className="eyebrow surface-accent absolute inset-0 flex items-center justify-center px-6 text-center text-[0.8125rem] transition-all duration-700 ease-[var(--ease-luxe)] sm:text-[0.8125rem]"
               style={{
                 opacity: i === index ? 1 : 0,
                 transform:

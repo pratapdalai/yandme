@@ -100,7 +100,7 @@ export function OrderControls({
         </div>
 
         {state.error && (
-          <p role="alert" className="text-[0.8125rem] text-[#b4432c]">
+          <p role="alert" className="text-[0.8125rem] text-maroon">
             {state.error}
           </p>
         )}
@@ -140,7 +140,7 @@ export function OrderControls({
                 />
               </div>
               {cancelState.error && (
-                <p role="alert" className="text-[0.8125rem] text-[#b4432c]">
+                <p role="alert" className="text-[0.8125rem] text-maroon">
                   {cancelState.error}
                 </p>
               )}

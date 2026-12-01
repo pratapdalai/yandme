@@ -3,7 +3,10 @@ import Image from 'next/image';
 import Link from 'next/link';
 
 import { JsonLd } from '@/components/seo/JsonLd';
+import { ArchFrame } from '@/components/ui/ArchFrame';
+import { ArrowRightIcon } from '@/components/ui/Icons';
 import { PageHeader } from '@/components/ui/PageHeader';
+import { Section } from '@/components/ui/Section';
 import { Reveal } from '@/components/ui/Reveal';
 import { site } from '@/config/site';
 import { breadcrumbJsonLd } from '@/lib/seo';
@@ -11,7 +14,7 @@ import { breadcrumbJsonLd } from '@/lib/seo';
 export const metadata: Metadata = {
   title: 'Our story',
   description:
-    'Y & ME is a small Indian womenswear label run by two sisters - clothes cut in small batches, finished by hand, and priced for people who work for a living.',
+    'Y & ME is a small Indian womenswear label run by two sisters — clothes cut in small batches, finished by hand, and priced for people who work for a living.',
   alternates: { canonical: '/about' },
   openGraph: {
     title: `Our story — ${site.name}`,
@@ -72,30 +75,31 @@ export default function AboutPage() {
     <>
       <PageHeader
         eyebrow="About"
-        title="Two sisters, one cutting table"
+        title="Two sisters, one"
+        accent="cutting table"
         lede="We started Y & ME because we could not find the clothes we wanted at a price we could justify. So we learned to make them."
         crumbs={[{ name: 'About', path: '/about' }]}
       />
 
       {/* Opening spread */}
-      <section className="shell">
+      <section className="shell py-14">
         <Reveal className="grid gap-10 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
-          <div className="media aspect-[3/4]">
-            <Image
-              src="/images/editorial/about-portrait.png"
-              alt="The founders of Y & ME at work in the studio"
-              fill
-              sizes="(min-width: 1024px) 45vw, 100vw"
-              priority
-              className="object-cover"
-            />
-          </div>
+          <ArchFrame
+            src="/images/editorial/about-portrait.png"
+            alt="The founders of Y & ME at work in the studio"
+            ratio="3 / 4"
+            sizes="(min-width: 1024px) 45vw, 100vw"
+            priority
+          />
 
           <div className="lg:pt-10">
-            <div className="space-y-5 text-[0.9375rem] leading-relaxed text-graphite">
-              <p className="font-display text-[1.5rem] leading-[1.3] text-ink lg:text-[1.75rem]">
-                We wanted clothes that felt like Milan and were made like India.
-              </p>
+            <div className="max-w-[68ch] space-y-5 text-[1.0625rem] leading-relaxed text-graphite">
+              <blockquote className="border-l-2 border-sienna pl-6">
+                <p className="font-display text-[1.625rem] italic leading-[1.3] text-ink lg:text-[1.875rem]">
+                  We wanted clothes that felt like Milan and were made like
+                  India.
+                </p>
+              </blockquote>
               <p>
                 One of us had spent a decade in and out of fabric markets; the
                 other had spent it watching her sister come home with cloth and
@@ -117,11 +121,12 @@ export default function AboutPage() {
               </p>
             </div>
 
-            <div className="mt-10 flex flex-col gap-3 sm:flex-row">
-              <Link href="/shop" className="btn btn-solid">
+            <div className="mt-10 flex flex-col items-start gap-5 sm:flex-row sm:items-center sm:gap-7">
+              <Link href="/shop" className="btn-primary tap">
                 Shop the collection
+                <ArrowRightIcon className="btn-arrow h-3.5 w-3.5" />
               </Link>
-              <Link href="/contact" className="btn btn-outline">
+              <Link href="/contact" className="text-link tap">
                 Talk to us
               </Link>
             </div>
@@ -130,30 +135,40 @@ export default function AboutPage() {
       </section>
 
       {/* Principles */}
-      <section className="shell py-14 lg:py-14">
-        <Reveal>
-          <p className="eyebrow text-sienna">How we work</p>
-          <h2 className="display-md font-display mt-5 max-w-xl">
-            Four things we will not trade away
-          </h2>
-        </Reveal>
+      <Section tone="dark" className="py-14 lg:py-20">
+        <div className="shell">
+          <Reveal>
+            <p className="eyebrow surface-accent">How we work</p>
+            <h2 className="display-md font-display mt-5 max-w-xl">
+              Four things we will{' '}
+              <em className="surface-accent italic">not trade away</em>
+            </h2>
+          </Reveal>
 
-        <ul className="mt-12 grid gap-10 sm:grid-cols-2 lg:gap-x-16 lg:gap-y-14">
-          {PRINCIPLES.map((principle, index) => (
-            <Reveal as="li" key={principle.title} delay={(index % 2) * 90}>
-              <p className="eyebrow text-stone">
-                {String(index + 1).padStart(2, '0')}
-              </p>
-              <h3 className="font-display mt-3 text-[1.375rem]">
-                {principle.title}
-              </h3>
-              <p className="mt-3 text-[0.875rem] leading-relaxed text-graphite">
-                {principle.body}
-              </p>
-            </Reveal>
-          ))}
-        </ul>
-      </section>
+          <ul className="mt-12 grid gap-10 sm:grid-cols-2 lg:gap-x-16 lg:gap-y-14">
+            {PRINCIPLES.map((principle, index) => (
+              <Reveal
+                as="li"
+                key={principle.title}
+                delay={(index % 2) * 90}
+                className="flex gap-6"
+              >
+                <p className="font-display shrink-0 text-[2.5rem] italic leading-none text-gold">
+                  {String(index + 1).padStart(2, '0')}
+                </p>
+                <div>
+                  <h3 className="font-display text-[1.375rem]">
+                    {principle.title}
+                  </h3>
+                  <p className="mt-3 text-[0.9375rem] leading-relaxed text-sage">
+                    {principle.body}
+                  </p>
+                </div>
+              </Reveal>
+            ))}
+          </ul>
+        </div>
+      </Section>
 
       {/* Full-bleed detail */}
       <Reveal className="relative h-[46svh] min-h-[320px] w-full overflow-hidden lg:h-[62svh]">
@@ -171,24 +186,43 @@ export default function AboutPage() {
       <section className="shell py-14 lg:py-14">
         <Reveal>
           <p className="eyebrow text-sienna">So far</p>
-          <h2 className="display-md font-display mt-5">A short history</h2>
+          <h2 className="display-md font-display mt-5">
+            A short <em className="surface-accent italic">history</em>
+          </h2>
         </Reveal>
 
-        <ol className="mt-12 border-t border-line/70">
+        {/* A single ruled spine with a diamond per entry, rather than
+            a border on each row - the line is what makes it read as a
+            sequence instead of a table. */}
+        <ol className="relative mt-12 ml-[6px] border-l border-sienna/40 pl-8">
           {TIMELINE.map((entry, index) => (
             <Reveal
               as="li"
               key={entry.year}
               delay={index * 70}
-              className="grid gap-2 border-b border-line/70 py-7 sm:grid-cols-[8rem_1fr] sm:gap-8"
+              className="relative pb-10 last:pb-0"
             >
-              <p className="eyebrow pt-1 text-sienna">{entry.year}</p>
-              <p className="max-w-2xl text-[0.9375rem] leading-relaxed text-graphite">
+              <span
+                aria-hidden="true"
+                className="absolute -left-[2.07rem] top-[0.4rem] block h-[7px] w-[7px] rotate-45 bg-sienna"
+              />
+              <p className="eyebrow text-sienna">{entry.year}</p>
+              <p className="mt-2 max-w-2xl text-[1.0625rem] leading-relaxed text-graphite">
                 {entry.text}
               </p>
             </Reveal>
           ))}
         </ol>
+
+        <div className="mt-14 flex flex-col items-start gap-5 sm:flex-row sm:items-center sm:gap-7">
+          <Link href="/shop" className="btn-primary tap">
+            Shop the collection
+            <ArrowRightIcon className="btn-arrow h-3.5 w-3.5" />
+          </Link>
+          <Link href="/contact" className="text-link tap">
+            Talk to us
+          </Link>
+        </div>
       </section>
 
       <JsonLd data={breadcrumbJsonLd([{ name: 'About', path: '/about' }])} />

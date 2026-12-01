@@ -2,8 +2,11 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 
-import { PageHeader } from '@/components/ui/PageHeader';
-import { TrustStrip } from '@/components/ui/TrustStrip';
+import { ProductCard } from '@/components/shop/ProductCard';
+import { ArrowRightIcon } from '@/components/ui/Icons';
+import { EditorialHeading } from '@/components/ui/EditorialHeading';
+import { Section } from '@/components/ui/Section';
+import { getFeaturedProducts } from '@/db/queries/catalogue';
 import { getCart } from '@/lib/cart';
 import { formatPrice } from '@/lib/format';
 import { removeCartItem, updateCartItem } from './actions';
@@ -15,28 +18,77 @@ export const metadata: Metadata = {
   robots: { index: false, follow: true },
 };
 
+/* ==================================================================
+ *  Cart
+ *  ------------------------------------------------------------------
+ *  Ivory throughout. Money and quantities are the one place on the
+ *  site where legibility beats atmosphere.
+ *
+ *  The quantity stepper is two submit buttons in one form rather than
+ *  a select and an Update button. It changes the total the moment you
+ *  press it, needs no JavaScript, and removes the line when the count
+ *  reaches zero - which the server action already handles.
+ * ================================================================== */
+
 export default async function CartPage() {
   const cart = await getCart();
   const { lines, totals, adjustments } = cart;
+  const suggestions = lines.length ? await getFeaturedProducts(4) : [];
+
+  const threshold =
+    totals.subtotalPaise + totals.freeShippingShortfallPaise;
+  const progress =
+    threshold > 0
+      ? Math.min(100, Math.round((totals.subtotalPaise / threshold) * 100))
+      : 100;
 
   return (
-    <>
-      <PageHeader
-        eyebrow="Your bag"
-        title={
-          totals.itemCount === 0
+    <Section tone="light" as="div">
+      <div className="shell pb-20 pt-10 lg:pt-14">
+        <p className="eyebrow surface-accent">Your bag</p>
+        <h1 className="display-lg font-display mt-4">
+          {totals.itemCount === 0
             ? 'Your bag is empty'
-            : `${totals.itemCount} ${totals.itemCount === 1 ? 'piece' : 'pieces'}`
-        }
-        crumbs={[{ name: 'Bag', path: '/cart' }]}
-        compact
-      />
+            : `${totals.itemCount} ${totals.itemCount === 1 ? 'piece' : 'pieces'}`}
+        </h1>
 
-      <div className="shell pb-20">
+        {/* Free shipping progress, at the top where it can still change
+            what someone does next. */}
+        {lines.length > 0 && (
+          <div className="mt-8 max-w-xl" aria-live="polite">
+            <p className="text-[0.8125rem] text-graphite">
+              {totals.freeShippingShortfallPaise > 0 ? (
+                <>
+                  Add{' '}
+                  <strong className="font-normal text-sienna">
+                    {formatPrice(totals.freeShippingShortfallPaise)}
+                  </strong>{' '}
+                  more for free shipping.
+                </>
+              ) : (
+                'You have free shipping.'
+              )}
+            </p>
+            <div
+              className="mt-2.5 h-[3px] w-full bg-line"
+              role="progressbar"
+              aria-valuenow={progress}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-label="Progress towards free shipping"
+            >
+              <div
+                className="h-full bg-sienna transition-[width] duration-500 ease-[var(--ease-luxe)]"
+                style={{ width: `${progress}%` }}
+              />
+            </div>
+          </div>
+        )}
+
         {adjustments.length > 0 && (
           <ul
             role="status"
-            className="mb-8 space-y-1 border border-sienna/40 bg-sienna-tint/50 px-5 py-4 text-[0.8125rem] text-sienna-dark"
+            className="mt-8 space-y-1 border border-sienna/40 bg-sienna-tint/60 px-5 py-4 text-[0.8125rem] text-sienna-dark"
           >
             {adjustments.map((note) => (
               <li key={note}>{note}</li>
@@ -45,24 +97,25 @@ export default async function CartPage() {
         )}
 
         {lines.length === 0 ? (
-          <div className="border border-line/70 px-6 py-14 text-center">
-            <p className="font-display text-[1.5rem]">Nothing in here yet</p>
-            <p className="mx-auto mt-3 max-w-sm text-[0.875rem] leading-relaxed text-stone">
+          <div className="mt-10 border border-line/70 px-6 py-16 text-center">
+            <p className="font-display text-[1.75rem]">Your bag is empty.</p>
+            <p className="mx-auto mt-3 max-w-sm text-[0.9375rem] leading-relaxed text-stone">
               Everything we currently have is one tap away.
             </p>
-            <Link href="/shop" className="btn btn-solid mt-8">
+            <Link href="/shop" className="btn-primary tap mt-8">
               Shop the collection
+              <ArrowRightIcon className="btn-arrow h-3.5 w-3.5" />
             </Link>
           </div>
         ) : (
-          <div className="grid gap-12 lg:grid-cols-[1fr_22rem] lg:gap-16">
+          <div className="mt-10 grid gap-12 lg:grid-cols-[1fr_22rem] lg:gap-16">
             {/* Lines */}
             <ul className="divide-y divide-line/60 border-y border-line/60">
               {lines.map((line) => (
                 <li key={line.id} className="flex gap-4 py-5 sm:gap-6">
                   <Link
                     href={`/product/${line.slug}`}
-                    className="media relative aspect-[3/4] w-20 shrink-0 sm:w-24"
+                    className="relative aspect-[3/4] w-20 shrink-0 overflow-hidden border-[0.5px] border-line bg-bone sm:w-24"
                   >
                     {line.image && (
                       <Image
@@ -80,62 +133,75 @@ export default async function CartPage() {
                       <div className="min-w-0">
                         <Link
                           href={`/product/${line.slug}`}
-                          className="link-sweep text-[0.9375rem]"
+                          className="font-display link-sweep text-[1.0625rem]"
                         >
                           {line.name}
                         </Link>
-                        <p className="mt-0.5 text-[0.75rem] text-stone">
+                        <p className="mt-1 text-[0.8125rem] text-stone">
                           Size {line.size}
                           {line.colour && ` · ${line.colour}`}
                           {line.madeToOrder && ' · made to order'}
                         </p>
-                        <p className="mt-0.5 text-[0.6875rem] text-stone">
+                        <p className="mt-0.5 text-[0.8125rem] uppercase tracking-[0.14em] text-stone">
                           {line.sku}
                         </p>
                       </div>
-                      <p className="text-[0.9375rem]">
+                      <p className="text-[0.9375rem] text-sienna">
                         {formatPrice(line.lineTotalPaise)}
                       </p>
                     </div>
 
                     {line.capturedPricePaise !== line.unitPricePaise && (
-                      <p className="mt-1 text-[0.75rem] text-sienna-dark">
+                      <p className="mt-1 text-[0.8125rem] text-sienna-dark">
                         Price changed since you added this &mdash; now{' '}
                         {formatPrice(line.unitPricePaise)} each.
                       </p>
                     )}
 
-                    <div className="mt-auto flex flex-wrap items-center gap-4 pt-3">
-                      <form action={updateCartItem} className="flex items-center gap-2">
+                    <div className="mt-auto flex flex-wrap items-center gap-5 pt-3">
+                      {/* Two submit buttons, one form. No Update step. */}
+                      <form
+                        action={updateCartItem}
+                        className="flex items-center border border-line"
+                      >
                         <input type="hidden" name="itemId" value={line.id} />
-                        <label
-                          htmlFor={`qty-${line.id}`}
-                          className="text-[0.6875rem] uppercase tracking-[0.18em] text-stone"
-                        >
-                          Qty
-                        </label>
-                        <select
-                          id={`qty-${line.id}`}
+                        <button
+                          type="submit"
                           name="quantity"
-                          defaultValue={line.quantity}
-                          className="border border-line bg-transparent px-2 py-1 text-[0.8125rem]"
+                          value={line.quantity - 1}
+                          className="inline-flex h-9 w-9 items-center justify-center text-[1rem] leading-none text-graphite transition-colors hover:bg-bone"
+                          aria-label={
+                            line.quantity === 1
+                              ? `Remove ${line.name}`
+                              : `Reduce quantity of ${line.name}`
+                          }
                         >
-                          {Array.from({ length: line.maxQuantity }, (_, i) => i + 1).map(
-                            (n) => (
-                              <option key={n} value={n}>
-                                {n}
-                              </option>
-                            ),
-                          )}
-                        </select>
-                        <button type="submit" className="eyebrow link-quiet text-stone">
-                          Update
+                          &minus;
+                        </button>
+                        <span
+                          className="min-w-8 text-center text-[0.8125rem] tabular-nums"
+                          aria-label={`Quantity ${line.quantity}`}
+                        >
+                          {line.quantity}
+                        </span>
+                        <button
+                          type="submit"
+                          name="quantity"
+                          value={line.quantity + 1}
+                          disabled={line.quantity >= line.maxQuantity}
+                          className="inline-flex h-9 w-9 items-center justify-center text-[1rem] leading-none text-graphite transition-colors hover:bg-bone disabled:opacity-30"
+                          aria-label={`Increase quantity of ${line.name}`}
+                        >
+                          +
                         </button>
                       </form>
 
                       <form action={removeCartItem}>
                         <input type="hidden" name="itemId" value={line.id} />
-                        <button type="submit" className="eyebrow link-quiet text-stone">
+                        <button
+                          type="submit"
+                          className="eyebrow link-quiet text-stone"
+                        >
                           Remove
                         </button>
                       </form>
@@ -146,67 +212,86 @@ export default async function CartPage() {
             </ul>
 
             {/* Summary */}
-            <aside className="lg:sticky lg:top-[calc(var(--header-h)+1.5rem)] lg:self-start">
-              <h2 className="eyebrow text-stone">Summary</h2>
+            <aside className="lg:sticky lg:top-24 lg:self-start">
+              <div className="border-[0.5px] border-line bg-bone p-6">
+                <h2 className="eyebrow text-stone">Summary</h2>
 
-              <dl className="mt-5 space-y-2.5 border-t border-line/60 pt-5 text-[0.875rem]">
-                <div className="flex justify-between">
-                  <dt className="text-graphite">Subtotal</dt>
-                  <dd>{formatPrice(totals.subtotalPaise)}</dd>
-                </div>
-                <div className="flex justify-between">
-                  <dt className="text-graphite">Shipping</dt>
-                  <dd>
-                    {totals.shippingPaise === 0
-                      ? 'Free'
-                      : formatPrice(totals.shippingPaise)}
-                  </dd>
-                </div>
-                <div className="flex justify-between border-t border-line/60 pt-3 text-[1rem]">
-                  <dt>Total</dt>
-                  <dd>{formatPrice(totals.totalPaise)}</dd>
-                </div>
-              </dl>
-
-              {/* Prices include GST, so this explains rather than adds. */}
-              {totals.taxLines.length > 0 && (
-                <dl className="mt-3 space-y-1 text-[0.75rem] text-stone">
+                <dl className="mt-5 space-y-2.5 text-[0.875rem]">
                   <div className="flex justify-between">
-                    <dt>Includes GST</dt>
-                    <dd>{formatPrice(totals.taxTotalPaise)}</dd>
+                    <dt className="text-graphite">Subtotal</dt>
+                    <dd>{formatPrice(totals.subtotalPaise)}</dd>
                   </div>
-                  {totals.taxLines.map((tax) => (
-                    <div key={tax.title} className="flex justify-between pl-3">
-                      <dt>{tax.title}</dt>
-                      <dd>{formatPrice(tax.amountPaise)}</dd>
-                    </div>
-                  ))}
-                  <p className="pt-1 leading-relaxed">
-                    Final GST split is confirmed at checkout, once we know the
-                    delivery state.
-                  </p>
+                  <div className="flex justify-between">
+                    <dt className="text-graphite">Shipping</dt>
+                    <dd>
+                      {totals.shippingPaise === 0
+                        ? 'Free'
+                        : formatPrice(totals.shippingPaise)}
+                    </dd>
+                  </div>
+                  <div className="flex justify-between border-t border-line pt-3 text-[1.0625rem]">
+                    <dt>Total</dt>
+                    <dd className="text-sienna">
+                      {formatPrice(totals.totalPaise)}
+                    </dd>
+                  </div>
                 </dl>
-              )}
 
-              {totals.freeShippingShortfallPaise > 0 && (
-                <p className="mt-4 border border-line/70 bg-bone/40 px-4 py-3 text-[0.75rem] leading-relaxed text-graphite">
-                  Add {formatPrice(totals.freeShippingShortfallPaise)} more for
-                  free shipping.
-                </p>
-              )}
+                {/* Prices include GST, so this explains rather than adds. */}
+                {totals.taxLines.length > 0 && (
+                  <dl className="mt-4 space-y-1 border-t border-line pt-4 text-[0.8125rem] text-stone">
+                    <div className="flex justify-between">
+                      <dt>Includes GST</dt>
+                      <dd>{formatPrice(totals.taxTotalPaise)}</dd>
+                    </div>
+                    {totals.taxLines.map((tax) => (
+                      <div key={tax.title} className="flex justify-between pl-3">
+                        <dt>{tax.title}</dt>
+                        <dd>{formatPrice(tax.amountPaise)}</dd>
+                      </div>
+                    ))}
+                    <p className="pt-1 leading-relaxed">
+                      Final GST split is confirmed at checkout, once we know
+                      the delivery state.
+                    </p>
+                  </dl>
+                )}
 
-              <Link href="/checkout" className="btn btn-solid mt-6 w-full">
-                Checkout
-              </Link>
-              <Link href="/shop" className="btn btn-outline mt-3 w-full">
-                Continue shopping
-              </Link>
+                <Link href="/checkout" className="btn-primary tap mt-6 w-full">
+                  Checkout
+                  <ArrowRightIcon className="btn-arrow h-3.5 w-3.5" />
+                </Link>
+                <div className="mt-5 text-center">
+                  <Link href="/shop" className="text-link tap">
+                    Continue shopping
+                  </Link>
+                </div>
+              </div>
             </aside>
+          </div>
+        )}
+
+        {suggestions.length > 0 && (
+          <div className="mt-20">
+            <EditorialHeading
+              eyebrow="Also from the studio"
+              title="You may also"
+              accent="like"
+            />
+            <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-4 lg:gap-x-6">
+              {suggestions.map((product) => (
+                <ProductCard
+                  key={product.slug}
+                  product={product}
+                  quickAdd={false}
+                  sizes="(min-width: 768px) 22vw, 50vw"
+                />
+              ))}
+            </div>
           </div>
         )}
       </div>
 
-      <TrustStrip />
-    </>
+    </Section>
   );
 }

@@ -318,8 +318,12 @@ const PALETTES = [
   { top: [199, 193, 188], bottom: [72, 68, 64], glow: [226, 221, 216] },
 ];
 
-const INK = [28, 27, 25];
-const PAPER = [250, 248, 245];
+/* Brand ink and paper, matching --color-ink and --color-porcelain in
+ * globals.css. Kept in sync by hand: this script has no access to the
+ * stylesheet, so a palette change has to be made in both places. */
+const INK = [31, 77, 63];
+const PAPER = [247, 242, 232];
+const GOLD = [212, 184, 118];
 
 function hash(str) {
   let h = 2166136261;
@@ -406,9 +410,9 @@ function composeImage(relPath, width, height, opts = {}) {
 function composeAppIcon(size, { maskable = false } = {}) {
   const canvas = createCanvas(size, size);
   paintField(canvas, {
-    top: [38, 36, 33],
-    bottom: [18, 17, 16],
-    glow: [70, 64, 56],
+    top: [23, 63, 52],
+    bottom: [11, 38, 32],
+    glow: [44, 90, 75],
     lightFrom: 0.3,
   });
 
@@ -433,9 +437,9 @@ function composeAppIcon(size, { maskable = false } = {}) {
 function composeIcon(size) {
   const canvas = createCanvas(size, size);
   paintField(canvas, {
-    top: [38, 36, 33],
-    bottom: [18, 17, 16],
-    glow: [70, 64, 56],
+    top: [23, 63, 52],
+    bottom: [11, 38, 32],
+    glow: [44, 90, 75],
     lightFrom: 0.3,
   });
   const unit = Math.max(1, Math.round(size / 64));
@@ -457,33 +461,35 @@ function composeOg() {
   const height = 630;
   const canvas = createCanvas(width, height);
   paintField(canvas, {
-    top: [244, 239, 231],
-    bottom: [202, 188, 170],
-    glow: [253, 251, 247],
+    top: [23, 63, 52],
+    bottom: [11, 38, 32],
+    glow: [44, 90, 75],
     lightFrom: 0.24,
   });
-  drawFrame(canvas, 26, INK, 0.16, 2);
+  // The card sits on emerald now, so the marks are paper and gold
+  // rather than ink - ink on emerald would be invisible.
+  drawFrame(canvas, 26, GOLD, 0.5, 2);
   drawCenteredText(canvas, 'Y & ME', {
     y: 212,
     scale: 16,
     tracking: 4,
-    colour: INK,
-    alpha: 0.9,
+    colour: PAPER,
+    alpha: 0.95,
   });
-  drawRect(canvas, width / 2 - 70, 356, width / 2 + 70, 358, INK, 0.45);
+  drawRect(canvas, width / 2 - 70, 356, width / 2 + 70, 358, GOLD, 0.9);
   drawCenteredText(canvas, 'contemporary indian womenswear', {
     y: 392,
     scale: 4,
     tracking: 4,
-    colour: INK,
-    alpha: 0.62,
+    colour: GOLD,
+    alpha: 0.95,
   });
   drawCenteredText(canvas, 'yandm.in', {
     y: 470,
     scale: 3,
     tracking: 5,
-    colour: INK,
-    alpha: 0.45,
+    colour: PAPER,
+    alpha: 0.6,
   });
   return encodePng(width, height, canvas.data);
 }
@@ -600,6 +606,7 @@ for (const [file, size] of icons) {
 const appIcons = [
   ['/icons/icon-192.png', 192, false],
   ['/icons/icon-512.png', 512, false],
+  ['/icons/icon-maskable-192.png', 192, true],
   ['/icons/icon-maskable-512.png', 512, true],
 ];
 for (const [rel, size, maskable] of appIcons) {

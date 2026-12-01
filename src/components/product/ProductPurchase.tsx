@@ -30,7 +30,7 @@ function AddToBagButton({
       }}
       disabled={pending}
       aria-disabled={disabled}
-      className="btn btn-solid w-full"
+      className="btn-offset w-full"
     >
       {pending ? 'Adding…' : 'Add to bag'}
     </button>
@@ -91,7 +91,7 @@ export function ProductPurchase({ product }: { product: ProductView }) {
           </h2>
           <Link
             href="/size-guide"
-            className="link-quiet text-[0.75rem] text-stone"
+            className="link-quiet inline-flex min-h-11 items-center text-[0.8125rem] text-stone"
           >
             Size guide
           </Link>
@@ -145,7 +145,7 @@ export function ProductPurchase({ product }: { product: ProductView }) {
           <p
             id="size-error"
             role="alert"
-            className="mt-3 text-[0.8125rem] text-[#b4432c]"
+            className="mt-3 text-[0.8125rem] text-maroon"
           >
             Please choose a size first.
           </p>
@@ -177,7 +177,7 @@ export function ProductPurchase({ product }: { product: ProductView }) {
         )}
 
         {bagState.error && (
-          <p role="alert" className="text-[0.8125rem] text-[#b4432c]">
+          <p role="alert" className="text-[0.8125rem] text-maroon">
             {bagState.error}
           </p>
         )}
@@ -222,18 +222,18 @@ export function ProductPurchase({ product }: { product: ProductView }) {
           Ask for styling or sizing help
         </a>
 
-        <p className="pt-1 text-center text-[0.75rem] leading-relaxed text-stone">
+        <p className="pt-1 text-center text-[0.8125rem] leading-relaxed text-stone">
           Tapping Order opens WhatsApp with this piece, its style code and your
           size already written out. We confirm availability and payment there.
         </p>
       </div>
 
       {/* Sticky order bar - phones only */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line/70 bg-porcelain/95 backdrop-blur-md lg:hidden">
+      <div className="safe-bottom fixed inset-x-0 bottom-0 z-30 border-t border-line/70 bg-porcelain/95 backdrop-blur-md lg:hidden">
         <div className="flex items-center gap-3 px-4 py-3">
           <div className="min-w-0 flex-1">
             <p className="truncate text-[0.8125rem]">{product.name}</p>
-            <p className="text-[0.75rem] text-stone">
+            <p className="text-[0.8125rem] text-stone">
               {formatPrice(product.pricePaise)}
               {size ? ` · ${size}` : ''}
             </p>
@@ -262,7 +262,11 @@ export function ProductPurchase({ product }: { product: ProductView }) {
         </div>
       </div>
       {/* Spacer so the bar never covers the end of the page */}
-      <div aria-hidden="true" className="h-20 lg:hidden" />
+      <div
+        aria-hidden="true"
+        className="h-20 lg:hidden"
+        style={{ height: 'calc(5rem + env(safe-area-inset-bottom))' }}
+      />
     </>
   );
 }

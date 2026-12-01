@@ -110,11 +110,14 @@ export function ProductGallery({
                 onClick={() => goTo(index)}
                 aria-label={`Show image ${index + 1} of ${images.length}`}
                 aria-current={index === active ? 'true' : undefined}
-                className="p-2"
+                /* The indicator stays a 3px rule; the button around it
+                 * is a full 44px, because a 3px tap target on a phone
+                 * is a target nobody hits. */
+                className="inline-flex min-h-11 min-w-11 items-center justify-center"
               >
                 <span
                   className={`block h-[3px] w-6 transition-colors duration-500 ${
-                    index === active ? 'bg-ink' : 'bg-line'
+                    index === active ? 'bg-sienna' : 'bg-line'
                   }`}
                 />
               </button>

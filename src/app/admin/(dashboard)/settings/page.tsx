@@ -28,7 +28,7 @@ export default async function AdminSettings() {
       </p>
 
       {isPlaceholderNumber(settings.whatsappNumber) && (
-        <p className="mt-6 border border-[#b4432c]/30 bg-[#b4432c]/5 px-4 py-3 text-[0.8125rem] leading-relaxed text-[#b4432c]">
+        <p className="mt-6 border border-maroon/30 bg-maroon/5 px-4 py-3 text-[0.8125rem] leading-relaxed text-maroon">
           The WhatsApp number is still the placeholder shipped with the site.
           Every &ldquo;Order on WhatsApp&rdquo; button goes nowhere until it is
           replaced.

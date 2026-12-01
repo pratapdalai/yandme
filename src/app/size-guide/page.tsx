@@ -4,6 +4,7 @@ import { JsonLd } from '@/components/seo/JsonLd';
 import { WhatsAppIcon } from '@/components/ui/Icons';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Reveal } from '@/components/ui/Reveal';
+import { SizeTable } from '@/components/ui/SizeTable';
 import { site } from '@/config/site';
 import { breadcrumbJsonLd } from '@/lib/seo';
 import { generalEnquiryLink } from '@/lib/whatsapp';
@@ -23,8 +24,6 @@ const ROWS = [
   { size: 'XL', bust: '40.5', waist: '34.5', hip: '43.5' },
   { size: 'XXL', bust: '43', waist: '37', hip: '46' },
 ];
-
-const toCm = (inches: string) => (Number(inches) * 2.54).toFixed(0);
 
 const HOW_TO = [
   {
@@ -46,56 +45,15 @@ export default function SizeGuidePage() {
     <>
       <PageHeader
         eyebrow="Fit"
-        title="Size guide"
-        lede="These are body measurements, not garment measurements - the ease is already built into each piece. Every product page tells you whether that style runs close or relaxed."
+        title="Find your"
+        accent="fit"
+        lede="These are body measurements, not garment measurements — the ease is already built into each piece. Every product page tells you whether that style runs close or relaxed."
         crumbs={[{ name: 'Size guide', path: '/size-guide' }]}
       />
 
-      <section className="shell pb-16">
-        {/* Table */}
-        <Reveal className="overflow-x-auto no-scrollbar">
-          <table className="w-full min-w-[34rem] border-collapse text-left text-[0.875rem]">
-            <caption className="sr-only">
-              Y &amp; ME body measurements by size, in inches and centimetres
-            </caption>
-            <thead>
-              <tr className="border-y border-line">
-                <th scope="col" className="eyebrow py-4 pr-4 text-stone">
-                  Size
-                </th>
-                <th scope="col" className="eyebrow py-4 pr-4 text-stone">
-                  Bust
-                </th>
-                <th scope="col" className="eyebrow py-4 pr-4 text-stone">
-                  Waist
-                </th>
-                <th scope="col" className="eyebrow py-4 text-stone">
-                  Hip
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {ROWS.map((row) => (
-                <tr key={row.size} className="border-b border-line/70">
-                  <th scope="row" className="py-4 pr-4 font-normal">
-                    {row.size}
-                  </th>
-                  <td className="py-4 pr-4 text-graphite">
-                    {row.bust}&Prime;{' '}
-                    <span className="text-stone">/ {toCm(row.bust)} cm</span>
-                  </td>
-                  <td className="py-4 pr-4 text-graphite">
-                    {row.waist}&Prime;{' '}
-                    <span className="text-stone">/ {toCm(row.waist)} cm</span>
-                  </td>
-                  <td className="py-4 text-graphite">
-                    {row.hip}&Prime;{' '}
-                    <span className="text-stone">/ {toCm(row.hip)} cm</span>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+      <section className="shell py-14">
+        <Reveal>
+          <SizeTable rows={ROWS} />
         </Reveal>
 
         {/* How to measure */}
@@ -105,7 +63,7 @@ export default function SizeGuidePage() {
             <ul className="mt-8 space-y-7">
               {HOW_TO.map((item, index) => (
                 <li key={item.title} className="flex gap-5">
-                  <span className="eyebrow pt-1 text-sienna">
+                  <span className="font-display shrink-0 text-[2rem] italic leading-none text-sienna">
                     {String(index + 1).padStart(2, '0')}
                   </span>
                   <span>
@@ -120,8 +78,9 @@ export default function SizeGuidePage() {
           </Reveal>
 
           <Reveal delay={100} className="border border-line/70 bg-bone/40 p-8">
-            <h2 className="font-display text-[1.5rem]">
-              Between two sizes? Just ask.
+            <h2 className="font-display text-[1.625rem]">
+              Between sizes?{' '}
+              <em className="surface-accent italic">Just ask.</em>
             </h2>
             <p className="mt-4 text-[0.875rem] leading-relaxed text-graphite">
               Send us your three measurements on WhatsApp and we will tell you
@@ -136,7 +95,7 @@ export default function SizeGuidePage() {
               href={generalEnquiryLink('sizing')}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn btn-whatsapp mt-8"
+              className="btn-primary tap mt-8"
             >
               <WhatsAppIcon className="h-4 w-4" />
               Ask {site.name} about sizing

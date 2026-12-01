@@ -22,13 +22,17 @@ export function Accordion({
       className="group border-b border-line/70 [&_summary::-webkit-details-marker]:hidden"
       open={defaultOpen}
     >
-      <summary className="flex items-center justify-between gap-4 py-5">
-        <span className={plain ? 'pr-2 text-[0.9375rem]' : 'eyebrow'}>
+      <summary className="flex min-h-[44px] cursor-pointer items-center justify-between gap-4 py-5">
+        <span
+          className={
+            plain ? 'font-display pr-2 text-[1.0625rem]' : 'eyebrow'
+          }
+        >
           {title}
         </span>
-        <PlusIcon className="h-4 w-4 shrink-0 text-stone transition-transform duration-500 ease-[var(--ease-luxe)] group-open:rotate-45" />
+        <PlusIcon className="surface-accent h-4 w-4 shrink-0 transition-transform duration-500 ease-[var(--ease-luxe)] group-open:rotate-45" />
       </summary>
-      <div className="pb-6 text-[0.875rem] leading-relaxed text-graphite">
+      <div className="surface-text pb-6 text-[0.9375rem] leading-relaxed">
         {children}
       </div>
     </details>

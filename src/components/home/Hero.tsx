@@ -1,72 +1,90 @@
-import Image from 'next/image';
 import Link from 'next/link';
+
+import { ArrowRightIcon } from '@/components/ui/Icons';
+import { ArchFrame } from '@/components/ui/ArchFrame';
+import { Seal } from '@/components/ui/Seal';
+import { Section } from '@/components/ui/Section';
+
+/* ==================================================================
+ *  Editorial hero
+ *  ------------------------------------------------------------------
+ *  Type on the left, an arched image on the right, and a turning seal
+ *  overlapping its lower corner.
+ *
+ *  On a phone the arch comes first and the headline follows, because
+ *  the image is what makes someone keep scrolling; on a desktop the
+ *  headline leads. That is a source order change at a breakpoint, done
+ *  with flex ordering rather than two copies of the markup - one copy
+ *  means one place to fix anything.
+ *
+ *  Nothing here is wrapped in Reveal: it is above the fold, and
+ *  content above the fold should never start invisible.
+ * ================================================================== */
 
 export function Hero() {
   return (
-    <section className="hero-offset relative isolate flex min-h-[86svh] items-end overflow-hidden bg-ink text-porcelain lg:min-h-[92svh]">
-      {/* Backdrop */}
-      <Image
-        src="/images/hero/hero-primary.png"
-        alt="A model in a bone linen wrap dress, photographed in morning light"
-        fill
-        priority
-        fetchPriority="high"
-        sizes="100vw"
-        className="kenburns -z-10 object-cover"
-      />
-
-      {/* Scrim - keeps the type readable whatever the photograph does */}
-      <div
+    <Section tone="dark" className="relative overflow-hidden">
+      {/* Edge label, desktop only. sage rather than sage-deep - the
+          colour the brief asked for is 3.29:1 here, under AA at 11px. */}
+      <span
+        className="edge-label absolute left-4 top-1/2 hidden -translate-y-1/2 xl:block"
         aria-hidden="true"
-        className="absolute inset-0 -z-10 bg-gradient-to-t from-noir/75 via-noir/25 to-noir/35"
-      />
+      >
+        Vol. II &mdash; Wedding Season 2026
+      </span>
 
-      <div className="shell w-full pb-14 pt-20 sm:pb-20 lg:pb-16">
-        <div className="max-w-2xl">
-          <p className="eyebrow fade-in text-porcelain/75">
-            Autumn / Winter &mdash; Volume I
-          </p>
+      <div className="shell py-12 lg:py-20">
+        <div className="flex flex-col gap-10 lg:grid lg:grid-cols-[1.05fr_1fr] lg:items-center lg:gap-16">
+          {/* Arch - first on a phone, second on a desktop */}
+          <div className="relative order-1 lg:order-2">
+            <ArchFrame
+              src="/images/hero/hero-primary.png"
+              alt="A model in a gold-bordered silk organza drape, photographed in morning light"
+              ratio="4 / 5"
+              sizes="(min-width: 1024px) 46vw, 100vw"
+              priority
+            />
 
-          <h1
-            className="display-xl font-display mt-5 text-shadow-soft"
-            style={{ animation: 'rise-in 0.9s var(--ease-luxe) 0.1s both' }}
-          >
-            Quiet Light
-          </h1>
+            <p className="font-display absolute -top-1 right-2 text-[0.9375rem] italic text-gold lg:right-4">
+              no. 07
+            </p>
 
-          <p
-            className="mt-6 max-w-md text-[0.9375rem] leading-relaxed text-porcelain/85 sm:text-[1rem]"
-            style={{ animation: 'rise-in 0.9s var(--ease-luxe) 0.22s both' }}
-          >
-            Linen, chanderi and silk organza, cut in small batches and finished
-            by hand. Made for the way you actually dress.
-          </p>
+            {/* Overlaps the lower-left corner of the arch */}
+            <div className="absolute -bottom-6 -left-4 lg:-left-6">
+              <Seal text="Hand-finished · Bhubaneswar · Since 2021 · " />
+            </div>
+          </div>
 
-          <div
-            className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center"
-            style={{ animation: 'rise-in 0.9s var(--ease-luxe) 0.34s both' }}
-          >
-            <Link href="/shop" className="btn btn-light">
-              Shop the collection
-            </Link>
-            <Link
-              href="/lookbook"
-              className="btn border-porcelain/55 text-porcelain hover:bg-porcelain hover:text-ink"
-            >
-              View the lookbook
-            </Link>
+          {/* Type */}
+          <div className="order-2 lg:order-1">
+            <p className="eyebrow surface-accent">The festive edit</p>
+
+            <h1 className="display-xl font-display mt-6">
+              Woven in <em className="surface-accent italic">gold.</em>
+              <br />
+              Worn by <em className="surface-accent italic">you.</em>
+            </h1>
+
+            <p className="mt-7 max-w-md text-[1rem] leading-relaxed text-sage">
+              Kanchi temple borders, silk organza and hand-set zari, cut in
+              small batches at our studio and finished by hand.
+            </p>
+
+            <div className="mt-9 flex flex-col items-start gap-5 sm:flex-row sm:items-center sm:gap-7">
+              <Link
+                href="/collections/occasion"
+                className="btn-primary tap w-full sm:w-auto"
+              >
+                Shop the edit
+                <ArrowRightIcon className="btn-arrow h-3.5 w-3.5" />
+              </Link>
+              <Link href="/lookbook" className="text-link tap">
+                View lookbook
+              </Link>
+            </div>
           </div>
         </div>
       </div>
-
-      {/* Scroll cue */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute bottom-8 right-6 hidden items-center gap-3 lg:flex"
-      >
-        <span className="eyebrow text-[0.625rem] text-porcelain/60">Scroll</span>
-        <span className="block h-10 w-px bg-porcelain/40" />
-      </div>
-    </section>
+    </Section>
   );
 }

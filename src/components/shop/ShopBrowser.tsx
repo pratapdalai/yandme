@@ -1,10 +1,26 @@
 'use client';
 
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Fragment,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 
 import { ProductCard } from '@/components/shop/ProductCard';
-import { CloseIcon, FilterIcon } from '@/components/ui/Icons';
+import Image from 'next/image';
+import Link from 'next/link';
+
+import {
+  ChevronDownIcon,
+  CloseIcon,
+  FilterIcon,
+  PlusIcon,
+} from '@/components/ui/Icons';
+import { looks } from '@/data/lookbook';
 import type {
   CategoryView,
   ProductView,
@@ -34,78 +50,135 @@ const SORTS = [
 
 type SortId = (typeof SORTS)[number]['id'];
 
+/** The plate used by the mid-grid editorial break. */
+const breakLook = looks[1] ?? looks[0];
+
 /* ------------------------------------------------------------------ */
 /*  One checkbox group. Module scope on purpose: defined inside the    */
 /*  browser it would be a new component type on every render, which    */
 /*  remounts the inputs and drops keyboard focus mid-interaction.      */
 /* ------------------------------------------------------------------ */
 
-function FilterGroup({
+function FilterSection({
   legend,
+  children,
+}: {
+  legend: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <details open className="group border-t border-line/70">
+      <summary className="flex min-h-[44px] cursor-pointer items-center justify-between gap-4 py-4 [&::-webkit-details-marker]:hidden">
+        <span className="eyebrow text-stone">{legend}</span>
+        <PlusIcon className="h-3.5 w-3.5 shrink-0 text-sienna transition-transform duration-500 ease-[var(--ease-luxe)] group-open:rotate-45" />
+      </summary>
+      <div className="pb-6">{children}</div>
+    </details>
+  );
+}
+
+/** Square chips - sizes and price bands are short labels, not prose. */
+function ChipGroup({
   options,
   selected,
   onToggle,
-  idPrefix,
+  square = false,
+  columns,
 }: {
-  legend: string;
   options: { id: string; label: string }[];
   selected: string[];
   onToggle: (id: string) => void;
-  idPrefix: string;
+  /** Fixed 36px squares, for size codes. */
+  square?: boolean;
+  columns?: number;
 }) {
   return (
-    <div
-      role="group"
-      aria-labelledby={`${idPrefix}-legend`}
-      className="border-t border-line/70 pt-6"
+    <ul
+      className={columns ? 'grid gap-2' : 'flex flex-wrap gap-2'}
+      style={columns ? { gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` } : undefined}
     >
-      <p id={`${idPrefix}-legend`} className="eyebrow mb-4 text-stone">
-        {legend}
-      </p>
-      <ul className="space-y-2.5">
-        {options.map((option) => {
-          const id = `${idPrefix}-${option.id}`;
-          const checked = selected.includes(option.id);
-          return (
-            <li key={option.id}>
-              <label
-                htmlFor={id}
-                className="flex cursor-pointer items-center gap-3 text-[0.875rem] text-graphite"
-              >
-                <input
-                  id={id}
-                  type="checkbox"
-                  checked={checked}
-                  onChange={() => onToggle(option.id)}
-                  className="peer sr-only"
-                />
-                <span
-                  aria-hidden="true"
-                  className={`inline-flex h-[1.05rem] w-[1.05rem] shrink-0 items-center justify-center border transition-colors duration-300 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-sienna ${
-                    checked ? 'border-ink bg-ink' : 'border-line bg-transparent'
-                  }`}
-                >
-                  {checked && (
-                    <svg
-                      viewBox="0 0 24 24"
-                      className="h-3 w-3 text-porcelain"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth={3}
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <path d="M4.5 12.5l5 5 10-11" />
-                    </svg>
-                  )}
-                </span>
-                {option.label}
-              </label>
-            </li>
-          );
-        })}
-      </ul>
-    </div>
+      {options.map((option) => {
+        const checked = selected.includes(option.id);
+        return (
+          <li key={option.id}>
+            <button
+              type="button"
+              onClick={() => onToggle(option.id)}
+              aria-pressed={checked}
+              className={`${
+                square
+                  ? 'h-11 w-full min-w-11 text-[0.8125rem]'
+                  : 'min-h-11 px-3.5 text-[0.8125rem]'
+              } border transition-colors duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sienna ${
+                checked
+                  ? 'border-ink bg-ink text-porcelain'
+                  : 'border-line text-graphite hover:border-ink'
+              }`}
+            >
+              {option.label}
+            </button>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/* A labelled checkbox with a count. Module scope on purpose: defined
+ * inside the browser it would be a new component type on every render,
+ * which remounts the inputs and drops keyboard focus mid-interaction. */
+function CheckRow({
+  id,
+  label,
+  count,
+  checked,
+  onToggle,
+}: {
+  id: string;
+  label: string;
+  count: number;
+  checked: boolean;
+  onToggle: () => void;
+}) {
+  return (
+    <li>
+      <label
+        htmlFor={id}
+        className="flex min-h-[36px] cursor-pointer items-center gap-3 text-[0.875rem] text-graphite"
+      >
+        <input
+          id={id}
+          type="checkbox"
+          checked={checked}
+          onChange={onToggle}
+          className="peer sr-only"
+        />
+        <span
+          aria-hidden="true"
+          className={`inline-flex h-[1.05rem] w-[1.05rem] shrink-0 items-center justify-center border transition-colors duration-300 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-sienna ${
+            checked ? 'border-ink bg-ink' : 'border-line bg-transparent'
+          }`}
+        >
+          {checked && (
+            <svg
+              viewBox="0 0 24 24"
+              className="h-3 w-3 text-porcelain"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={3}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M4.5 12.5l5 5 10-11" />
+            </svg>
+          )}
+        </span>
+        <span className="flex-1">{label}</span>
+        <span className="text-[0.8125rem] tabular-nums text-stone">
+          ({count})
+        </span>
+      </label>
+    </li>
   );
 }
 
@@ -257,6 +330,85 @@ export function ShopBrowser({
   const activeCount =
     selectedCategories.length + selectedSizes.length + selectedBands.length;
 
+  /* Shown when a filter combination returns nothing. Bestsellers
+   * first, then whatever else is in stock, so the row is never short. */
+  const suggestions = useMemo(
+    () =>
+      products
+        .filter((p) => p.inStock)
+        .sort((a, b) => {
+          const score = (p: ProductView) =>
+            (p.badge === 'Bestseller' ? -2 : 0) + (p.featured ? -1 : 0);
+          return score(a) - score(b);
+        })
+        .slice(0, 4),
+    [products],
+  );
+
+  /* One chip per applied filter, each able to remove only itself.
+   * Built from the same three lists the grid filters on, so a chip can
+   * never describe a filter that is not actually in effect. */
+  const activeChips = useMemo(() => {
+    const chips: {
+      kind: string;
+      id: string;
+      label: string;
+      remove: () => void;
+    }[] = [];
+
+    if (!lockedCategory) {
+      for (const id of selectedCategories) {
+        const label = categories.find((c) => c.id === id)?.label ?? id;
+        chips.push({
+          kind: 'category',
+          id,
+          label,
+          remove: () => {
+            const next = toggle(selectedCategories, id);
+            setSelectedCategories(next);
+            pushState({ category: next });
+          },
+        });
+      }
+    }
+
+    for (const id of selectedSizes) {
+      chips.push({
+        kind: 'size',
+        id,
+        label: `Size ${id}`,
+        remove: () => {
+          const next = toggle(selectedSizes, id);
+          setSelectedSizes(next);
+          pushState({ size: next });
+        },
+      });
+    }
+
+    for (const id of selectedBands) {
+      const label = PRICE_BANDS.find((b) => b.id === id)?.label ?? id;
+      chips.push({
+        kind: 'price',
+        id,
+        label,
+        remove: () => {
+          const next = toggle(selectedBands, id);
+          setSelectedBands(next);
+          pushState({ price: next });
+        },
+      });
+    }
+
+    return chips;
+  }, [
+    categories,
+    lockedCategory,
+    selectedCategories,
+    selectedSizes,
+    selectedBands,
+    pushState,
+  ]);
+
   /* ---- mobile drawer plumbing ------------------------------------ */
   useEffect(() => {
     if (!drawerOpen) return;
@@ -273,54 +425,80 @@ export function ShopBrowser({
     };
   }, [drawerOpen]);
 
+  /* Counts come from the unfiltered list for this page, so a category
+   * never shows "(0)" just because another filter is narrowing the
+   * grid - the number answers "how many are there", not "how many
+   * survive my current selection". */
+  const scoped = lockedCategory
+    ? products.filter((p) => p.category === lockedCategory)
+    : products;
+
+  const countFor = (categoryId: string) =>
+    scoped.filter((p) => p.category === categoryId).length;
+
+  const countForSize = (size: string) =>
+    scoped.filter((p) => p.variants.some((v) => v.size === size && v.inStock))
+      .length;
+
   const filterGroups = (
-    <div className="space-y-7">
+    <div>
       {!lockedCategory && (
-        <FilterGroup
-          legend="Category"
-          idPrefix="cat"
-          options={categories.map((c) => ({ id: c.id, label: c.label }))}
-          selected={selectedCategories}
-          onToggle={(id) => {
-            const next = toggle(selectedCategories, id);
-            setSelectedCategories(next);
-            pushState({ category: next });
-          }}
-        />
+        <FilterSection legend="Category">
+          <ul className="space-y-1">
+            {categories.map((category) => (
+              <CheckRow
+                key={category.id}
+                id={`cat-${category.id}`}
+                label={category.label}
+                count={countFor(category.id)}
+                checked={selectedCategories.includes(category.id)}
+                onToggle={() => {
+                  const next = toggle(selectedCategories, category.id);
+                  setSelectedCategories(next);
+                  pushState({ category: next });
+                }}
+              />
+            ))}
+          </ul>
+        </FilterSection>
       )}
 
-      <FilterGroup
-        legend="Size"
-        idPrefix="size"
-        options={availableSizes.map((size) => ({ id: size, label: size }))}
-        selected={selectedSizes}
-        onToggle={(id) => {
-          const next = toggle(selectedSizes, id);
-          setSelectedSizes(next);
-          pushState({ size: next });
-        }}
-      />
+      <FilterSection legend="Size">
+        <ChipGroup
+          square
+          columns={4}
+          options={availableSizes
+            .filter((size) => countForSize(size) > 0)
+            .map((size) => ({ id: size, label: size }))}
+          selected={selectedSizes}
+          onToggle={(id) => {
+            const next = toggle(selectedSizes, id);
+            setSelectedSizes(next);
+            pushState({ size: next });
+          }}
+        />
+      </FilterSection>
 
-      <FilterGroup
-        legend="Price"
-        idPrefix="price"
-        options={PRICE_BANDS.map((band) => ({
-          id: band.id,
-          label: band.label,
-        }))}
-        selected={selectedBands}
-        onToggle={(id) => {
-          const next = toggle(selectedBands, id);
-          setSelectedBands(next);
-          pushState({ price: next });
-        }}
-      />
+      <FilterSection legend="Price">
+        <ChipGroup
+          options={PRICE_BANDS.map((band) => ({
+            id: band.id,
+            label: band.label,
+          }))}
+          selected={selectedBands}
+          onToggle={(id) => {
+            const next = toggle(selectedBands, id);
+            setSelectedBands(next);
+            pushState({ price: next });
+          }}
+        />
+      </FilterSection>
 
       {activeCount > 0 && (
         <button
           type="button"
           onClick={clearAll}
-          className="eyebrow link-quiet text-stone"
+          className="text-link mt-6 inline-block"
         >
           Clear all filters
         </button>
@@ -330,31 +508,58 @@ export function ShopBrowser({
 
   return (
     <div className="shell pb-16">
-      {/* Toolbar */}
-      <div className="flex items-center justify-between gap-4 border-b border-line/70 py-4">
+      {/* Toolbar: count, then the filters in force, then sort. */}
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 border-b border-line/70 py-4">
         <p className="text-[0.8125rem] text-stone" aria-live="polite">
           {visible.length} {visible.length === 1 ? 'piece' : 'pieces'}
-          {activeCount > 0 && (
-            <span className="hidden sm:inline"> &middot; {activeCount} filter{activeCount === 1 ? '' : 's'} applied</span>
-          )}
         </p>
+
+        {/* Each filter removable on its own. A count alone tells you
+            something is filtered but not what, which leaves "why is
+            this empty?" as the only way to find out. */}
+        {activeChips.length > 0 && (
+          <ul className="order-last flex w-full flex-wrap items-center gap-2 lg:order-none lg:w-auto lg:flex-1 lg:justify-center">
+            {activeChips.map((chip) => (
+              <li key={`${chip.kind}-${chip.id}`}>
+                <button
+                  type="button"
+                  onClick={chip.remove}
+                  className="inline-flex items-center gap-2 rounded-full border border-line bg-bone/60 py-1.5 pl-3.5 pr-2.5 text-[0.8125rem] text-graphite transition-colors duration-300 hover:border-sienna"
+                >
+                  {chip.label}
+                  <CloseIcon aria-hidden="true" className="h-3 w-3 text-stone" />
+                  <span className="sr-only">Remove this filter</span>
+                </button>
+              </li>
+            ))}
+            <li>
+              <button type="button" onClick={clearAll} className="text-link ml-1">
+                Clear all
+              </button>
+            </li>
+          </ul>
+        )}
 
         <div className="flex items-center gap-4">
           <button
             type="button"
             onClick={() => setDrawerOpen(true)}
-            className="eyebrow inline-flex items-center gap-2 lg:hidden"
+            className="eyebrow tap inline-flex items-center gap-2 rounded-full border border-line px-4 text-[0.8125rem] lg:hidden"
             aria-expanded={drawerOpen}
             aria-controls="filter-drawer"
           >
             <FilterIcon className="h-4 w-4" />
-            Filter{activeCount > 0 ? ` (${activeCount})` : ''}
+            Filter &amp; sort{activeCount > 0 ? ` (${activeCount})` : ''}
           </button>
 
-          <div className="flex items-center gap-2">
+          <div className="relative flex items-center gap-2">
             <label htmlFor="sort" className="eyebrow hidden text-stone sm:block">
               Sort
             </label>
+            <ChevronDownIcon
+              aria-hidden="true"
+              className="pointer-events-none absolute right-1 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-sienna"
+            />
             <select
               id="sort"
               aria-label="Sort products"
@@ -364,7 +569,7 @@ export function ShopBrowser({
                 setSort(next);
                 pushState({ sort: next });
               }}
-              className="cursor-pointer border-0 bg-transparent py-2 pr-6 text-[0.8125rem] text-graphite focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sienna"
+              className="min-h-11 cursor-pointer appearance-none border-0 bg-transparent pr-6 text-[0.8125rem] text-graphite focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sienna"
             >
               {SORTS.map((option) => (
                 <option key={option.id} value={option.id}>
@@ -375,11 +580,15 @@ export function ShopBrowser({
           </div>
         </div>
       </div>
-
-      <div className="grid gap-10 pt-8 lg:grid-cols-[13rem_1fr] lg:gap-12">
+      {/* scroll-mt clears the sticky header when a filter change
+          jumps the page, so the first row is never half under it. */}
+      <div
+        id="results"
+        className="grid scroll-mt-28 gap-10 pt-8 lg:grid-cols-[13rem_1fr] lg:gap-12"
+      >
         {/* Desktop filters */}
         <aside className="hidden lg:block">
-          <div className="sticky top-[calc(var(--header-h)+1.5rem)]">
+          <div className="sticky top-24">
             <h2 className="sr-only">Filter products</h2>
             {filterGroups}
           </div>
@@ -387,30 +596,89 @@ export function ShopBrowser({
 
         {/* Results */}
         <div>
+          {/* The product names are h3s. The only other h2 on this page
+              is in the filter sidebar, which is display:none below lg -
+              so on a phone the headings ran h1 then h3, and a screen
+              reader user navigating by heading lost the grid entirely.
+              This one is always rendered. */}
+          <h2 className="sr-only">Products</h2>
+
           {visible.length === 0 ? (
-            <div className="border border-line/70 px-6 py-14 text-center">
-              <p className="font-display text-[1.5rem]">Nothing here yet</p>
-              <p className="mx-auto mt-3 max-w-sm text-[0.875rem] text-stone">
-                No pieces match that combination. Try removing a filter, or
-                message us and we will tell you what is coming next.
-              </p>
-              <button
-                type="button"
-                onClick={clearAll}
-                className="btn btn-outline mt-8"
-              >
-                Clear filters
-              </button>
+            <div>
+              <div className="border border-line/70 px-6 py-16 text-center">
+                <p className="font-display text-[1.75rem]">
+                  Nothing matched that.
+                </p>
+                <p className="mx-auto mt-3 max-w-sm text-[0.9375rem] leading-relaxed text-stone">
+                  No pieces match that combination. Try removing a filter.
+                </p>
+                <button
+                  type="button"
+                  onClick={clearAll}
+                  className="btn-primary tap mt-8"
+                >
+                  Clear all filters
+                </button>
+              </div>
+
+              {/* Something to look at rather than a dead end. Drawn
+                  from the same list, so these are real pieces that are
+                  really in stock. */}
+              {suggestions.length > 0 && (
+                <div className="mt-14">
+                  <p className="eyebrow text-stone">Most asked for</p>
+                  <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-4 lg:gap-x-6">
+                    {suggestions.map((product) => (
+                      <ProductCard
+                        key={product.slug}
+                        product={product}
+                        quickAdd={false}
+                        sizes="(min-width: 768px) 22vw, 50vw"
+                      />
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           ) : (
             <div className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 lg:gap-x-6 xl:grid-cols-4">
               {visible.map((product, index) => (
-                <ProductCard
-                  key={product.slug}
-                  product={product}
-                  priority={index < 3}
-                  sizes="(min-width: 1280px) 20vw, (min-width: 1024px) 26vw, (min-width: 768px) 32vw, 50vw"
-                />
+                <Fragment key={product.slug}>
+                  <ProductCard
+                    product={product}
+                    priority={index < 3}
+                    sizes="(min-width: 1280px) 20vw, (min-width: 1024px) 26vw, (min-width: 768px) 32vw, 50vw"
+                  />
+                  {/* A breath after the eighth tile. Only ever once, and
+                      only when there is enough grid left for it to sit
+                      inside rather than dangle off the end. */}
+                  {index === 7 && visible.length > 9 && breakLook && (
+                    <div className="col-span-2 md:col-span-1">
+                      <Link href="/lookbook" className="group block">
+                        <div className="relative aspect-[3/4] w-full overflow-hidden border-[0.5px] border-line bg-bone">
+                          <Image
+                            src={breakLook.src}
+                            alt={breakLook.alt}
+                            fill
+                            sizes="(min-width: 768px) 32vw, 100vw"
+                            loading="lazy"
+                            className="object-cover transition-transform duration-[1.1s] ease-[var(--ease-luxe)] group-hover:scale-[1.045]"
+                          />
+                        </div>
+                        <p className="font-display mt-3.5 text-[1.0625rem]">
+                          Seen in the lookbook
+                        </p>
+                        <p className="mt-1.5 text-[0.8125rem] leading-relaxed text-stone">
+                          How these pieces are actually worn, photographed
+                          over two mornings.
+                        </p>
+                        <span className="text-link mt-3 inline-block">
+                          Open the lookbook
+                        </span>
+                      </Link>
+                    </div>
+                  )}
+                </Fragment>
               ))}
             </div>
           )}
@@ -424,8 +692,19 @@ export function ShopBrowser({
           role="dialog"
           aria-modal="true"
           aria-label="Filter products"
-          className="fade-in fixed inset-0 z-50 flex flex-col bg-porcelain lg:hidden"
+          className="fixed inset-0 z-50 lg:hidden"
         >
+          {/* Backdrop. A sheet rather than a full-screen takeover: you
+              can still see the grid you are filtering, which is most of
+              the point of filtering it. */}
+          <button
+            type="button"
+            aria-label="Close filters"
+            onClick={() => setDrawerOpen(false)}
+            className="absolute inset-0 bg-emerald-night/50"
+          />
+
+          <div className="rise-in safe-panel absolute inset-x-0 bottom-0 flex max-h-[85svh] flex-col bg-porcelain">
           <div className="flex items-center justify-between border-b border-line/70 px-5 py-4">
             <h2 className="eyebrow">Filter</h2>
             <button
@@ -445,10 +724,12 @@ export function ShopBrowser({
             <button
               type="button"
               onClick={() => setDrawerOpen(false)}
-              className="btn btn-solid w-full"
+              className="btn-primary tap w-full"
             >
-              Show {visible.length} {visible.length === 1 ? 'piece' : 'pieces'}
+              Apply{activeCount > 0 ? ` (${activeCount})` : ''} &middot;{' '}
+              {visible.length} {visible.length === 1 ? 'piece' : 'pieces'}
             </button>
+          </div>
           </div>
         </div>
       )}

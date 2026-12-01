@@ -14,6 +14,7 @@ import {
   inventoryLevels,
   inventoryReservations,
   orderEvents,
+  newsletterSubscribers,
   orderLineItems,
   orders,
   taxLines as taxLinesTable,
@@ -22,55 +23,83 @@ import { site } from '@/config/site';
 import { RECENT_ORDERS_COOKIE } from '@/lib/order-cookies';
 import { calculateTotals, getCart } from '@/lib/cart';
 import { runMaintenanceQuietly } from '@/lib/maintenance';
+import { LIMITS, check, clientIp } from '@/lib/rate-limit';
+import { buildTaxLines, isIntraState } from '@/lib/tax';
 import {
-  buildTaxLines,
-  isIndianState,
-  isIntraState,
-  isValidPincode,
-  toE164Indian,
-} from '@/lib/tax';
+  checkoutSchema,
+  firstError,
+  formObject,
+} from '@/lib/validation';
 
 export type CheckoutState = { error?: string };
 
 const DEFAULT_LOCATION_ID = 1;
 
-function field(formData: FormData, name: string, max = 240): string {
-  return String(formData.get(name) ?? '')
-    .trim()
-    .slice(0, max);
-}
-
 export async function placeOrder(
   _previous: CheckoutState,
   formData: FormData,
 ): Promise<CheckoutState> {
+  /* ---- stop the same order being placed twice -------------------- */
+
+  /* The browser sends a key with the form and keeps sending the same
+   * one until the order succeeds. A double tap, a flaky connection or
+   * a retried request therefore collides on the unique index and we
+   * return the order that already exists instead of cutting a second
+   * one. Without this, two taps can mean two dresses packed. */
+  const idempotencyKey =
+    String(formData.get('idempotencyKey') ?? '').trim().slice(0, 64) || null;
+
+  /* The marketing box, read as a separate decision from the order.
+   * Unticked means unticked: absent is a no, not a maybe. */
+  const marketingOptIn = formData.get('marketingOptIn') === 'yes';
+
+  if (idempotencyKey) {
+    const [existing] = await db
+      .select({ orderNumber: orders.orderNumber })
+      .from(orders)
+      .where(eq(orders.idempotencyKey, idempotencyKey))
+      .limit(1);
+
+    if (existing) {
+      // Already placed. Send them to the order they actually have.
+      redirect(`/order/${existing.orderNumber}`);
+    }
+  }
+
+  /* Per IP. Deliberately generous and fails open: someone whose card
+   * details were wrong twice is a customer, not an attacker, and a
+   * database wobble must never stop a sale. */
+  const ip = await clientIp();
+  const gate = await check({ bucket: `checkout:ip:${ip}`, ...LIMITS.checkout });
+  if (!gate.ok) {
+    return {
+      error:
+        'That is a lot of attempts in a short time. Please wait a moment, or message us on WhatsApp and we will place the order for you.',
+    };
+  }
+
   /* ---- validate the customer's details --------------------------- */
 
-  const fullName = field(formData, 'fullName', 120);
-  const emailRaw = field(formData, 'email', 255).toLowerCase();
-  const phoneRaw = field(formData, 'phone', 20);
-  const line1 = field(formData, 'line1');
-  const line2 = field(formData, 'line2');
-  const city = field(formData, 'city', 120);
-  const stateName = field(formData, 'state', 120);
-  const pincode = field(formData, 'pincode', 12);
-  const note = field(formData, 'note', 1000);
+  /* One schema, shared with the JSON API the mobile app will use, so
+   * the two cannot drift into accepting different things. It also
+   * normalises as it goes: the phone arrives as "98765 43210" and
+   * leaves as "+919876543210". */
+  const parsed = checkoutSchema.safeParse(formObject(formData));
+  if (!parsed.success) {
+    return { error: firstError(parsed.error) };
+  }
 
-  if (fullName.length < 2) return { error: 'Please give us your full name.' };
-
-  const phone = toE164Indian(phoneRaw);
-  if (!phone) {
-    return { error: 'That phone number does not look like an Indian mobile.' };
-  }
-  if (emailRaw && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(emailRaw)) {
-    return { error: 'That email address does not look right.' };
-  }
-  if (line1.length < 4) return { error: 'Please give us a street address.' };
-  if (city.length < 2) return { error: 'Please give us a city.' };
-  if (!isIndianState(stateName)) return { error: 'Please choose your state.' };
-  if (!isValidPincode(pincode)) {
-    return { error: 'A PIN code is six digits and cannot start with zero.' };
-  }
+  const {
+    fullName,
+    email: emailRaw,
+    phone,
+    line1,
+    line2,
+    city,
+    state: stateName,
+    pincode,
+    note,
+  } = parsed.data;
 
   /* Release anything held by orders that were never paid for, before
    * we look at what is available. An expired hold may be on the very
@@ -192,6 +221,7 @@ export async function placeOrder(
 
       const [orderInsert] = await tx.insert(orders).values({
         orderNumber: placeholder,
+        idempotencyKey,
         customerId,
         email: emailRaw || null,
         phone,
@@ -314,6 +344,42 @@ export async function placeOrder(
 
   // Clear the bag cookie so a refresh does not resurrect the old cart.
   store.delete('yandme_cart');
+
+  /* The marketing consent, recorded separately from the order and
+   * only if it was actually given.
+   *
+   * Deliberately after the order is safe: a failure to record a
+   * mailing-list preference must never cost someone their purchase,
+   * so it is wrapped and swallowed. The consent columns follow the
+   * shape the DPDP Act expects you to be able to produce on request -
+   * what was agreed, when, and where it came from. */
+  if (marketingOptIn && emailRaw) {
+    try {
+      const now = new Date();
+      await db
+        .insert(newsletterSubscribers)
+        .values({
+          email: emailRaw,
+          token: crypto.randomBytes(24).toString('hex'),
+          status: 'subscribed',
+          optInLevel: 'single_opt_in',
+          source: 'checkout',
+          consentUpdatedAt: now,
+          createdAt: now,
+          updatedAt: now,
+        })
+        .onDuplicateKeyUpdate({
+          set: {
+            status: 'subscribed',
+            unsubscribedAt: null,
+            consentUpdatedAt: now,
+            updatedAt: now,
+          },
+        });
+    } catch {
+      // The order stands regardless.
+    }
+  }
 
   redirect(`/order/${orderNumber}`);
 }

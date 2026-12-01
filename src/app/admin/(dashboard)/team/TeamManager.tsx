@@ -106,7 +106,7 @@ export function TeamManager({
           </div>
 
           {addState.error && (
-            <p role="alert" className="text-[0.8125rem] text-[#b4432c]">
+            <p role="alert" className="text-[0.8125rem] text-maroon">
               {addState.error}
             </p>
           )}
@@ -121,7 +121,7 @@ export function TeamManager({
         <h2 className="eyebrow text-stone">Everyone with access</h2>
 
         {(resetState.error || removeState.error) && (
-          <p role="alert" className="mt-4 text-[0.8125rem] text-[#b4432c]">
+          <p role="alert" className="mt-4 text-[0.8125rem] text-maroon">
             {resetState.error ?? removeState.error}
           </p>
         )}
@@ -169,7 +169,7 @@ export function TeamManager({
               {member.id !== currentUserId && (
                 <form action={removeAction}>
                   <input type="hidden" name="id" value={member.id} />
-                  <button type="submit" className="eyebrow link-quiet text-[#b4432c]">
+                  <button type="submit" className="eyebrow link-quiet text-maroon">
                     Remove
                   </button>
                 </form>

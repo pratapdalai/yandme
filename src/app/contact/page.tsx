@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import Image from 'next/image';
 
 import { ContactForm } from '@/components/contact/ContactForm';
 import { Accordion } from '@/components/product/Accordion';
@@ -10,6 +9,7 @@ import {
   PinIcon,
   WhatsAppIcon,
 } from '@/components/ui/Icons';
+import { ArchFrame } from '@/components/ui/ArchFrame';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Reveal } from '@/components/ui/Reveal';
 import { site } from '@/config/site';
@@ -18,7 +18,7 @@ import { generalEnquiryLink } from '@/lib/whatsapp';
 
 export const metadata: Metadata = {
   title: 'Contact',
-  description: `Talk to ${site.name} on WhatsApp, Instagram or email. Sizing, custom pieces, existing orders and wholesale - we reply within one working day.`,
+  description: `Talk to ${site.name} on WhatsApp, Instagram or email. Sizing, custom pieces, existing orders and wholesale — we reply within one working day.`,
   alternates: { canonical: '/contact' },
   openGraph: {
     title: `Contact — ${site.name}`,
@@ -35,7 +35,7 @@ const FAQS = [
   },
   {
     q: 'What if I am between sizes?',
-    a: 'Message us with your bust, waist and hip measurements and we will tell you which size to take - or cut it to your measurements if the piece is made to order.',
+    a: 'Message us with your bust, waist and hip measurements and we will tell you which size to take — or cut it to your measurements if the piece is made to order.',
   },
   {
     q: 'Do you ship outside India?',
@@ -43,7 +43,7 @@ const FAQS = [
   },
   {
     q: 'Can you make something custom?',
-    a: 'Often, yes - a different length, a sleeve change, or an existing style in another fabric from our library. Ask us and we will tell you what is possible and what it costs.',
+    a: 'Often, yes — a different length, a sleeve change, or an existing style in another fabric from our library. Ask us and we will tell you what is possible and what it costs.',
   },
 ];
 
@@ -52,13 +52,14 @@ export default function ContactPage() {
     <>
       <PageHeader
         eyebrow="Contact"
-        title="Talk to us"
-        lede="WhatsApp is fastest - it is where we take orders, advise on sizing and send fabric photographs. Email and the form below work just as well."
+        title="Talk to"
+        accent="us"
+        lede="WhatsApp is fastest — it is where we take orders, advise on sizing and send fabric photographs. Email and the form below work just as well."
         crumbs={[{ name: 'Contact', path: '/contact' }]}
       />
 
       {/* Channels */}
-      <section className="shell">
+      <section className="shell pt-14">
         <ul className="grid gap-px overflow-hidden border border-line/70 bg-line/70 sm:grid-cols-2 lg:grid-cols-4">
           <Reveal as="li" className="bg-porcelain">
             <a
@@ -73,7 +74,7 @@ export default function ContactPage() {
                 <span className="mt-2 block text-[0.9375rem] transition-colors duration-500 group-hover:text-sienna">
                   {site.whatsapp.display}
                 </span>
-                <span className="mt-1 block text-[0.75rem] text-stone">
+                <span className="mt-1 block text-[0.8125rem] text-stone">
                   Usually within an hour
                 </span>
               </span>
@@ -93,7 +94,7 @@ export default function ContactPage() {
                 <span className="mt-2 block text-[0.9375rem] transition-colors duration-500 group-hover:text-sienna">
                   @{site.instagram.handle}
                 </span>
-                <span className="mt-1 block text-[0.75rem] text-stone">
+                <span className="mt-1 block text-[0.8125rem] text-stone">
                   New pieces first
                 </span>
               </span>
@@ -111,7 +112,7 @@ export default function ContactPage() {
                 <span className="mt-2 block break-all text-[0.9375rem] transition-colors duration-500 group-hover:text-sienna">
                   {site.email}
                 </span>
-                <span className="mt-1 block text-[0.75rem] text-stone">
+                <span className="mt-1 block text-[0.8125rem] text-stone">
                   Within one working day
                 </span>
               </span>
@@ -126,7 +127,7 @@ export default function ContactPage() {
                 <span className="mt-2 block text-[0.9375rem]">
                   {site.location}
                 </span>
-                <span className="mt-1 block text-[0.75rem] text-stone">
+                <span className="mt-1 block text-[0.8125rem] text-stone">
                   Visits by appointment
                 </span>
               </span>
@@ -150,22 +151,19 @@ export default function ContactPage() {
           </Reveal>
 
           <Reveal delay={120} className="hidden lg:block">
-            <div className="media aspect-[4/5]">
-              <Image
-                src="/images/editorial/contact-studio.png"
-                alt="The Y & ME studio, with rails of finished pieces"
-                fill
-                sizes="40vw"
-                loading="lazy"
-                className="object-cover"
-              />
-            </div>
+            <ArchFrame
+              src="/images/editorial/contact-studio.png"
+              alt="The Y & ME studio, with rails of finished pieces"
+              ratio="4 / 5"
+              sizes="40vw"
+            />
           </Reveal>
         </div>
       </section>
 
-      {/* FAQ */}
-      <section className="shell pb-16">
+      {/* FAQ - the footer links straight here, so it needs an anchor
+          that clears the sticky header. */}
+      <section id="faq" className="shell scroll-mt-28 pb-16">
         <div className="mx-auto max-w-3xl">
           <Reveal>
             <p className="eyebrow text-sienna">Before you ask</p>

@@ -76,7 +76,7 @@ export const categories: {
     label: 'Dresses',
     title: 'Dresses',
     blurb:
-      'Fluid silhouettes in linen, crepe and handloom cotton - cut to move, finished to last.',
+      'Fluid silhouettes in linen, crepe and handloom cotton — cut to move, finished to last.',
     image: '/images/collections/dresses.png',
   },
   {
@@ -92,7 +92,7 @@ export const categories: {
     label: 'Kurta Sets',
     title: 'Kurta Sets',
     blurb:
-      'Quiet everyday Indianwear - block prints, hand-finished hems, generous pockets.',
+      'Quiet everyday Indianwear — block prints, hand-finished hems, generous pockets.',
     image: '/images/collections/kurta-sets.png',
   },
   {
@@ -129,13 +129,13 @@ export const products: Product[] = [
     sizes: ['XS', 'S', 'M', 'L', 'XL'],
     summary: 'A true wrap in washed linen, with a self-tie waist.',
     description:
-      'The Fiorella is our take on the wrap dress - cut from washed European flax that softens with every wear. A deep V, a self-tie waist you can set high or low, and a skirt that falls just below the calf. It creases the way good linen should.',
+      'The Fiorella is our take on the wrap dress — cut from washed European flax that softens with every wear. A deep V, a self-tie waist you can set high or low, and a skirt that falls just below the calf. It creases the way good linen should.',
     details: [
       'True wrap closure with an inner tie and a hidden press stud',
       'Self-fabric belt, 2.5 cm wide',
       'Three-quarter sleeves with a turn-back cuff',
       'Unlined; mid-calf length',
-      'Regular fit - true to size',
+      'Regular fit — true to size',
     ],
     care: [
       'Machine wash cold on a gentle cycle, like colours',
@@ -180,7 +180,7 @@ export const products: Product[] = [
       'Bias-cut skirt panel for weight and fall',
       'Fully lined bodice',
       'Ankle length',
-      'Slim fit - size up for a relaxed line',
+      'Slim fit — size up for a relaxed line',
     ],
     care: [
       'Dry clean only',
@@ -298,7 +298,7 @@ export const products: Product[] = [
     sizes: ['XS', 'S', 'M', 'L', 'XL'],
     summary: 'A boxy shirt and wide-leg trouser, sold as a set.',
     description:
-      'Our most-worn set. A short boxy shirt with a notch collar, and a wide-leg trouser with a flat front and an elasticated back - so it reads tailored but packs like holiday clothes.',
+      'Our most-worn set. A short boxy shirt with a notch collar, and a wide-leg trouser with a flat front and an elasticated back — so it reads tailored but packs like holiday clothes.',
     details: [
       'Set of two: shirt and trouser',
       'Shirt: boxy, cropped at the high hip, notch collar',
@@ -427,7 +427,7 @@ export const products: Product[] = [
       'Hand block printed with natural dyes',
     ],
     care: [
-      'First wash separately in cold water - natural dyes bleed a little',
+      'First wash separately in cold water — natural dyes bleed a little',
       'Machine wash cold thereafter',
       'Dry in shade to protect the colour',
       'Warm iron',
@@ -535,11 +535,11 @@ export const products: Product[] = [
     sizes: ['Free Size'],
     summary: 'A sheer organza saree with a hand-rolled edge and blouse piece.',
     description:
-      'Silk organza in pearl, with a hand-rolled edge and nothing else - the fabric does the work. Falls into sharp pleats and holds them. Comes with an unstitched blouse piece in matching raw silk.',
+      'Silk organza in pearl, with a hand-rolled edge and nothing else — the fabric does the work. Falls into sharp pleats and holds them. Comes with an unstitched blouse piece in matching raw silk.',
     details: [
       '5.5 m saree with a hand-rolled edge',
       '0.8 m unstitched raw silk blouse piece',
-      'Sheer - wear with a fitted petticoat',
+      'Sheer — wear with a fitted petticoat',
       'Hand finished throughout',
     ],
     care: ['Dry clean only', 'Cool iron through a cloth', 'Store rolled, not folded'],
@@ -569,7 +569,7 @@ export const products: Product[] = [
     colour: 'Charcoal',
     fabric: 'Tissue silk blend',
     sizes: ['S', 'M', 'L', 'XL'],
-    summary: 'A pre-draped saree that zips - ready in under a minute.',
+    summary: 'A pre-draped saree that zips — ready in under a minute.',
     description:
       'All of the drape, none of the pinning. The pleats are stitched in place and the whole thing closes with a concealed side zip, so it goes on like a skirt. The pallu stays where you put it.',
     details: [
@@ -577,7 +577,7 @@ export const products: Product[] = [
       'Attached pallu with a weighted inner hem',
       'Built-in petticoat lining',
       'Blouse not included',
-      'Made to order - allow 7–10 working days',
+      'Made to order — allow 7–10 working days',
     ],
     care: ['Dry clean only', 'Do not wring or twist', 'Hang on a wide hanger'],
     modelNote: 'Model is 5’8” and wears a size S.',
@@ -617,7 +617,7 @@ export const products: Product[] = [
       'Kurta: straight, boat neck, elbow sleeves, fully lined',
       'Sharara: elasticated waist, flared leg, lined',
       'Dupatta: scalloped net with a hand-finished edge',
-      'Made to order - allow 2–3 weeks',
+      'Made to order — allow 2–3 weeks',
     ],
     care: [
       'Dry clean only, specifying hand embroidery',
@@ -661,7 +661,7 @@ export const products: Product[] = [
       'Blouse: boned, back hook-and-eye closure, padded cups',
       'Lehenga: 4 m sweep, canvas waistband, concealed zip and hook',
       'Dupatta: 2.5 m tulle with a sequinned border',
-      'Made to order - allow 3–4 weeks',
+      'Made to order — allow 3–4 weeks',
     ],
     care: [
       'Dry clean only, specifying hand embellishment',
@@ -703,7 +703,7 @@ export const products: Product[] = [
       'Three graduated tulle tiers',
       'Concealed back zip with a hook-and-eye top',
       'Fully lined; floor length',
-      'Made to order - allow 2–3 weeks',
+      'Made to order — allow 2–3 weeks',
     ],
     care: ['Dry clean only', 'Steam the tiers; do not iron', 'Store on a padded hanger'],
     images: [

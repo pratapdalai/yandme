@@ -1,6 +1,6 @@
 /* Inline SVG icons - no icon library, no extra request. */
 
-type IconProps = {
+export type IconProps = {
   className?: string;
   /** Icons are decorative by default; pass a label to expose one. */
   label?: string;
@@ -83,6 +83,14 @@ export function BagIcon(props: IconProps) {
     <svg {...svgProps(props)}>
       <path d="M4.5 7.5h15l-1.1 12.2a1.5 1.5 0 01-1.5 1.3H7.1a1.5 1.5 0 01-1.5-1.3z" />
       <path d="M8.75 10V6.75a3.25 3.25 0 016.5 0V10" />
+    </svg>
+  );
+}
+
+export function HeartIcon({ filled = false, ...props }: IconProps & { filled?: boolean }) {
+  return (
+    <svg {...svgProps(props)} fill={filled ? 'currentColor' : 'none'}>
+      <path d="M12 20.25s-7.5-4.6-7.5-9.75a4.25 4.25 0 017.5-2.76A4.25 4.25 0 0119.5 10.5c0 5.15-7.5 9.75-7.5 9.75z" />
     </svg>
   );
 }

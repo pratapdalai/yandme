@@ -1,15 +1,18 @@
 import type { Metadata, Viewport } from 'next';
+import { headers } from 'next/headers';
 
 import './globals.css';
 
 import { AnnouncementBar } from '@/components/layout/AnnouncementBar';
 import { Footer } from '@/components/layout/Footer';
+import { TrustStrip } from '@/components/ui/TrustStrip';
 import { Header } from '@/components/layout/Header';
 import { WhatsAppFab } from '@/components/layout/WhatsAppFab';
 import { ServiceWorkerRegistrar } from '@/components/pwa/ServiceWorkerRegistrar';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { site } from '@/config/site';
 import { SettingsProvider } from '@/components/SettingsProvider';
+import { WishlistProvider } from '@/components/shop/WishlistProvider';
 import { getCategories } from '@/db/queries/catalogue';
 import { getSettings } from '@/lib/settings';
 import { getCartCount } from '@/lib/cart';
@@ -89,17 +92,31 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#faf8f5' },
-    { media: '(prefers-color-scheme: dark)', color: '#1c1b19' },
+    { media: '(prefers-color-scheme: light)', color: '#0B2620' },
+    { media: '(prefers-color-scheme: dark)', color: '#0B2620' },
   ],
   width: 'device-width',
   initialScale: 1,
   colorScheme: 'light',
+
+  /* Lets the page paint into the rounded corners and under the
+   * notch, which is what makes a dark header look deliberate on a
+   * modern phone rather than letterboxed. It is only safe because
+   * every fixed element below pads itself with env(safe-area-inset-*)
+   * - without that, the bag icon would sit under the camera. */
+  viewportFit: 'cover',
+
+  /* No maximumScale, no userScalable: false. Pinch zoom stays on.
+   * Disabling it is an accessibility failure and Safari ignores it
+   * anyway. */
 };
 
 export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  // Set by proxy.ts, one per response.
+  const nonce = (await headers()).get('x-nonce') ?? undefined;
+
   const [categories, cartCount, settings] = await Promise.all([
     getCategories(),
     getCartCount(),
@@ -124,6 +141,32 @@ export default async function RootLayout({
           type="font/woff2"
           crossOrigin="anonymous"
         />
+
+        {/* Turns scroll reveals on.
+         *
+         * Reveal animations start from opacity 0, which means that if
+         * the bundle is slow or blocked the page keeps its content
+         * hidden and simply looks broken. So the CSS leaves .reveal
+         * visible, and this line - which runs before first paint, so
+         * there is no flash - is what opts into hiding. No JavaScript,
+         * nothing hidden.
+         *
+         * The timeout is the second guard: after 1.2s everything is
+         * revealed whatever the observer did. A bug here can cost the
+         * animation; it must never cost the words. */}
+        <script
+          /* Carries the per-request nonce from proxy.ts. Without it
+             the Content Security Policy blocks this script, reveals
+             never switch on, and the page stays permanently visible -
+             which is the safe way for that to fail, but not the
+             intended one. */
+          nonce={nonce}
+          dangerouslySetInnerHTML={{
+            __html:
+              "var d=document.documentElement;d.classList.add('js-reveal');" +
+              "setTimeout(function(){d.classList.add('reveal-all')},1200)",
+          }}
+        />
       </head>
       <body>
         <a
@@ -134,14 +177,27 @@ export default async function RootLayout({
         </a>
 
         <SettingsProvider value={settings}>
+          <WishlistProvider>
           <AnnouncementBar />
           <Header categories={categories} cartCount={cartCount} />
 
-          <main id="main">{children}</main>
+          {/* Ivory is the default surface for a page body, so a page
+              only has to say when a band is dark. Without this, every
+              light section on every page would have to opt in. */}
+          <main id="main" className="tone-light">
+            {children}
+          </main>
 
+          {/* The tail of every page, in one place and one order:
+              promises, then the temple border, then the newsletter,
+              then the footer. It used to be assembled per page, which
+              is how the newsletter ended up rendering below the
+              copyright line on some routes and twice on others. */}
+          <TrustStrip />
           <Footer settings={settings} />
           <WhatsAppFab />
           <ServiceWorkerRegistrar />
+          </WishlistProvider>
         </SettingsProvider>
 
         <JsonLd data={organizationJsonLd()} />

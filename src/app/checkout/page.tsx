@@ -46,7 +46,7 @@ export default async function CheckoutPage() {
                 <li key={line.id} className="flex justify-between gap-4">
                   <span className="min-w-0 text-graphite">
                     {line.name}
-                    <span className="block text-[0.75rem] text-stone">
+                    <span className="block text-[0.8125rem] text-stone">
                       Size {line.size} &middot; qty {line.quantity}
                     </span>
                   </span>
@@ -68,7 +68,7 @@ export default async function CheckoutPage() {
                 <dt>Total</dt>
                 <dd>{formatPrice(totals.totalPaise)}</dd>
               </div>
-              <p className="pt-1 text-[0.75rem] text-stone">
+              <p className="pt-1 text-[0.8125rem] text-stone">
                 Includes GST of {formatPrice(totals.taxTotalPaise)}. The exact
                 split is set from your delivery state.
               </p>

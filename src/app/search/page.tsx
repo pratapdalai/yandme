@@ -2,8 +2,10 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 import { ProductCard } from '@/components/shop/ProductCard';
+import { ArchFrame } from '@/components/ui/ArchFrame';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { getCategories, getProducts } from '@/db/queries/catalogue';
+import { rankProducts } from '@/lib/search';
 
 export const revalidate = 300;
 
@@ -12,37 +14,6 @@ export const metadata: Metadata = {
   robots: { index: false, follow: true },
 };
 
-/** Match on anything a customer might reasonably type. */
-function scoreProduct(
-  product: Awaited<ReturnType<typeof getProducts>>[number],
-  terms: string[],
-): number {
-  const haystacks: [string, number][] = [
-    [product.name, 10],
-    [product.colour, 5],
-    [product.fabric, 4],
-    [product.categoryLabel ?? '', 4],
-    [product.summary, 2],
-    [product.sku, 8],
-    [product.description, 1],
-    [product.sizes.join(' '), 3],
-  ];
-
-  let score = 0;
-  for (const term of terms) {
-    let hit = false;
-    for (const [text, weight] of haystacks) {
-      if (text.toLowerCase().includes(term)) {
-        score += weight;
-        hit = true;
-      }
-    }
-    // Every word must appear somewhere, or it is not a match.
-    if (!hit) return 0;
-  }
-  return score;
-}
-
 export default async function SearchPage({
   searchParams,
 }: {
@@ -50,38 +21,30 @@ export default async function SearchPage({
 }) {
   const { q } = await searchParams;
   const query = (q ?? '').trim().slice(0, 80);
-  const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
 
   const [products, categories] = await Promise.all([
     getProducts(),
     getCategories(),
   ]);
 
-  const results = terms.length
-    ? products
-        .map((product) => ({ product, score: scoreProduct(product, terms) }))
-        .filter((row) => row.score > 0)
-        .sort((a, b) => b.score - a.score)
-        .map((row) => row.product)
-    : [];
+  const results = rankProducts(products, query);
 
   return (
     <>
       <PageHeader
         eyebrow="Search"
-        title={query ? `"${query}"` : 'Search'}
-        lede={
-          query
-            ? `${results.length} ${results.length === 1 ? 'piece' : 'pieces'} found.`
-            : 'Search by name, fabric, colour or style code.'
-        }
+        title={query ? 'Results for' : 'Search the'}
+        accent={query ? `"${query}"` : 'collection'}
         crumbs={[{ name: 'Search', path: '/search' }]}
+        meta={
+          query
+            ? `${results.length} ${results.length === 1 ? 'piece' : 'pieces'}`
+            : undefined
+        }
         compact
-      />
-
-      <div className="shell pb-16">
-        <form action="/search" role="search" className="max-w-xl">
-          <label htmlFor="q" className="field-label">
+      >
+        <form action="/search" role="search" className="max-w-2xl">
+          <label htmlFor="q" className="sr-only">
             What are you looking for?
           </label>
           <div className="flex items-end gap-3">
@@ -90,33 +53,45 @@ export default async function SearchPage({
               name="q"
               type="search"
               defaultValue={query}
-              placeholder="linen dress, chanderi, YM-DR-101…"
+              placeholder="What are you looking for?"
               autoComplete="off"
-              className="field flex-1"
+              className="field font-display flex-1 border-emerald-line text-[1.375rem] placeholder:text-sage focus:border-gold sm:text-[1.75rem]"
             />
-            <button type="submit" className="btn btn-solid px-7">
+            <button type="submit" className="btn-primary tap px-7">
               Search
             </button>
           </div>
         </form>
+      </PageHeader>
+
+      <div className="shell py-12">
 
         {query && results.length === 0 && (
-          <div className="mt-14 border border-line/70 px-6 py-16 text-center">
-            <p className="font-display text-[1.5rem]">
-              Nothing matched &ldquo;{query}&rdquo;
-            </p>
+          <div className="border border-line/70 px-6 py-16 text-center">
+            <p className="font-display text-[1.75rem]">Nothing matched that.</p>
             <p className="mx-auto mt-3 max-w-sm text-[0.875rem] leading-relaxed text-stone">
               Try a fabric, a colour or a category &mdash; or browse the
               collections below.
             </p>
-            <ul className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
+            {/* Arch tiles rather than a list of words: if the search
+                failed, the next useful thing is something to look at. */}
+            <ul className="mx-auto mt-10 grid max-w-3xl grid-cols-2 gap-4 sm:grid-cols-5">
               {categories.map((category) => (
                 <li key={category.id}>
                   <Link
                     href={`/collections/${category.id}`}
-                    className="eyebrow link-sweep text-sienna"
+                    className="group block"
                   >
-                    {category.label}
+                    <ArchFrame
+                      src={category.image}
+                      alt=""
+                      ratio="4 / 5"
+                      sizes="(min-width: 640px) 18vw, 42vw"
+                      lift
+                    />
+                    <span className="font-display mt-3 block text-[0.9375rem]">
+                      {category.label}
+                    </span>
                   </Link>
                 </li>
               ))}
@@ -125,7 +100,7 @@ export default async function SearchPage({
         )}
 
         {results.length > 0 && (
-          <div className="mt-12 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 lg:gap-x-6 xl:grid-cols-4">
+          <div className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 lg:gap-x-6 xl:grid-cols-4">
             {results.map((product, index) => (
               <ProductCard
                 key={product.slug}

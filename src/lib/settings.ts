@@ -4,7 +4,7 @@ import { cache } from 'react';
 
 import { db } from '@/db/client';
 import { settings as settingsTable } from '@/db/schema';
-import { site } from '@/config/site';
+import { PLACEHOLDER_WHATSAPP_NUMBER, site } from '@/config/site';
 
 /* ==================================================================
  *  Editable settings
@@ -161,4 +161,4 @@ export function whatsappLinkFor(number: string, message: string): string {
 
 /** True while the WhatsApp number is still the shipped placeholder. */
 export const isPlaceholderNumber = (number: string) =>
-  number.replace(/\D/g, '') === '919000000000';
+  number.replace(/\D/g, '') === PLACEHOLDER_WHATSAPP_NUMBER;

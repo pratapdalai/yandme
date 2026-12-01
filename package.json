@@ -21,7 +21,11 @@
     "db:sql": "node scripts/export-sql.mjs",
     "db:seed-sql": "node --env-file-if-exists=.env.local scripts/export-seed-sql.mjs",
     "db:admin-sql": "node scripts/export-admin-sql.mjs",
-    "build:turbo": "next build"
+    "build:turbo": "next build",
+    "test": "node --import ./tests/register.mjs tests/validation.test.mts && node --import ./tests/register.mjs tests/totp.test.mts && node --import ./tests/register.mjs tests/security.test.mts",
+    "test:db": "node --env-file-if-exists=.env.local --import ./tests/register.mjs tests/two-factor.test.mts && node --env-file-if-exists=.env.local --import ./tests/register.mjs tests/erasure.test.mts",
+    "test:http": "node --import ./tests/register.mjs tests/http.test.mts",
+    "test:all": "npm run typecheck && npm test && npm run test:db"
   },
   "dependencies": {
     "@tailwindcss/postcss": "4.3.5",
@@ -31,14 +35,20 @@
     "drizzle-orm": "^0.45.4",
     "mysql2": "^3.26.0",
     "next": "16.4.6",
+    "qrcode": "^1.5.4",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "server-only": "^0.0.1",
     "sharp": "^0.35.6",
     "tailwindcss": "4.3.5",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
-    "drizzle-kit": "^0.31.11"
+    "@playwright/test": "^1.65.1",
+    "@types/qrcode": "^1.5.6",
+    "chrome-launcher": "^1.2.3",
+    "drizzle-kit": "^0.31.11",
+    "lighthouse": "^12.8.2"
   }
 }

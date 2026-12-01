@@ -17,7 +17,7 @@
  *  Bump CACHE_VERSION to force every client onto a fresh cache.
  * ================================================================== */
 
-const CACHE_VERSION = 'v1';
+const CACHE_VERSION = 'v2';
 const PAGE_CACHE = `yandme-pages-${CACHE_VERSION}`;
 const ASSET_CACHE = `yandme-assets-${CACHE_VERSION}`;
 const IMAGE_CACHE = `yandme-images-${CACHE_VERSION}`;
@@ -32,6 +32,16 @@ const PRECACHE = [
 ];
 
 const IMAGE_CACHE_LIMIT = 80;
+
+/** Pages that must never be written to the cache. See the note below. */
+const PRIVATE = [
+  '/cart',
+  '/checkout',
+  '/order',
+  '/admin',
+  '/wishlist',
+  '/privacy-request',
+];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -136,6 +146,18 @@ self.addEventListener('fetch', (event) => {
 
   // Orders, enquiries and anything else dynamic: straight to the network.
   if (url.pathname.startsWith('/api/')) return;
+
+  /* Never cached, ever.
+   *
+   * These pages are about ONE person: what is in their bag, where
+   * they live, what they ordered, what they saved. A cached copy sits
+   * in the browser profile afterwards, so on a shared phone the next
+   * person can see the last person's address. The cost of not caching
+   * them is one network request on pages nobody browses offline.
+   *
+   * Checked before the navigation handler below, because that is what
+   * would otherwise cache them. */
+  if (PRIVATE.some((prefix) => url.pathname.startsWith(prefix))) return;
 
   // Content-hashed build output and versioned fonts.
   if (

@@ -30,12 +30,12 @@ export function TrustStrip({ className = '' }: { className?: string }) {
             const Icon = ICONS[point.icon as keyof typeof ICONS] ?? ShieldIcon;
             return (
               <li key={point.title} className="flex items-start gap-3">
-                <Icon className="mt-0.5 h-[1.1rem] w-[1.1rem] shrink-0 text-sienna" />
+                <Icon className="mt-0.5 h-5 w-5 shrink-0 text-sienna" />
                 <span>
-                  <span className="block text-[0.8125rem] leading-tight text-ink">
+                  <span className="block text-[0.875rem] leading-snug text-ink">
                     {point.title}
                   </span>
-                  <span className="mt-1 block text-[0.75rem] leading-tight text-stone">
+                  <span className="mt-1 block text-[0.8125rem] leading-snug text-stone">
                     {point.body}
                   </span>
                 </span>

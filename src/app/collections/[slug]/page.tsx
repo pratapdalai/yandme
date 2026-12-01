@@ -3,9 +3,10 @@ import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 
 import { JsonLd } from '@/components/seo/JsonLd';
+import { CollectionSwitcher } from '@/components/shop/CollectionSwitcher';
+import { EmptyCollection } from '@/components/shop/EmptyCollection';
 import { ShopBrowser } from '@/components/shop/ShopBrowser';
 import { PageHeader } from '@/components/ui/PageHeader';
-import { TrustStrip } from '@/components/ui/TrustStrip';
 import {
   getAvailableSizes,
   getCategories,
@@ -15,8 +16,12 @@ import {
 } from '@/db/queries/catalogue';
 import { breadcrumbJsonLd, itemListJsonLd } from '@/lib/seo';
 import { site } from '@/config/site';
+import { getSettings } from '@/lib/settings';
 
 type Params = { slug: string };
+
+/** Collections that carry the seal in their header. */
+const FESTIVE = new Set(['occasion', 'sarees']);
 
 export const revalidate = 300;
 
@@ -60,38 +65,56 @@ export default async function CollectionPage({
   const category = await getCategory(slug);
   if (!category) notFound();
 
-  const [items, categories, availableSizes] = await Promise.all([
+  const [items, categories, availableSizes, settings] = await Promise.all([
     getProductsByCategory(category.id),
     getCategories(),
     getAvailableSizes(),
+    getSettings(),
   ]);
   const path = `/collections/${category.id}`;
 
   return (
     <>
       <PageHeader
-        eyebrow="Collection"
+        eyebrow="The collection"
         title={category.title}
         lede={category.blurb}
         crumbs={[
           { name: 'Shop', path: '/shop' },
           { name: category.label, path },
         ]}
+        meta={
+          <CollectionSwitcher categories={categories} activeId={category.id} />
+        }
+        /* Festive collections only - occasion wear and drapes are
+         * where the hand-finishing is the point. */
+        seal={
+          FESTIVE.has(category.id)
+            ? 'Hand-finished · Bhubaneswar · Since 2021 · '
+            : undefined
+        }
         compact
       />
 
-      <Suspense fallback={null}>
-        <ShopBrowser
-          products={items}
-          categories={categories}
-          availableSizes={availableSizes}
-          lockedCategory={category.id}
+      {items.length === 0 ? (
+        <EmptyCollection
+          category={category}
+          whatsappNumber={settings.whatsappNumber}
+          brandName={settings.brandName}
         />
-      </Suspense>
+      ) : (
+        <Suspense fallback={null}>
+          <ShopBrowser
+            products={items}
+            categories={categories}
+            availableSizes={availableSizes}
+            lockedCategory={category.id}
+          />
+        </Suspense>
+      )}
 
-      <TrustStrip />
 
-      <JsonLd data={itemListJsonLd(items, `${site.name} - ${category.title}`)} />
+      <JsonLd data={itemListJsonLd(items, `${site.name} — ${category.title}`)} />
       <JsonLd
         data={breadcrumbJsonLd([
           { name: 'Shop', path: '/shop' },

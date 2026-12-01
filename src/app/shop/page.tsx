@@ -2,9 +2,9 @@ import type { Metadata } from 'next';
 import { Suspense } from 'react';
 
 import { JsonLd } from '@/components/seo/JsonLd';
+import { CollectionSwitcher } from '@/components/shop/CollectionSwitcher';
 import { ShopBrowser } from '@/components/shop/ShopBrowser';
 import { PageHeader } from '@/components/ui/PageHeader';
-import { TrustStrip } from '@/components/ui/TrustStrip';
 import {
   getAvailableSizes,
   getCategories,
@@ -15,7 +15,7 @@ import { breadcrumbJsonLd, itemListJsonLd } from '@/lib/seo';
 export const metadata: Metadata = {
   title: 'Shop all pieces',
   description:
-    'The full Y & ME collection - dresses, co-ord sets, kurta sets, sarees and occasion wear. Filter by category, size and price, and order on WhatsApp.',
+    'The full Y & ME collection — dresses, co-ord sets, kurta sets, sarees and occasion wear. Filter by category, size and price, and order on WhatsApp.',
   alternates: { canonical: '/shop' },
   openGraph: {
     title: 'Shop all pieces — Y & ME',
@@ -40,9 +40,11 @@ export default async function ShopPage() {
     <>
       <PageHeader
         eyebrow="The collection"
-        title="Every piece"
-        lede="Cut in small batches at our studio and finished by hand. Filter by what you need - we will do the rest on WhatsApp."
+        title="Every"
+        accent="piece"
+        lede="Cut in small batches and finished by hand in Bhubaneswar. Find your piece; we'll take care of the rest."
         crumbs={[{ name: 'Shop', path: '/shop' }]}
+        meta={<CollectionSwitcher categories={categories} />}
         compact
       />
 
@@ -55,9 +57,8 @@ export default async function ShopPage() {
         />
       </Suspense>
 
-      <TrustStrip />
 
-      <JsonLd data={itemListJsonLd(products, 'Y & ME - all pieces')} />
+      <JsonLd data={itemListJsonLd(products, 'Y & ME — all pieces')} />
       <JsonLd data={breadcrumbJsonLd([{ name: 'Shop', path: '/shop' }])} />
     </>
   );

@@ -1,6 +1,37 @@
 'use client';
 
-import { useEffect, useRef, useState, type ElementType, type ReactNode } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ElementType,
+  type ReactNode,
+} from 'react';
+
+/* ==================================================================
+ *  Reveal
+ *  ------------------------------------------------------------------
+ *  Fades and lifts its children as they scroll into view.
+ *
+ *  The important part is what happens when that goes wrong. The
+ *  previous version put `opacity: 0` straight into the server HTML, so
+ *  if the bundle was slow, blocked, or the observer never fired, whole
+ *  sections of the site stayed blank for ever - the page looked broken
+ *  rather than un-animated.
+ *
+ *  Now nothing hides unless JavaScript is actually running:
+ *
+ *    1. `.reveal` is fully visible in CSS by default.
+ *    2. A one-line script in the document head adds `.js-reveal` to
+ *       <html> before first paint, which is what turns the hiding on.
+ *       No JS, no hiding - and because it runs before paint, there is
+ *       no flash of visible content being snatched away.
+ *    3. That same script sets `.reveal-all` after 1.2s, which forces
+ *       everything visible regardless. A broken observer costs the
+ *       animation, never the content.
+ *
+ *  Content above the fold should not be wrapped in this at all.
+ * ================================================================== */
 
 type RevealProps = {
   children: ReactNode;
@@ -10,11 +41,6 @@ type RevealProps = {
   as?: ElementType;
 };
 
-/**
- * Fades + lifts its children in once they scroll into view. Honours
- * prefers-reduced-motion (the CSS neutralises the transform), and
- * degrades to simply visible if IntersectionObserver is unavailable.
- */
 export function Reveal({
   children,
   delay = 0,
@@ -42,7 +68,7 @@ export function Reveal({
           }
         }
       },
-      { rootMargin: '0px 0px -12% 0px', threshold: 0.08 },
+      { rootMargin: '0px 0px -10% 0px', threshold: 0.15 },
     );
 
     observer.observe(node);

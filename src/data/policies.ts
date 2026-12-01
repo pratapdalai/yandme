@@ -34,7 +34,7 @@ export const policies: Policy[] = [
       {
         heading: 'Dispatch',
         body: [
-          'In-stock pieces are dispatched from our studio within 3 to 5 working days. Pieces marked made to order are cut in your size once you confirm, which takes 2 to 4 weeks depending on the garment - the timeline is listed on each product page.',
+          'In-stock pieces are dispatched from our studio within 3 to 5 working days. Pieces marked made to order are cut in your size once you confirm, which takes 2 to 4 weeks depending on the garment — the timeline is listed on each product page.',
           'We will send you a tracking link on WhatsApp as soon as your parcel leaves us.',
         ],
       },
@@ -43,7 +43,7 @@ export const policies: Policy[] = [
         list: [
           'Orders above ₹3,000 ship free anywhere in India.',
           'Below ₹3,000, a flat ₹120 applies.',
-          'International shipping is quoted per order - message us on WhatsApp.',
+          'International shipping is quoted per order — message us on WhatsApp.',
         ],
       },
       {
@@ -70,7 +70,7 @@ export const policies: Policy[] = [
       {
         heading: 'If something arrives faulty',
         body: [
-          'Send us a photograph on WhatsApp within 48 hours of delivery and we will replace the piece or refund it in full, including shipping both ways. Natural variation in hand block prints, handloom weaves and hand embroidery is not a fault - it is how these fabrics are made.',
+          'Send us a photograph on WhatsApp within 48 hours of delivery and we will replace the piece or refund it in full, including shipping both ways. Natural variation in hand block prints, handloom weaves and hand embroidery is not a fault — it is how these fabrics are made.',
         ],
       },
     ],
@@ -78,40 +78,71 @@ export const policies: Policy[] = [
   {
     slug: 'privacy',
     title: 'Privacy Policy',
-    summary: 'What we collect, why we collect it, and what we never do with it.',
-    updated: 'November 2025',
+    summary:
+      'What we collect, why we collect it, how long we keep it, and how to make us delete it.',
+    updated: 'December 2026',
     blocks: [
       {
-        heading: 'What we collect',
+        heading: 'The short version',
         body: [
-          'When you send an enquiry through the contact form we receive your name, your email address, your phone number if you give one, and your message. When you order through WhatsApp we hold the conversation, your delivery address and your order details so we can fulfil and ship it.',
+          'We collect what an order needs and nothing else. We do not sell your details, we do not run advertising trackers, and you can ask us to show you or delete what we hold at any time, free, using the form at /privacy-request.',
         ],
       },
       {
-        heading: 'Why we hold it',
+        heading: 'What we collect, and why',
         list: [
-          'To answer your enquiry and advise on sizing.',
-          'To process, pack and ship your order.',
-          'To handle returns, exchanges and refunds.',
-          'To send occasional updates about new pieces, only if you have asked for them.',
+          'Your name, delivery address and mobile number \u2014 to make, pack and deliver your order, and to talk to you about it on WhatsApp.',
+          'Your email address, if you give one \u2014 to send your order confirmation.',
+          'What you wrote in the contact form \u2014 to answer you.',
+          'Your email address on the mailing list \u2014 only if you ticked the box asking for it, which is never ticked for you.',
+          'Technical information your browser sends with every request, such as your IP address \u2014 used to keep the site up and to stop automated abuse, not to profile you.',
         ],
       },
       {
         heading: 'What we do not do',
         body: [
-          'We do not sell your details, rent them, or pass them to anyone for advertising. We share them only with the people who have to see them to get your parcel to you - our courier partner and, where relevant, our payment provider.',
+          'We do not sell your details, rent them, or pass them to anyone for advertising. There are no advertising or analytics trackers on this site. We share your details only with the people who must see them to get your parcel to you \u2014 our courier \u2014 and, when an online payment is used, our payment provider.',
         ],
       },
       {
         heading: 'How long we keep it',
-        body: [
-          'Order records are kept for as long as Indian tax and accounting rules require. Enquiries that do not become orders are deleted within twelve months.',
+        list: [
+          'Enquiries: twelve months, then deleted automatically.',
+          'Order and invoice records: as long as Indian tax and accounting law requires. We cannot delete these early, even if you ask \u2014 but we can remove your name and address from them.',
+          'Mailing list: until you unsubscribe.',
+          'Requests you make under this policy: two years, so we can show the request was answered.',
+          'Abandoned baskets: thirty days.',
         ],
       },
       {
-        heading: 'Your choices',
+        heading: 'Your rights',
         body: [
-          'Write to us at the email address on our contact page and we will tell you what we hold about you, correct it, or delete it. If you are on our mailing list, every email we send has an unsubscribe link.',
+          'Under the Digital Personal Data Protection Act 2023 you can ask us to show you what we hold about you, correct it, or delete it, and you can withdraw consent you have given. Use the form at /privacy-request, or write to the address below. It is free and we answer within thirty days.',
+          'If you are not satisfied with how we handled a request, you can raise a grievance with us using the same form, and you can complain to the Data Protection Board of India.',
+        ],
+      },
+      {
+        heading: 'What deletion actually means',
+        body: [
+          'We remove your name, email, phone number and address from our customer and order records, and delete your enquiries and your mailing list entry outright. The order itself \u2014 what was bought, for how much, and when \u2014 stays, because tax law requires us to keep invoice records. It no longer has your name on it.',
+        ],
+      },
+      {
+        heading: 'Keeping it safe',
+        body: [
+          'Traffic to this site is encrypted. Admin accounts use strong password hashing, short-lived sessions and optional two-factor authentication. Payment credentials are encrypted before storage with a key held outside the database. Access to customer data is limited to the people who run the shop, and what they do with it is logged.',
+        ],
+      },
+      {
+        heading: 'Cookies',
+        body: [
+          'We set a cookie to remember what is in your bag, one to remember a recent order so the confirmation page opens, and one for the admin login. There are no advertising or analytics cookies, so there is no consent banner to click away.',
+        ],
+      },
+      {
+        heading: 'Who to contact',
+        body: [
+          'Write to us using the form at /privacy-request, or at the email address on our contact page. Our registered details and the name of the person who handles data questions are at the bottom of every page.',
         ],
       },
     ],
@@ -125,7 +156,7 @@ export const policies: Policy[] = [
       {
         heading: 'Orders',
         body: [
-          'Orders are placed over WhatsApp. An order is confirmed once we have acknowledged it and payment has cleared. Until then we may decline it - for example if a piece has just sold out, or if a price has been listed in error.',
+          'Orders are placed over WhatsApp. An order is confirmed once we have acknowledged it and payment has cleared. Until then we may decline it — for example if a piece has just sold out, or if a price has been listed in error.',
         ],
       },
       {

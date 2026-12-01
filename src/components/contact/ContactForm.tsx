@@ -1,5 +1,7 @@
 'use client';
 
+import Link from 'next/link';
+
 import { useState } from 'react';
 
 import { CheckIcon } from '@/components/ui/Icons';
@@ -105,7 +107,7 @@ export function ContactForm() {
         <h2 className="font-display mt-5 text-[1.75rem]">Thank you</h2>
         <p className="mx-auto mt-3 max-w-sm text-[0.875rem] leading-relaxed text-graphite">
           {serverMessage ||
-            'Your message is with us. We reply to everything within one working day - usually sooner on WhatsApp.'}
+            'Your message is with us. We reply to everything within one working day — usually sooner on WhatsApp.'}
         </p>
         <button
           type="button"
@@ -143,12 +145,12 @@ export function ContactForm() {
             type="text"
             required
             autoComplete="name"
-            className="field"
+            className="field field-boxed"
             aria-invalid={errors.name ? true : undefined}
             aria-describedby={describe('name')}
           />
           {errors.name && (
-            <p id="name-error" role="alert" className="mt-2 text-[0.8125rem] text-[#b4432c]">
+            <p id="name-error" role="alert" className="mt-2 text-[0.8125rem] text-maroon">
               {errors.name}
             </p>
           )}
@@ -163,13 +165,17 @@ export function ContactForm() {
             name="email"
             type="email"
             required
+            inputMode="email"
             autoComplete="email"
-            className="field"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
+            className="field field-boxed"
             aria-invalid={errors.email ? true : undefined}
             aria-describedby={describe('email')}
           />
           {errors.email && (
-            <p id="email-error" role="alert" className="mt-2 text-[0.8125rem] text-[#b4432c]">
+            <p id="email-error" role="alert" className="mt-2 text-[0.8125rem] text-maroon">
               {errors.email}
             </p>
           )}
@@ -185,7 +191,7 @@ export function ContactForm() {
             type="tel"
             autoComplete="tel"
             inputMode="tel"
-            className="field"
+            className="field field-boxed"
             placeholder="Optional"
           />
         </div>
@@ -213,28 +219,41 @@ export function ContactForm() {
           name="message"
           rows={5}
           required
-          className="field resize-y"
+          className="field field-boxed resize-y"
           aria-invalid={errors.message ? true : undefined}
           aria-describedby={describe('message')}
         />
         {errors.message && (
-          <p id="message-error" role="alert" className="mt-2 text-[0.8125rem] text-[#b4432c]">
+          <p id="message-error" role="alert" className="mt-2 text-[0.8125rem] text-maroon">
             {errors.message}
           </p>
         )}
       </div>
 
+      {/* What we collect and why, at the point of collection. */}
+      <p className="text-[0.8125rem] leading-relaxed text-stone">
+        We use what you write here only to answer you, and we delete
+        enquiries after twelve months.{' '}
+        <Link href="/policies/privacy" className="link-quiet">
+          Privacy policy
+        </Link>
+        {' · '}
+        <Link href="/privacy-request" className="link-quiet">
+          See or delete your data
+        </Link>
+      </p>
+
       {status === 'error' && serverMessage && (
-        <p role="alert" className="text-[0.8125rem] text-[#b4432c]">
+        <p role="alert" className="text-[0.8125rem] text-maroon">
           {serverMessage}
         </p>
       )}
 
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-        <button type="submit" disabled={status === 'sending'} className="btn btn-solid">
+        <button type="submit" disabled={status === 'sending'} className="btn-primary tap">
           {status === 'sending' ? 'Sending…' : 'Send message'}
         </button>
-        <p className="text-[0.75rem] text-stone">
+        <p className="text-[0.8125rem] text-stone">
           We reply within one working day.
         </p>
       </div>

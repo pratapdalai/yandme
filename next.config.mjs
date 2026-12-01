@@ -33,17 +33,36 @@ const nextConfig = {
     minimumCacheTTL: 60 * 60 * 24 * 30,
   },
 
+  experimental: {
+    /* Next already refuses a server action whose Origin does not match
+     * the Host it was served from. Naming the production domains makes
+     * that explicit rather than implicit, and means a request arriving
+     * through some other hostname - a staging proxy, someone else's
+     * CDN pointed at this origin - cannot invoke an action.
+     *
+     * Only the hosts this site is actually served on belong here. */
+    serverActions: {
+      allowedOrigins: ['yandm.in', 'www.yandm.in'],
+    },
+  },
+
   async headers() {
     return [
       {
+        /* Static assets skip the proxy, so they get their security
+         * headers here. Everything that renders HTML is covered by
+         * src/proxy.ts instead, which has to run per request because
+         * the Content Security Policy carries a nonce. */
         source: '/:path*',
         headers: [
           { key: 'X-Content-Type-Options', value: 'nosniff' },
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-          { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+          { key: 'X-Frame-Options', value: 'DENY' },
           {
             key: 'Permissions-Policy',
-            value: 'camera=(), microphone=(), geolocation=(), browsing-topics=()',
+            value:
+              'camera=(), microphone=(), geolocation=(), payment=(), ' +
+              'usb=(), magnetometer=(), browsing-topics=()',
           },
         ],
       },
@@ -52,6 +71,22 @@ const nextConfig = {
         headers: [
           { key: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
         ],
+      },
+    ];
+  },
+
+  async redirects() {
+    return [
+      {
+        /* www to apex, so there is one canonical origin. Doing it here
+         * rather than in the proxy keeps it out of the hot path: the
+         * platform answers the redirect without starting the app.
+         *
+         * Only fires for the www host, so it is inert locally. */
+        source: '/:path*',
+        has: [{ type: 'host', value: 'www.yandm.in' }],
+        destination: 'https://yandm.in/:path*',
+        permanent: true,
       },
     ];
   },

@@ -13,7 +13,7 @@ function Track({ hidden = false }: { hidden?: boolean }) {
       {PHRASES.map((phrase) => (
         <span
           key={phrase}
-          className="eyebrow flex items-center gap-[3.5rem] whitespace-nowrap text-[0.625rem] text-porcelain/70"
+          className="eyebrow flex items-center gap-[3.5rem] whitespace-nowrap text-[0.8125rem] text-porcelain/70"
         >
           {phrase}
           <span aria-hidden="true" className="text-porcelain/30">

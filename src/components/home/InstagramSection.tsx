@@ -1,20 +1,32 @@
 import Image from 'next/image';
 
 import { InstagramIcon } from '@/components/ui/Icons';
-import { SectionHeading } from '@/components/ui/SectionHeading';
+import { EditorialHeading } from '@/components/ui/EditorialHeading';
+import { Section } from '@/components/ui/Section';
 import { Reveal } from '@/components/ui/Reveal';
 import { site } from '@/config/site';
 import { instagramPosts } from '@/data/lookbook';
 
 export function InstagramSection() {
   return (
-    <section className="py-14 lg:py-14">
+    <Section tone="dark" className="py-14 lg:py-20">
       <div className="shell">
-        <SectionHeading
+        <EditorialHeading
           eyebrow="Instagram"
-          title={`@${site.instagram.handle}`}
+          eyebrowRules
+          title="Worn by"
+          accent="you"
           lede="New pieces, fittings and the odd behind-the-scenes mess, posted as it happens."
-          action={{ label: 'Follow us', href: site.instagram.url }}
+          action={
+            <a
+              href={site.instagram.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-link tap"
+            >
+              @{site.instagram.handle}
+            </a>
+          }
         />
       </div>
 
@@ -28,7 +40,7 @@ export function InstagramSection() {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="group block"
-                aria-label={`${post.alt} - open Instagram`}
+                aria-label={`${post.alt} — open Instagram`}
               >
                 <div className="media media-zoom aspect-square">
                   <Image
@@ -51,6 +63,6 @@ export function InstagramSection() {
           ))}
         </ul>
       </Reveal>
-    </section>
+    </Section>
   );
 }

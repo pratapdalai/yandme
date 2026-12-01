@@ -87,7 +87,7 @@ export function ImageManager({
         </div>
 
         {state.error && (
-          <p role="alert" className="text-[0.8125rem] text-[#b4432c]">
+          <p role="alert" className="text-[0.8125rem] text-maroon">
             {state.error}
           </p>
         )}
@@ -163,7 +163,7 @@ export function ImageManager({
               <form action={deleteProductImage} className="pb-3">
                 <input type="hidden" name="handle" value={handle} />
                 <input type="hidden" name="imageId" value={image.id} />
-                <button type="submit" className="eyebrow link-quiet text-[#b4432c]">
+                <button type="submit" className="eyebrow link-quiet text-maroon">
                   {image.isPlaceholder ? 'Detach' : 'Delete'}
                 </button>
               </form>

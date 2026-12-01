@@ -153,7 +153,7 @@ export default async function OrderPage({
                 <li key={line.id} className="flex justify-between gap-6 py-4">
                   <div className="min-w-0">
                     <p className="text-[0.9375rem]">{line.nameSnapshot}</p>
-                    <p className="mt-0.5 text-[0.75rem] text-stone">
+                    <p className="mt-0.5 text-[0.8125rem] text-stone">
                       Size {line.sizeSnapshot} &middot; qty {line.quantity}{' '}
                       &middot; {line.skuSnapshot}
                     </p>
@@ -206,7 +206,7 @@ export default async function OrderPage({
             </dl>
 
             {taxByTitle.size > 0 && (
-              <dl className="mt-3 space-y-1 text-[0.75rem] text-stone">
+              <dl className="mt-3 space-y-1 text-[0.8125rem] text-stone">
                 <div className="flex justify-between">
                   <dt>Includes GST</dt>
                   <dd>{formatPrice(order.taxTotalPaise)}</dd>

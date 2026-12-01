@@ -27,7 +27,7 @@ export const lookbookIntro = {
   season: 'Volume I',
   title: 'Quiet Light',
   standfirst:
-    'Photographed over two mornings in an empty apartment in Bhubaneswar, with nothing but shutters and the sun. Linen, chanderi and silk organza, worn the way they are meant to be worn - unstyled, lived in, a little creased.',
+    'Photographed over two mornings in an empty apartment in Bhubaneswar, with nothing but shutters and the sun. Linen, chanderi and silk organza, worn the way they are meant to be worn — unstyled, lived in, a little creased.',
   credits: [
     'Photography — Studio Meridian',
     'Styling — Y & ME atelier',
@@ -142,7 +142,7 @@ export const looks: Look[] = [
   {
     id: '10',
     title: 'Charcoal drape',
-    caption: 'Vela pre-draped saree - on in under a minute.',
+    caption: 'Vela pre-draped saree — on in under a minute.',
     src: '/images/lookbook/look-10.png',
     alt: 'Model wearing a charcoal tissue silk pre-draped saree',
     width: 1200,

@@ -106,13 +106,13 @@ export function LookbookGrid({ looks }: { looks: Look[] }) {
                   {look.productSlug && (
                     <Link
                       href={`/product/${look.productSlug}`}
-                      className="eyebrow link-sweep mt-3 inline-block text-[0.625rem] text-sienna"
+                      className="eyebrow link-sweep mt-3 inline-block text-[0.8125rem] text-sienna"
                     >
                       Shop this look
                     </Link>
                   )}
                 </div>
-                <span className="eyebrow shrink-0 text-[0.625rem] text-stone">
+                <span className="eyebrow shrink-0 text-[0.8125rem] text-stone">
                   {look.id}
                 </span>
               </figcaption>
@@ -127,7 +127,7 @@ export function LookbookGrid({ looks }: { looks: Look[] }) {
           role="dialog"
           aria-modal="true"
           aria-label={`${open.title}, plate ${open.id}`}
-          className="fade-in fixed inset-0 z-50 flex flex-col bg-noir/97 text-porcelain backdrop-blur-sm"
+          className="fade-in safe-panel fixed inset-0 z-50 flex flex-col bg-noir/97 text-porcelain backdrop-blur-sm"
         >
           <div className="flex items-center justify-between px-5 py-4">
             <p className="eyebrow text-porcelain/70">

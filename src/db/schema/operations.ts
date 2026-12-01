@@ -6,6 +6,7 @@ import {
   json,
   mysqlEnum,
   mysqlTable,
+  primaryKey,
   text,
   varchar,
 } from 'drizzle-orm/mysql-core';
@@ -153,3 +154,113 @@ export const settings = mysqlTable('settings', {
 });
 
 export type Setting = typeof settings.$inferSelect;
+
+/* ==================================================================
+ *  Rate limits
+ *  ------------------------------------------------------------------
+ *  One row per (bucket, window). A bucket is something like
+ *  "login:ip:1.2.3.4" or "checkout:session:abc"; the window is the
+ *  start of the fixed slice of time the count belongs to.
+ *
+ *  In the database rather than in process memory, because an
+ *  in-memory Map forgets everything when the app restarts - which on
+ *  Hostinger is whenever the site has been idle - and does not exist
+ *  at all for a second instance. A counter that resets when an
+ *  attacker is halfway through is not a limit.
+ *
+ *  Chosen over Redis deliberately: this database is already here,
+ *  already backed up and costs nothing more. At this traffic the
+ *  extra few milliseconds are invisible. If the shop ever outgrows
+ *  it, only src/lib/rate-limit.ts has to change.
+ *
+ *  Rows are disposable; the maintenance job clears old windows.
+ * ================================================================== */
+
+export const rateLimits = mysqlTable(
+  'rate_limits',
+  {
+    /* The bucket and window together are the identity of a counter,
+     * so they are the primary key: two requests arriving at the same
+     * instant cannot create two rows and each count half the traffic. */
+    bucket: varchar('bucket', { length: 160 }).notNull(),
+    windowStart: datetime('window_start').notNull(),
+    hits: int('hits').notNull().default(0),
+    expiresAt: datetime('expires_at').notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.bucket, table.windowStart] }),
+    index('rate_limits_expires_idx').on(table.expiresAt),
+  ],
+);
+
+/* ==================================================================
+ *  Data requests
+ *  ------------------------------------------------------------------
+ *  Someone asking to see, correct or delete what we hold about them.
+ *
+ *  The DPDP Act 2023 gives every person those rights, and the DPDP
+ *  Rules 2025 require a route to exercise them and a grievance that
+ *  gets answered. A queue in the admin panel is that route: a request
+ *  arrives here, a human acts on it, and the row records what was
+ *  done and when - which is the part that matters if anyone ever asks
+ *  whether the obligation was met.
+ *
+ *  The request itself contains personal data, so it is subject to the
+ *  same retention rules as everything else. Rows are purged by the
+ *  maintenance job once they have been closed long enough to be
+ *  auditable.
+ * ================================================================== */
+
+export const dataRequests = mysqlTable(
+  'data_requests',
+  {
+    id: int('id').autoincrement().primaryKey(),
+
+    /** A reference the person can quote back to us. */
+    reference: varchar('reference', { length: 24 }).notNull().unique(),
+
+    kind: mysqlEnum('kind', ['access', 'correction', 'erasure', 'grievance'])
+      .notNull()
+      .default('erasure'),
+
+    /* How we find their records. Email is required because it is the
+     * only identifier every route through the site captures. */
+    email: varchar('email', { length: 255 }).notNull(),
+    phone: varchar('phone', { length: 32 }),
+    name: varchar('name', { length: 120 }),
+    /** Their own words. Shown to whoever handles it. */
+    detail: text('detail'),
+
+    status: mysqlEnum('status', [
+      'received',
+      'in_progress',
+      'completed',
+      'refused',
+    ])
+      .notNull()
+      .default('received'),
+
+    /* What was actually done, and why - especially for a refusal.
+     * "We kept the invoice because tax law requires it" is a sentence
+     * that has to survive longer than anyone's memory of typing it. */
+    resolutionNote: text('resolution_note'),
+
+    handledBy: varchar('handled_by', { length: 120 }),
+    handledAt: datetime('handled_at', { mode: 'date' }),
+
+    metadata: json('metadata'),
+
+    createdAt: datetime('created_at', { mode: 'date' })
+      .notNull()
+      .default(sql`CURRENT_TIMESTAMP`),
+    updatedAt: datetime('updated_at', { mode: 'date' })
+      .notNull()
+      .default(sql`CURRENT_TIMESTAMP`),
+  },
+  (table) => [
+    index('data_requests_status_idx').on(table.status, table.createdAt),
+    index('data_requests_email_idx').on(table.email),
+  ],
+);
+
+export type DataRequest = typeof dataRequests.$inferSelect;

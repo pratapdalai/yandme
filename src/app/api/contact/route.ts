@@ -4,42 +4,15 @@ import { NextResponse } from 'next/server';
 import { site } from '@/config/site';
 import { db } from '@/db/client';
 import { enquiries, newsletterSubscribers } from '@/db/schema';
+import { LIMITS, check, clientIp } from '@/lib/rate-limit';
+import {
+  contactSchema,
+  firstError,
+  newsletterSchema,
+} from '@/lib/validation';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
-
-/* ------------------------------------------------------------------ */
-/*  A small in-memory rate limit                                      */
-/*  Enough to stop a bot hammering the form. It resets whenever the    */
-/*  Node process restarts - which on Hostinger is whenever the app has */
-/*  been idle - so treat it as a speed bump, not a security control.   */
-/* ------------------------------------------------------------------ */
-
-const WINDOW_MS = 10 * 60 * 1000;
-const MAX_PER_WINDOW = 6;
-const hits = new Map<string, number[]>();
-
-function rateLimited(key: string): boolean {
-  const now = Date.now();
-  const recent = (hits.get(key) ?? []).filter((at) => now - at < WINDOW_MS);
-  recent.push(now);
-  hits.set(key, recent);
-
-  // Keep the map from growing without bound.
-  if (hits.size > 500) {
-    for (const [existing, times] of hits) {
-      if (!times.some((at) => now - at < WINDOW_MS)) hits.delete(existing);
-    }
-  }
-
-  return recent.length > MAX_PER_WINDOW;
-}
-
-function clientKey(request: Request): string {
-  const forwarded = request.headers.get('x-forwarded-for');
-  if (forwarded) return forwarded.split(',')[0]?.trim() ?? 'unknown';
-  return request.headers.get('x-real-ip') ?? 'unknown';
-}
 
 /* ------------------------------------------------------------------ */
 
@@ -144,15 +117,45 @@ async function notify(
   }
 }
 
+/** Rough ceiling on the request body, before we try to parse it. */
+const MAX_BODY_BYTES = 16 * 1024;
+
 export async function POST(request: Request) {
-  if (rateLimited(clientKey(request))) {
+  /* Only JSON. A form post or a text/plain body here is either a bug
+   * or someone probing, and refusing early costs nothing. */
+  const contentType = request.headers.get('content-type') ?? '';
+  if (!contentType.toLowerCase().includes('application/json')) {
+    return NextResponse.json(
+      { ok: false, message: 'We could not read that request.' },
+      { status: 415 },
+    );
+  }
+
+  const declaredLength = Number(request.headers.get('content-length') ?? 0);
+  if (declaredLength > MAX_BODY_BYTES) {
+    return NextResponse.json(
+      { ok: false, message: 'That message is too long.' },
+      { status: 413 },
+    );
+  }
+
+  /* Counted in the database, so the limit survives a restart and is
+   * shared by every instance. Fails open: if the counter is
+   * unavailable we would rather take a duplicate enquiry than turn a
+   * real customer away. */
+  const ip = await clientIp();
+  const gate = await check({ bucket: `contact:ip:${ip}`, ...LIMITS.contact });
+  if (!gate.ok) {
     return NextResponse.json(
       {
         ok: false,
         message:
           'That is a lot of messages. Please try again shortly, or reach us on WhatsApp.',
       },
-      { status: 429 },
+      {
+        status: 429,
+        headers: { 'Retry-After': String(gate.retryAfter) },
+      },
     );
   }
 
@@ -172,11 +175,62 @@ export async function POST(request: Request) {
   }
 
   const intent = body.intent === 'newsletter' ? 'newsletter' : 'enquiry';
-  const email = clean(body.email).toLowerCase();
 
-  if (!EMAIL_RE.test(email) || email.length > 255) {
+  /* Two shapes behind one endpoint, so two schemas. The newsletter
+   * needs only an address; an enquiry needs a name and something to
+   * read. Both are validated here on the server - whatever the
+   * browser was told to require is a courtesy, not a rule, because
+   * anyone can post this with curl. */
+  if (intent === 'newsletter') {
+    const parsed = newsletterSchema.safeParse({ email: body.email ?? '' });
+    if (!parsed.success) {
+      return NextResponse.json(
+        { ok: false, message: firstError(parsed.error) },
+        { status: 400 },
+      );
+    }
+
+    const submission: Submission = {
+      intent,
+      receivedAt: new Date().toISOString(),
+      email: parsed.data.email,
+      name: '',
+      phone: '',
+      topic: '',
+      message: '',
+    };
+
+    const [stored, notified] = await Promise.all([
+      store(submission),
+      notify(submission),
+    ]);
+    if (!stored && notified !== 'ok') {
+      console.error('[contact] newsletter signup went nowhere');
+      return NextResponse.json(
+        {
+          ok: false,
+          message:
+            'We could not save that just now. Please try again, or message us on WhatsApp.',
+        },
+        { status: 500 },
+      );
+    }
+    return NextResponse.json({
+      ok: true,
+      message: "You're on the list.",
+    });
+  }
+
+  const parsed = contactSchema.safeParse({
+    name: body.name ?? '',
+    email: body.email ?? '',
+    phone: body.phone ?? '',
+    topic: body.topic ?? '',
+    message: body.message ?? '',
+  });
+  if (!parsed.success) {
     return NextResponse.json(
-      { ok: false, message: 'That email address does not look right.' },
+      { ok: false, message: firstError(parsed.error) },
       { status: 400 },
     );
   }
@@ -184,28 +238,12 @@ export async function POST(request: Request) {
   const submission: Submission = {
     intent,
     receivedAt: new Date().toISOString(),
-    email,
-    // Trimmed to the column widths, so a long paste cannot fail the insert.
-    name: clean(body.name).slice(0, 120),
-    phone: clean(body.phone).slice(0, 32),
-    topic: clean(body.topic).slice(0, 120),
-    message: clean(body.message),
+    email: parsed.data.email,
+    name: parsed.data.name,
+    phone: parsed.data.phone,
+    topic: parsed.data.topic,
+    message: parsed.data.message,
   };
-
-  if (intent === 'enquiry') {
-    if (submission.name.length < 2) {
-      return NextResponse.json(
-        { ok: false, message: 'Please tell us your name.' },
-        { status: 400 },
-      );
-    }
-    if (submission.message.length < 10) {
-      return NextResponse.json(
-        { ok: false, message: 'Please add a little more detail.' },
-        { status: 400 },
-      );
-    }
-  }
 
   const [stored, notified] = await Promise.all([
     store(submission),
@@ -227,12 +265,11 @@ export async function POST(request: Request) {
     );
   }
 
+  // Newsletter signups returned above; only enquiries reach this far.
   return NextResponse.json({
     ok: true,
     message:
-      intent === 'newsletter'
-        ? 'You are on the list. We will write when the next pieces land.'
-        : 'Your message is with us. We reply to everything within one working day.',
+      'Your message is with us. We reply to everything within one working day.',
   });
 }
 

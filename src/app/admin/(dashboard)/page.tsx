@@ -189,7 +189,7 @@ export default async function AdminOverview() {
                     <td className="py-3 pr-4 text-graphite">{row.size}</td>
                     <td
                       className={`py-3 ${
-                        Number(row.onHand) <= 0 ? 'text-[#b4432c]' : 'text-graphite'
+                        Number(row.onHand) <= 0 ? 'text-maroon' : 'text-graphite'
                       }`}
                     >
                       {Number(row.onHand) <= 0 ? 'Sold out' : row.onHand}

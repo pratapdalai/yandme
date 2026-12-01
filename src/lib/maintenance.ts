@@ -1,10 +1,13 @@
 import 'server-only';
 
-import { and, eq, isNull, lt, sql } from 'drizzle-orm';
+import { and, eq, inArray, isNull, lt, sql } from 'drizzle-orm';
 
 import { db } from '@/db/client';
+import { purgeExpiredRateLimits } from '@/lib/rate-limit';
 import {
   adminSessions,
+  dataRequests,
+  enquiries,
   cartItems,
   carts,
   inventoryItems,
@@ -42,6 +45,9 @@ export type MaintenanceResult = {
   unitsReleased: number;
   cartsPurged: number;
   sessionsPurged: number;
+  rateWindowsPurged: number;
+  enquiriesPurged: number;
+  dataRequestsPurged: number;
 };
 
 const IDLE: MaintenanceResult = {
@@ -50,6 +56,9 @@ const IDLE: MaintenanceResult = {
   unitsReleased: 0,
   cartsPurged: 0,
   sessionsPurged: 0,
+  rateWindowsPurged: 0,
+  enquiriesPurged: 0,
+  dataRequestsPurged: 0,
 };
 
 /**
@@ -180,6 +189,60 @@ async function releaseExpiredHolds(): Promise<{
 }
 
 /** Delete baskets nobody has touched in a long time. */
+/* ------------------------------------------------------------------
+ *  Retention
+ *  ------------------------------------------------------------------
+ *  The privacy policy says enquiries are kept for twelve months. A
+ *  policy that says one thing while the database quietly keeps
+ *  everything for ever is worse than no policy: it is a statement
+ *  that is not true, in writing, about personal data.
+ *
+ *  So this is the code that makes the sentence true. If you change
+ *  the number here, change the policy text as well - and the other
+ *  way round.
+ *
+ *  Orders are NOT touched. Indian tax law requires invoice records to
+ *  be kept, and "the customer asked" does not override that; the
+ *  erasure path anonymises the person while leaving the figures, and
+ *  that is handled per request rather than on a timer.
+ * ------------------------------------------------------------------ */
+
+const ENQUIRY_RETENTION_MONTHS = 12;
+
+/** Closed data requests, kept long enough to prove we answered. */
+const DATA_REQUEST_RETENTION_MONTHS = 24;
+
+async function purgeOldEnquiries(): Promise<number> {
+  const cutoff = new Date();
+  cutoff.setMonth(cutoff.getMonth() - ENQUIRY_RETENTION_MONTHS);
+
+  const result = await db
+    .delete(enquiries)
+    .where(lt(enquiries.createdAt, cutoff));
+
+  return Number(
+    (result as unknown as { affectedRows?: number }).affectedRows ?? 0,
+  );
+}
+
+async function purgeOldDataRequests(): Promise<number> {
+  const cutoff = new Date();
+  cutoff.setMonth(cutoff.getMonth() - DATA_REQUEST_RETENTION_MONTHS);
+
+  const result = await db
+    .delete(dataRequests)
+    .where(
+      and(
+        lt(dataRequests.createdAt, cutoff),
+        inArray(dataRequests.status, ['completed', 'refused']),
+      ),
+    );
+
+  return Number(
+    (result as unknown as { affectedRows?: number }).affectedRows ?? 0,
+  );
+}
+
 async function purgeAbandonedCarts(): Promise<number> {
   const cutoff = new Date(
     Date.now() - site.commerce.abandonedCartDays * 24 * 60 * 60 * 1000,
@@ -242,10 +305,21 @@ export async function runMaintenance({ force = false } = {}): Promise<Maintenanc
     .values({ name: JOB, lastRunAt: now })
     .onDuplicateKeyUpdate({ set: { lastRunAt: now } });
 
-  const [holds, cartsPurged, sessionsPurged] = await Promise.all([
+  const [
+    holds,
+    cartsPurged,
+    sessionsPurged,
+    rateWindowsPurged,
+    enquiriesPurged,
+    dataRequestsPurged,
+  ] = await Promise.all([
     releaseExpiredHolds(),
     purgeAbandonedCarts(),
     purgeExpiredAdminSessions(),
+    // Closed rate-limit windows are dead weight; nothing reads them.
+    purgeExpiredRateLimits(),
+    purgeOldEnquiries(),
+    purgeOldDataRequests(),
   ]);
 
   const result: MaintenanceResult = {
@@ -254,6 +328,9 @@ export async function runMaintenance({ force = false } = {}): Promise<Maintenanc
     unitsReleased: holds.units,
     cartsPurged,
     sessionsPurged,
+    rateWindowsPurged,
+    enquiriesPurged,
+    dataRequestsPurged,
   };
 
   await db
@@ -261,7 +338,11 @@ export async function runMaintenance({ force = false } = {}): Promise<Maintenanc
     .set({ lastResult: result })
     .where(eq(jobRuns.name, JOB));
 
-  if (result.unitsReleased > 0 || result.cartsPurged > 0) {
+  if (
+    result.unitsReleased > 0 ||
+    result.cartsPurged > 0 ||
+    result.enquiriesPurged > 0
+  ) {
     console.info('[maintenance]', JSON.stringify(result));
   }
 

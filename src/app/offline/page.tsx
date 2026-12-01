@@ -33,7 +33,7 @@ export default function OfflinePage() {
         </Link>
       </div>
 
-      <p className="mt-10 text-[0.75rem] text-stone">
+      <p className="mt-10 text-[0.8125rem] text-stone">
         Orders are taken on WhatsApp at {site.whatsapp.display}
       </p>
     </div>

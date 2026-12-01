@@ -54,7 +54,7 @@ export function PaymentsForm({ config }: { config: PaymentConfigPublic }) {
       </p>
 
       {!config.canStoreSecrets && (
-        <p className="mt-5 border border-[#b4432c]/30 bg-[#b4432c]/5 px-4 py-3 text-[0.8125rem] leading-relaxed text-[#b4432c]">
+        <p className="mt-5 border border-maroon/30 bg-maroon/5 px-4 py-3 text-[0.8125rem] leading-relaxed text-maroon">
           <strong className="font-normal">SECRETS_KEY is not set.</strong> Payment
           secrets are encrypted before they are stored, and that key is what
           encrypts them. Until it exists the secret fields below are refused
@@ -161,7 +161,7 @@ export function PaymentsForm({ config }: { config: PaymentConfigPublic }) {
         </div>
 
         {state.error && (
-          <p role="alert" className="text-[0.8125rem] text-[#b4432c]">
+          <p role="alert" className="text-[0.8125rem] text-maroon">
             {state.error}
           </p>
         )}
@@ -180,7 +180,7 @@ export function PaymentsForm({ config }: { config: PaymentConfigPublic }) {
           {config.keySecretMasked !== 'not set' && (
             <form action={forgetPaymentSecret}>
               <input type="hidden" name="which" value="keySecret" />
-              <button type="submit" className="eyebrow link-quiet text-[#b4432c]">
+              <button type="submit" className="eyebrow link-quiet text-maroon">
                 Forget stored key secret
               </button>
             </form>
@@ -188,7 +188,7 @@ export function PaymentsForm({ config }: { config: PaymentConfigPublic }) {
           {config.webhookSecretMasked !== 'not set' && (
             <form action={forgetPaymentSecret}>
               <input type="hidden" name="which" value="webhookSecret" />
-              <button type="submit" className="eyebrow link-quiet text-[#b4432c]">
+              <button type="submit" className="eyebrow link-quiet text-maroon">
                 Forget stored webhook secret
               </button>
             </form>

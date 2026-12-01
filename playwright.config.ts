@@ -1,0 +1,51 @@
+import { defineConfig, devices } from '@playwright/test';
+
+/* ==================================================================
+ *  Playwright
+ *  ------------------------------------------------------------------
+ *  Runs against a PRODUCTION build, started by Playwright itself.
+ *
+ *  Not the dev server: `next dev` injects an error overlay, ships
+ *  unminified CSS and skips optimisations, so measuring layout
+ *  against it answers a question nobody asked. The thing that has to
+ *  fit on a 320px phone is the thing customers get.
+ * ================================================================== */
+
+const PORT = Number(process.env.PW_PORT ?? 3100);
+const BASE_URL = `http://127.0.0.1:${PORT}`;
+
+export default defineConfig({
+  testDir: './tests',
+  testMatch: /.*\.spec\.ts$/,
+
+  /* Layout assertions are deterministic. A retry here would only hide
+   * a real intermittent failure. */
+  retries: 0,
+  workers: process.env.CI ? 2 : 4,
+  timeout: 45_000,
+  expect: { timeout: 7_000 },
+
+  reporter: [
+    ['list'],
+    ['html', { outputFolder: 'tests/report', open: 'never' }],
+  ],
+
+  use: {
+    /* The spread goes FIRST: anything after it wins. With it last, as
+     * it was, every override below was silently discarded. */
+    ...devices['Desktop Chrome'],
+    baseURL: BASE_URL,
+    /* Scale 1 keeps screenshots small and comparable - we are
+     * measuring layout, not rendering fidelity. */
+    deviceScaleFactor: 1,
+    hasTouch: true,
+    viewport: { width: 1280, height: 800 },
+  },
+
+  webServer: {
+    command: `node --env-file-if-exists=.env.local node_modules/next/dist/bin/next start -p ${PORT}`,
+    url: BASE_URL,
+    reuseExistingServer: true,
+    timeout: 120_000,
+  },
+});

@@ -1,28 +1,86 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { Logo } from '@/components/ui/Logo';
 import {
   CloseIcon,
-  InstagramIcon,
+  HeartIcon,
   MenuIcon,
   BagIcon,
   SearchIcon,
   WhatsAppIcon,
 } from '@/components/ui/Icons';
+import { useWishlist } from '@/components/shop/WishlistProvider';
 import { primaryNav } from '@/config/site';
 import {
-  useInstagramUrl,
   useSettings,
   useWhatsAppLink,
 } from '@/components/SettingsProvider';
 import type { CategoryView } from '@/db/queries/catalogue';
 
-/** Routes where the hero sits behind a transparent header. */
-const OVERLAY_ROUTES = new Set(['/', '/lookbook']);
+/* ==================================================================
+ *  Header
+ *  ------------------------------------------------------------------
+ *  Emerald on every route. The previous version went transparent over
+ *  the home and lookbook heroes, which needed the header to know which
+ *  pages had a photographic hero behind it - a rule that broke every
+ *  time a hero changed. Now the hero is a solid emerald band and the
+ *  header simply sits on it.
+ * ================================================================== */
+
+const POPULAR = ['Saree', 'Kurta set', 'Wedding', 'Under ₹5,000'];
+
+type Suggestion = {
+  slug: string;
+  name: string;
+  price: string;
+  image: string | null;
+  alt: string;
+  category: string;
+};
+
+/** Keeps Tab inside an open dialog. */
+function useFocusTrap(
+  active: boolean,
+  containerRef: React.RefObject<HTMLElement | null>,
+) {
+  useEffect(() => {
+    if (!active) return;
+    const node = containerRef.current;
+    if (!node) return;
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Tab') return;
+
+      // Queried on each keypress rather than once: the suggestion list
+      // grows as you type, and a list captured on open would send Tab
+      // to an element that is no longer there.
+      const focusable = node.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      );
+      if (!focusable.length) return;
+
+      const first = focusable[0]!;
+      const last = focusable[focusable.length - 1]!;
+      const current = document.activeElement;
+
+      if (event.shiftKey && current === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && current === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [active, containerRef]);
+}
 
 export function Header({
   categories,
@@ -33,20 +91,30 @@ export function Header({
 }) {
   const pathname = usePathname();
   const settings = useSettings();
-  const instagram = useInstagramUrl();
   const whatsapp = useWhatsAppLink(
     `Hi ${settings.brandName}! I'd like to ask about a piece.`,
   );
+
+  const { slugs: savedSlugs, ready: wishlistReady } = useWishlist();
+  // Zero until the stored list has been read, so the server HTML and
+  // the first client render agree and the badge does not flash.
+  const wishlistCount = wishlistReady ? savedSlugs.length : 0;
+
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
+
+  const menuRef = useRef<HTMLDivElement>(null);
+  const searchRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
-  const overlay =
-    OVERLAY_ROUTES.has(pathname) && !scrolled && !menuOpen && !searchOpen;
+  useFocusTrap(menuOpen, menuRef);
+  useFocusTrap(searchOpen, searchRef);
 
-  /* Swap the header surface once the page moves. */
+  /* The bar loses a little height once the page moves. */
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 16);
     onScroll();
@@ -54,22 +122,56 @@ export function Header({
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  /* Close the drawer and search whenever the route changes. */
+  /* Both overlays close on navigation. */
   useEffect(() => {
     setMenuOpen(false);
     setSearchOpen(false);
   }, [pathname]);
+
+  const closeSearch = useCallback(() => {
+    setSearchOpen(false);
+    setQuery('');
+    setSuggestions([]);
+  }, []);
 
   /* Escape closes search; opening it moves focus into the field. */
   useEffect(() => {
     if (!searchOpen) return;
     searchInputRef.current?.focus();
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setSearchOpen(false);
+      if (event.key === 'Escape') closeSearch();
     };
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
-  }, [searchOpen]);
+  }, [searchOpen, closeSearch]);
+
+  /* Suggestions, debounced, and abandoned if the query moves on.
+   * Without the abort a slow response for "sa" could land after the
+   * one for "saree" and overwrite it with staler results. */
+  useEffect(() => {
+    const term = query.trim();
+    if (!searchOpen || term.length < 2) {
+      setSuggestions([]);
+      return;
+    }
+
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => {
+      fetch(`/api/search-suggest?q=${encodeURIComponent(term)}`, {
+        signal: controller.signal,
+      })
+        .then((response) => (response.ok ? response.json() : { results: [] }))
+        .then((data) => setSuggestions(data.results ?? []))
+        .catch(() => {
+          /* Aborted or offline - the form still submits to /search. */
+        });
+    }, 180);
+
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [query, searchOpen]);
 
   /* Lock the page behind the drawer, and wire up Escape. */
   useEffect(() => {
@@ -94,21 +196,19 @@ export function Header({
     href === '/' ? pathname === '/' : pathname.startsWith(href);
 
   return (
-    <header
-      className={`header-bar sticky top-0 z-40 ${
-        overlay
-          ? 'border-b border-transparent bg-transparent text-porcelain'
-          : 'border-b border-line/70 bg-porcelain/85 text-ink backdrop-blur-md'
-      }`}
-    >
+    <header className="tone-dark header-bar sticky top-0 z-40 border-b border-emerald-line/70">
       <div className="shell">
-        <div className="grid h-[var(--header-h)] grid-cols-[auto_1fr_auto] items-center gap-4 lg:grid-cols-[1fr_auto_1fr]">
+        <div
+          className={`grid grid-cols-[auto_1fr_auto] items-center gap-4 transition-[height] duration-500 ease-[var(--ease-luxe)] lg:grid-cols-[1fr_auto_1fr] ${
+            scrolled ? 'h-14 lg:h-[4rem]' : 'h-16 lg:h-[4.75rem]'
+          }`}
+        >
           {/* Left: menu button on mobile, nav on desktop */}
           <div className="flex items-center justify-start">
             <button
               type="button"
               onClick={() => setMenuOpen(true)}
-              className="-ml-2 inline-flex h-11 w-11 items-center justify-center lg:hidden"
+              className="tap -ml-2 inline-flex items-center justify-center lg:hidden"
               aria-label="Open menu"
               aria-expanded={menuOpen}
               aria-controls="site-menu"
@@ -123,8 +223,10 @@ export function Header({
                     <Link
                       href={item.href}
                       aria-current={isActive(item.href) ? 'page' : undefined}
-                      className={`eyebrow link-sweep transition-opacity duration-500 hover:opacity-100 ${
-                        isActive(item.href) ? 'opacity-100' : 'opacity-70'
+                      className={`eyebrow link-sweep transition-colors duration-500 ${
+                        isActive(item.href)
+                          ? 'text-gold [&::after]:scale-x-100'
+                          : 'text-porcelain/75 hover:text-porcelain'
                       }`}
                     >
                       {item.label}
@@ -140,12 +242,12 @@ export function Header({
             <Logo name={settings.brandName} />
           </div>
 
-          {/* Right: contact actions */}
-          <div className="flex items-center justify-end gap-1 sm:gap-3">
+          {/* Right: search and bag */}
+          <div className="flex items-center justify-end gap-1 sm:gap-2">
             <button
               type="button"
-              onClick={() => setSearchOpen((open) => !open)}
-              className="inline-flex h-11 w-11 items-center justify-center transition-opacity duration-500 hover:opacity-60"
+              onClick={() => (searchOpen ? closeSearch() : setSearchOpen(true))}
+              className="tap inline-flex items-center justify-center transition-colors duration-500 hover:text-gold"
               aria-label="Search"
               aria-expanded={searchOpen}
               aria-controls="site-search"
@@ -153,19 +255,35 @@ export function Header({
               <SearchIcon className="h-[1.15rem] w-[1.15rem]" />
             </button>
 
-            <a
-              href={instagram}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hidden h-11 w-11 items-center justify-center transition-opacity duration-500 hover:opacity-60 sm:inline-flex"
-              aria-label={`${settings.brandName} on Instagram`}
+            {/* Saved pieces. Instagram lives in the footer now - a
+                social link and a shopping action were competing for
+                the same slot, and only one of them is shopping. */}
+            <Link
+              href="/wishlist"
+              className="tap relative inline-flex items-center justify-center transition-colors duration-500 hover:text-gold"
+              aria-label={
+                wishlistCount > 0
+                  ? `Saved pieces, ${wishlistCount} item${wishlistCount === 1 ? '' : 's'}`
+                  : 'Saved pieces'
+              }
             >
-              <InstagramIcon className="h-[1.1rem] w-[1.1rem]" />
-            </a>
+              <HeartIcon
+                filled={wishlistCount > 0}
+                className="h-[1.1rem] w-[1.1rem]"
+              />
+              {wishlistCount > 0 && (
+                <span
+                  aria-hidden="true"
+                  className="absolute right-0.5 top-1 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-gold px-1 text-[0.8125rem] leading-none text-emerald-deep"
+                >
+                  {wishlistCount > 9 ? '9+' : wishlistCount}
+                </span>
+              )}
+            </Link>
 
             <Link
               href="/cart"
-              className="relative -mr-2 inline-flex h-11 w-11 items-center justify-center transition-opacity duration-500 hover:opacity-60 lg:mr-0"
+              className="tap relative -mr-2 inline-flex items-center justify-center transition-colors duration-500 hover:text-gold lg:mr-0"
               aria-label={
                 cartCount > 0
                   ? `Your bag, ${cartCount} item${cartCount === 1 ? '' : 's'}`
@@ -174,7 +292,10 @@ export function Header({
             >
               <BagIcon className="h-[1.15rem] w-[1.15rem]" />
               {cartCount > 0 && (
-                <span className="absolute right-1 top-1.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-sienna px-1 text-[0.625rem] leading-none text-porcelain">
+                <span
+                  aria-hidden="true"
+                  className="absolute right-0.5 top-1 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-gold px-1 text-[0.8125rem] leading-none text-emerald-deep"
+                >
                   {cartCount > 9 ? '9+' : cartCount}
                 </span>
               )}
@@ -184,11 +305,7 @@ export function Header({
               href={whatsapp}
               target="_blank"
               rel="noopener noreferrer"
-              className={`eyebrow hidden items-center gap-2 border px-5 py-3 transition-colors duration-500 lg:inline-flex ${
-                overlay
-                  ? 'border-porcelain/50 hover:border-porcelain hover:bg-porcelain hover:text-ink'
-                  : 'border-ink/25 hover:border-ink hover:bg-ink hover:text-porcelain'
-              }`}
+              className="eyebrow tap ml-1 hidden items-center gap-2 border border-gold/50 px-5 text-gold transition-colors duration-500 hover:bg-gold hover:text-emerald-deep lg:inline-flex"
             >
               <WhatsAppIcon className="h-3.5 w-3.5" />
               Order on WhatsApp
@@ -197,13 +314,17 @@ export function Header({
         </div>
       </div>
 
-      {/* ---------------- Search ---------------- */}
+      {/* ---------------- Search overlay ---------------- */}
       {searchOpen && (
         <div
           id="site-search"
-          className="fade-in border-t border-line/70 bg-porcelain text-ink"
+          ref={searchRef}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Search"
+          className="tone-dark fade-in absolute inset-x-0 top-full border-b border-emerald-line/70"
         >
-          <div className="shell py-5">
+          <div className="shell py-8">
             <form action="/search" role="search" className="flex items-end gap-3">
               <div className="flex-1">
                 <label htmlFor="site-search-input" className="field-label">
@@ -215,22 +336,80 @@ export function Header({
                   name="q"
                   type="search"
                   autoComplete="off"
-                  placeholder="linen dress, chanderi, kurta set…"
-                  className="field"
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  placeholder="What are you looking for?"
+                  className="field font-display border-emerald-line text-[1.5rem] placeholder:text-sage focus:border-gold sm:text-[2rem]"
                 />
               </div>
-              <button type="submit" className="btn btn-solid px-7">
+              <button type="submit" className="btn-primary tap px-7">
                 Search
               </button>
               <button
                 type="button"
-                onClick={() => setSearchOpen(false)}
-                className="inline-flex h-11 w-11 items-center justify-center text-stone"
+                onClick={closeSearch}
+                className="tap inline-flex items-center justify-center text-sage transition-colors hover:text-porcelain"
                 aria-label="Close search"
               >
                 <CloseIcon className="h-5 w-5" />
               </button>
             </form>
+
+            {/* Popular searches */}
+            {suggestions.length === 0 && (
+              <div className="mt-7">
+                <p className="eyebrow text-sage">Popular</p>
+                <ul className="mt-3 flex flex-wrap gap-2">
+                  {POPULAR.map((term) => (
+                    <li key={term}>
+                      <Link
+                        href={`/search?q=${encodeURIComponent(term)}`}
+                        className="inline-flex items-center border border-emerald-line px-4 py-2 text-[0.8125rem] text-porcelain transition-colors duration-300 hover:border-gold hover:text-gold"
+                      >
+                        {term}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {/* Live suggestions */}
+            {suggestions.length > 0 && (
+              <ul className="mt-7 grid gap-1 sm:grid-cols-2">
+                {suggestions.map((item) => (
+                  <li key={item.slug}>
+                    <Link
+                      href={`/product/${item.slug}`}
+                      className="group flex items-center gap-4 border border-transparent p-2 transition-colors duration-300 hover:border-emerald-line"
+                    >
+                      <span className="relative block h-16 w-12 shrink-0 overflow-hidden bg-emerald-panel">
+                        {item.image && (
+                          <Image
+                            src={item.image}
+                            alt={item.alt}
+                            fill
+                            sizes="48px"
+                            className="object-cover"
+                          />
+                        )}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-[0.9375rem] text-porcelain">
+                          {item.name}
+                        </span>
+                        <span className="mt-0.5 block text-[0.8125rem] text-sage">
+                          {item.category}
+                        </span>
+                      </span>
+                      <span className="shrink-0 text-[0.875rem] text-gold">
+                        {item.price}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         </div>
       )}
@@ -239,18 +418,19 @@ export function Header({
       {menuOpen && (
         <div
           id="site-menu"
-          className="fade-in fixed inset-0 z-50 flex flex-col bg-porcelain text-ink lg:hidden"
+          ref={menuRef}
+          className="tone-dark fade-in safe-panel fixed inset-0 z-50 flex flex-col lg:hidden"
           role="dialog"
           aria-modal="true"
           aria-label="Site menu"
         >
           <div className="shell">
-            <div className="grid h-[var(--header-h)] grid-cols-[auto_1fr_auto] items-center">
+            <div className="grid h-16 grid-cols-[auto_1fr_auto] items-center">
               <button
                 ref={closeButtonRef}
                 type="button"
                 onClick={() => setMenuOpen(false)}
-                className="-ml-2 inline-flex h-11 w-11 items-center justify-center"
+                className="tap -ml-2 inline-flex items-center justify-center"
                 aria-label="Close menu"
               >
                 <CloseIcon className="h-5 w-5" />
@@ -263,23 +443,36 @@ export function Header({
           </div>
 
           <div className="shell flex-1 overflow-y-auto pb-10">
-            <nav aria-label="Mobile" className="pt-6">
-              <ul className="space-y-1">
+            <nav aria-label="Mobile" className="pt-4">
+              <ul>
                 {primaryNav.map((item, index) => (
                   <li
                     key={item.href}
-                    className="rise-in border-b border-line/60"
-                    style={{ animationDelay: `${index * 45}ms` }}
+                    className="rise-in border-b border-emerald-line/60"
+                    style={{ animationDelay: `${index * 55}ms` }}
                   >
                     <Link
                       href={item.href}
-                      className="font-display block py-4 text-[2rem] leading-none"
+                      className={`font-display block py-4 text-[2rem] leading-none ${
+                        isActive(item.href) ? 'text-gold' : ''
+                      }`}
                       aria-current={isActive(item.href) ? 'page' : undefined}
                     >
                       {item.label}
                     </Link>
                   </li>
                 ))}
+                <li
+                  className="rise-in border-b border-emerald-line/60"
+                  style={{ animationDelay: `${primaryNav.length * 55}ms` }}
+                >
+                  <Link
+                    href="/contact"
+                    className="font-display block py-4 text-[2rem] leading-none"
+                  >
+                    Contact
+                  </Link>
+                </li>
               </ul>
             </nav>
 
@@ -292,44 +485,60 @@ export function Header({
                 name="q"
                 type="search"
                 autoComplete="off"
-                placeholder="linen dress, chanderi…"
-                className="field"
+                placeholder="What are you looking for?"
+                className="field border-emerald-line placeholder:text-sage focus:border-gold"
               />
             </form>
 
-            <p className="eyebrow mt-10 text-stone">Collections</p>
-            <ul className="mt-4 space-y-3">
+            <p className="eyebrow mt-10 text-sage">Collections</p>
+            <ul className="mt-4 grid grid-cols-3 gap-3">
               {categories.map((category) => (
                 <li key={category.id}>
-                  <Link
-                    href={`/collections/${category.id}`}
-                    className="text-[0.95rem] text-graphite"
-                  >
-                    {category.label}
+                  <Link href={`/collections/${category.id}`} className="block">
+                    <span className="arch-frame block p-1">
+                      <span
+                        className="arch-media block"
+                        style={{ aspectRatio: '3 / 4' }}
+                      >
+                        <Image
+                          src={category.image}
+                          alt=""
+                          fill
+                          sizes="33vw"
+                          className="object-cover"
+                        />
+                      </span>
+                    </span>
+                    <span className="mt-2 block text-center text-[0.8125rem] text-porcelain">
+                      {category.label}
+                    </span>
                   </Link>
                 </li>
               ))}
             </ul>
 
-            <div className="mt-10 space-y-3 border-t border-line/60 pt-8">
+            <div className="mt-10 border-t border-emerald-line/60 pt-8">
+              <p className="text-[0.875rem] leading-relaxed text-sage">
+                Need a size, a custom length, or help choosing? Message us and
+                a person replies.
+              </p>
               <a
                 href={whatsapp}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn btn-whatsapp w-full"
+                className="btn btn-whatsapp tap mt-4 w-full"
               >
                 <WhatsAppIcon className="h-4 w-4" />
-                Order on WhatsApp
+                Chat on WhatsApp
               </a>
-              <a
-                href={instagram}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn-outline w-full"
+              <Link
+                href="/wishlist"
+                className="text-link tap mt-5 inline-flex items-center gap-2"
               >
-                <InstagramIcon className="h-4 w-4" />
-                @{settings.instagramHandle}
-              </a>
+                <HeartIcon className="h-4 w-4" />
+                Saved pieces
+                {wishlistCount > 0 ? ` (${wishlistCount})` : ''}
+              </Link>
             </div>
           </div>
         </div>

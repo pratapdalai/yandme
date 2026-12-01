@@ -1,8 +1,30 @@
 import Image from 'next/image';
 import Link from 'next/link';
 
+import { QuickAdd, type QuickAddVariant } from '@/components/shop/QuickAdd';
+import { SaveButton } from '@/components/shop/SaveButton';
 import type { ProductView } from '@/db/queries/catalogue';
+import { colourSwatches } from '@/lib/colours';
 import { discountPercent, formatPrice } from '@/lib/format';
+
+/* ==================================================================
+ *  ProductCard
+ *  ------------------------------------------------------------------
+ *  Works on either surface. The tile background, hairline and price
+ *  colour come from the --surface-* variables set by the enclosing
+ *  Section, so the same card is right on the emerald home page and on
+ *  the ivory shop grid without a `tone` prop or a second variant.
+ *
+ *  Under the image there is now only what you decide with: the name,
+ *  the price and the colours. Sizes moved onto the image, where they
+ *  appear on hover with the quick-add row - a permanent grid of size
+ *  boxes on every card made the page read as a spreadsheet, and it
+ *  repeated information the quick-add row already carried.
+ *
+ *  Every badge is derived from data. There is no scarcity copy that
+ *  is not a real count: "Last N" reads variant availability, and when
+ *  stock is unlimited (backorders allowed) it does not appear at all.
+ * ================================================================== */
 
 type ProductCardProps = {
   product: ProductView;
@@ -10,124 +32,177 @@ type ProductCardProps = {
   sizes?: string;
   /** Load the first row eagerly; everything else lazily. */
   priority?: boolean;
+  /** Quick add is noise in a four-item "you may also like" row. */
+  quickAdd?: boolean;
 };
 
 const DEFAULT_SIZES =
   '(min-width: 1280px) 22vw, (min-width: 768px) 30vw, 50vw';
 
+/** Below this, and only when the number is real, the card says so. */
+const LAST_FEW_THRESHOLD = 3;
+
+/* The card renders on emerald and on ivory, so an outlined badge reads
+ * its colour from --surface-accent: gold on dark, sienna on light. A
+ * literal text-gold here would be 8.3:1 in the wanted list and 1.5:1 on
+ * the shop grid, which is the exact trap the palette rules exist for.
+ * A gold *fill* is safe on both, so Bestseller keeps it. */
+const BADGE_STYLE: Record<string, string> = {
+  Bestseller: 'bg-gold text-emerald-deep',
+  New: 'surface-accent border border-current',
+  Limited: 'surface-accent border border-current',
+  'Last few': 'surface-accent border border-current',
+};
+
 export function ProductCard({
   product,
   sizes = DEFAULT_SIZES,
   priority = false,
+  quickAdd = true,
 }: ProductCardProps) {
   const [front, back] = product.images;
   const off = product.compareAtPricePaise
     ? discountPercent(product.pricePaise, product.compareAtPricePaise)
     : 0;
 
-  const inStockSizes = product.variants.filter((variant) => variant.inStock);
-  const lowStock =
-    product.inStock && inStockSizes.length > 0 && inStockSizes.length <= 2;
+  /* Real stock, or nothing. `available` is Infinity when backorders are
+   * allowed, which is not a count and must never become "Last Infinity". */
+  const inStockVariants = product.variants.filter((v) => v.inStock);
+  const counted = inStockVariants.filter((v) => Number.isFinite(v.available));
+  const unitsLeft = counted.reduce((sum, v) => sum + v.available, 0);
+  const lastFew =
+    product.inStock &&
+    counted.length === inStockVariants.length &&
+    counted.length > 0 &&
+    unitsLeft > 0 &&
+    unitsLeft <= LAST_FEW_THRESHOLD;
+
+  const quickAddVariants: QuickAddVariant[] = product.variants.map((v) => ({
+    id: v.id,
+    size: v.size,
+    inStock: v.inStock,
+  }));
+
+  // One name today; the helper takes a list so colourways drop in
+  // later without touching this component.
+  const swatches = colourSwatches([product.colour]);
+
+  const badgeStyle = product.badge
+    ? (BADGE_STYLE[product.badge] ?? 'surface-accent border border-current')
+    : '';
 
   return (
-    <article className="group">
-      <Link href={`/product/${product.slug}`} className="block">
-        <div className="media media-zoom aspect-[3/4] w-full">
-          {front && (
-            <Image
-              src={front.src}
-              alt={front.alt}
-              fill
-              sizes={sizes}
-              priority={priority}
-              className={`object-cover ${back ? 'group-hover:opacity-0' : ''} ${
-                !product.inStock ? 'opacity-75' : ''
-              }`}
-            />
-          )}
+    <article className="group relative">
+      <div className="card-media surface-panel relative aspect-[3/4] w-full overflow-hidden">
+        {/* Makes the whole image clickable for a mouse. Hidden from
+            assistive tech and the tab order on purpose: the name below
+            is the real link, and two links to one product makes the
+            page twice as long to tab through. */}
+        <Link
+          href={`/product/${product.slug}`}
+          className="absolute inset-0 z-[1]"
+          aria-hidden="true"
+          tabIndex={-1}
+        />
 
-          {/* Second shot, revealed on hover */}
-          {back && (
-            <Image
-              src={back.src}
-              alt=""
-              aria-hidden="true"
-              fill
-              sizes={sizes}
-              loading="lazy"
-              className="object-cover opacity-0 transition-opacity duration-700 ease-[var(--ease-luxe)] group-hover:opacity-100"
-            />
-          )}
+        {front && (
+          <Image
+            src={front.src}
+            alt={front.alt}
+            fill
+            sizes={sizes}
+            priority={priority}
+            className={`object-cover transition-opacity duration-700 ease-[var(--ease-luxe)] ${
+              back ? 'group-hover:opacity-0' : ''
+            } ${!product.inStock ? 'opacity-75' : ''}`}
+          />
+        )}
 
-          {/* Labels */}
-          <div className="pointer-events-none absolute left-0 top-0 flex flex-col items-start gap-1 p-2.5">
-            {off > 0 && product.inStock && (
-              <span className="eyebrow bg-sienna px-2 py-1 text-[0.5625rem] text-porcelain">
-                {off}% off
-              </span>
-            )}
-            {product.badge && product.inStock && off === 0 && (
-              <span className="eyebrow bg-porcelain/95 px-2 py-1 text-[0.5625rem] text-ink">
-                {product.badge}
-              </span>
-            )}
-          </div>
+        {back && (
+          <Image
+            src={back.src}
+            alt=""
+            aria-hidden="true"
+            fill
+            sizes={sizes}
+            loading="lazy"
+            className="object-cover opacity-0 transition-opacity duration-700 ease-[var(--ease-luxe)] group-hover:opacity-100"
+          />
+        )}
 
-          {!product.inStock ? (
-            <span className="eyebrow absolute bottom-2.5 left-2.5 bg-ink/90 px-2 py-1 text-[0.5625rem] text-porcelain">
-              Sold out
+        {/* Badges. Every one a product qualifies for renders, stacked -
+            a discounted bestseller is both of those things. */}
+        <div className="pointer-events-none absolute left-0 top-0 z-[2] flex flex-col items-start gap-1 p-2.5">
+          {off > 0 && product.inStock && (
+            <span className="eyebrow bg-maroon px-2 py-1 text-[0.8125rem] text-white">
+              {off}% off
             </span>
-          ) : (
-            lowStock && (
-              <span className="eyebrow absolute bottom-2.5 left-2.5 bg-porcelain/95 px-2 py-1 text-[0.5625rem] text-sienna-dark">
-                Only {inStockSizes.length} size
-                {inStockSizes.length === 1 ? '' : 's'} left
-              </span>
-            )
+          )}
+          {product.badge && product.inStock && (
+            <span className={`eyebrow px-2 py-1 text-[0.8125rem] ${badgeStyle}`}>
+              {product.badge}
+            </span>
+          )}
+          {lastFew && product.badge !== 'Last few' && (
+            <span className="eyebrow surface-accent border border-current px-2 py-1 text-[0.8125rem]">
+              Last {unitsLeft}
+            </span>
           )}
         </div>
 
-        <div className="pt-3">
-          <h3 className="text-[0.9375rem] font-normal leading-snug text-ink">
+        {!product.inStock && (
+          <span className="eyebrow surface-muted absolute bottom-2.5 left-2.5 z-[2] border border-current px-2 py-1 text-[0.8125rem]">
+            Sold out
+          </span>
+        )}
+
+        <SaveButton slug={product.slug} name={product.name} />
+
+        {quickAdd && product.inStock && (
+          <QuickAdd variants={quickAddVariants} productName={product.name} />
+        )}
+      </div>
+
+      <div className="pt-3.5">
+        <h3 className="font-display text-[1.0625rem] font-normal leading-snug">
+          <Link href={`/product/${product.slug}`} className="card-name">
             {product.name}
-          </h3>
+          </Link>
+        </h3>
 
-          <p className="mt-1 flex items-baseline gap-2">
-            <span
-              className={`text-[0.9375rem] ${off > 0 ? 'text-sienna' : 'text-ink'}`}
-            >
-              {formatPrice(product.pricePaise)}
+        <p className="mt-1.5 flex flex-wrap items-baseline gap-x-2 gap-y-1">
+          <span className="surface-accent text-[0.9375rem]">
+            {formatPrice(product.pricePaise)}
+          </span>
+          {product.compareAtPricePaise && (
+            <span className="surface-muted text-[0.8125rem] line-through">
+              {formatPrice(product.compareAtPricePaise)}
             </span>
-            {product.compareAtPricePaise && (
-              <span className="text-[0.8125rem] text-stone line-through">
-                {formatPrice(product.compareAtPricePaise)}
-              </span>
-            )}
-          </p>
+          )}
+        </p>
 
-          {/* The sizes you can actually buy - the question every shopper
-              asks before clicking through. */}
-          <p className="mt-2 flex flex-wrap gap-1.5" aria-label="Available sizes">
-            {product.variants.map((variant) => (
+        {swatches.length > 0 && (
+          /* The colour is announced as real hidden text, not as an
+           * aria-label. ARIA forbids aria-label on a <p>, because a
+           * paragraph has no role for it to name - browsers and
+           * screen readers are free to ignore it, so the colour would
+           * simply never be announced. */
+          <p className="mt-2.5 flex items-center gap-1.5">
+            <span className="sr-only">
+              Colour: {swatches.map((entry) => entry.name).join(', ')}
+            </span>
+            {swatches.map((swatch) => (
               <span
-                key={variant.sku}
-                className={`inline-block border px-1.5 py-0.5 text-[0.625rem] leading-none ${
-                  variant.inStock
-                    ? 'border-line text-graphite'
-                    : 'border-line/50 text-stone/60 line-through'
-                }`}
-              >
-                {variant.size}
-              </span>
+                key={swatch.hex}
+                aria-hidden="true"
+                title={swatch.name}
+                style={{ backgroundColor: swatch.hex }}
+                className="surface-line block h-[10px] w-[10px] rounded-full border-[0.5px]"
+              />
             ))}
           </p>
-
-          <p className="mt-1.5 text-[0.6875rem] text-stone">
-            {product.colour}
-            {product.madeToOrder && ' · made to order'}
-          </p>
-        </div>
-      </Link>
+        )}
+      </div>
     </article>
   );
 }

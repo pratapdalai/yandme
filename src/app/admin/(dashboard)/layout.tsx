@@ -14,8 +14,12 @@ const NAV = [
   { href: '/admin/orders', label: 'Orders', permission: null },
   { href: '/admin/products', label: 'Products', permission: null },
   { href: '/admin/enquiries', label: 'Enquiries', permission: null },
+  { href: '/admin/data-requests', label: 'Data requests', permission: null },
   { href: '/admin/team', label: 'Team', permission: 'team:manage' },
   { href: '/admin/settings', label: 'Settings', permission: 'team:manage' },
+  /* Everyone, owner and staff alike: this page only ever changes your
+   * own account, and staff should be able to protect theirs too. */
+  { href: '/admin/security', label: 'Security', permission: null },
 ] as const;
 
 export default async function DashboardLayout({

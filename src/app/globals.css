@@ -75,28 +75,124 @@
   --font-sans: 'Jost', ui-sans-serif, system-ui, -apple-system, 'Segoe UI',
     sans-serif;
 
-  /* Neutrals - warm, paper-like */
-  --color-porcelain: #faf8f5;
-  --color-bone: #f3eee7;
-  --color-sand: #e8e0d5;
-  --color-line: #ded5c9;
-  --color-stone: #645f57;
-  --color-graphite: #3a3833;
-  --color-ink: #1c1b19;
-  --color-noir: #121110;
+  /* ----------------------------------------------------------------
+   *  Light sections - ivory and cream
+   * ---------------------------------------------------------------- */
+  --color-white: #ffffff;
+  --color-porcelain: #F7F2E8;
+  --color-bone: #EDE4D3;
+  --color-line: #DDD2BE;
+  --color-stone: #52615A;
+  --color-graphite: #23352D;
 
-  /* The single accent */
-  --color-sienna: #9c5d20;
-  --color-sienna-dark: #7a4718;
-  --color-sienna-tint: #f5ece2;
+  /* ----------------------------------------------------------------
+   *  Emerald - headings and primary fills on light, surfaces on dark
+   * ---------------------------------------------------------------- */
+  --color-ink: #1F4D3F;
+  --color-noir: #133A30;
+  --color-emerald-night: #0B2620;
+  --color-emerald-panel: #173F34;
+  --color-emerald-line: #2C5A4B;
+  --color-emerald-deep: #16352C;
 
-  /* Utility */
-  --color-whatsapp: #0f7a3d;
+  /* ----------------------------------------------------------------
+   *  Muted greens for dark sections
+   *  ----------------------------------------------------------------
+   *  sage is body-adjacent and safe as text: 7.36:1 on emerald-night.
+   *  sage-deep is 3.29:1 there, under AA even for large text, so it is
+   *  strictly decorative - rules, dividers, icon strokes. Anything a
+   *  reader has to read uses sage.
+   * ---------------------------------------------------------------- */
+  --color-sage: #9FB5A9;
+  --color-sage-deep: #4E7A6A;
+
+  /* ----------------------------------------------------------------
+   *  Gold
+   *  ----------------------------------------------------------------
+   *  Bright gold manages 1.5:1 on ivory, so it is never text on a light
+   *  background - it is a fill there. As text it belongs on emerald,
+   *  where it reaches 8.32:1. On light, gold-looking text is sienna.
+   * ---------------------------------------------------------------- */
+  --color-gold: #D4B876;
+  --color-gold-dark: #B89A55;
+  --color-sienna: #7A5C24;
+  --color-sienna-dark: #5E4519;
+  --color-sienna-tint: #F3EAD3;
+
+  /* ----------------------------------------------------------------
+   *  Utility
+   *  ----------------------------------------------------------------
+   *  WhatsApp is emerald rather than its brand green: the glyph carries
+   *  the recognition, and a green button would be the only colour on
+   *  the site outside the palette.
+   * ---------------------------------------------------------------- */
+  --color-whatsapp: #1F4D3F;
+  --color-maroon: #7A2E2E;
 
   --ease-luxe: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-soft: cubic-bezier(0.4, 0, 0.2, 1);
 
-  --shadow-lift: 0 24px 60px -24px rgb(28 27 25 / 0.18);
+  --shadow-lift: 0 24px 60px -24px rgb(11 38 32 / 0.18);
+}
+
+/* ------------------------------------------------------------------ */
+/*  Add to bag - the one flat offset block                            */
+/*  ----------------------------------------------------------------  */
+/*  Deliberately the only button on the site that looks like this.    */
+/*  A hard 3px shadow and no blur reads as a printed block rather     */
+/*  than a floating card, and because nothing else shares the         */
+/*  treatment, the gold tells you where the single buy action is.     */
+/*  Reserved for Add to bag - see the reduced-motion block below for  */
+/*  the no-movement variant.                                          */
+/* ------------------------------------------------------------------ */
+
+@utility btn-offset {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.875rem 1.5rem;
+  background-color: var(--color-gold);
+  color: var(--color-ink);
+  border: 1px solid var(--color-ink);
+  border-radius: 2px;
+  font-size: 0.8125rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  box-shadow: 3px 3px 0 var(--color-ink);
+  transition: transform 80ms ease-out, box-shadow 80ms ease-out;
+  cursor: pointer;
+
+  &:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0 var(--color-ink);
+  }
+  &:active {
+    transform: translate(3px, 3px);
+    box-shadow: 0 0 0 transparent;
+  }
+  &:focus-visible {
+    outline: 2px solid var(--color-sienna);
+    outline-offset: 4px;
+  }
+  &:disabled {
+    background-color: var(--color-bone);
+    color: var(--color-stone);
+    border-color: var(--color-line);
+    box-shadow: none;
+    transform: none;
+    cursor: not-allowed;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-offset {
+    transition: none;
+  }
+  .btn-offset:hover,
+  .btn-offset:active {
+    transform: none;
+  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -130,8 +226,8 @@
     color: var(--color-ink);
     font-family: var(--font-sans);
     font-weight: 400;
-    font-size: 0.9375rem;
-    line-height: 1.65;
+    font-size: 1rem;
+    line-height: 1.6;
     letter-spacing: 0.01em;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -207,25 +303,33 @@
 
 @layer components {
   /* Page gutters - generous, like a printed editorial */
+  /* max() keeps the designed gutter and only grows it where the
+   * hardware needs more - which in practice is landscape on a notched
+   * phone, where text would otherwise run under a rounded corner.
+   * env() is 0 everywhere else, so this is inert on a laptop. */
   .shell {
     width: 100%;
     margin-inline: auto;
     max-width: 102rem;
-    padding-inline: 1.25rem;
+    padding-left: max(1.25rem, env(safe-area-inset-left));
+    padding-right: max(1.25rem, env(safe-area-inset-right));
   }
   @media (min-width: 640px) {
     .shell {
-      padding-inline: 2rem;
+      padding-left: max(2rem, env(safe-area-inset-left));
+      padding-right: max(2rem, env(safe-area-inset-right));
     }
   }
   @media (min-width: 1024px) {
     .shell {
-      padding-inline: 3.5rem;
+      padding-left: max(3.5rem, env(safe-area-inset-left));
+      padding-right: max(3.5rem, env(safe-area-inset-right));
     }
   }
   @media (min-width: 1536px) {
     .shell {
-      padding-inline: 4.5rem;
+      padding-left: max(4.5rem, env(safe-area-inset-left));
+      padding-right: max(4.5rem, env(safe-area-inset-right));
     }
   }
 
@@ -255,28 +359,35 @@
   }
 
   /* Small letterspaced label used throughout */
+  /* 13px, not the 11px this started at.
+   *
+   * That conflicts with the earlier brief, which asked for 11-13px
+   * labels - but the later one asks for nothing under 13px anywhere,
+   * and 11px uppercase at 0.28em tracking is genuinely hard to read
+   * on a phone held at arm's length. If you want the tighter look
+   * back, this one value is the whole change. */
   .eyebrow {
-    font-size: 0.6875rem;
+    font-size: 0.8125rem;
     font-weight: 500;
-    letter-spacing: 0.22em;
+    letter-spacing: 0.28em;
     text-transform: uppercase;
     line-height: 1;
   }
 
   /* Fluid editorial display sizes */
   .display-xl {
-    font-size: clamp(2.75rem, 10vw, 8.5rem);
-    line-height: 0.95;
+    font-size: clamp(2.75rem, 7vw, 4.5rem);
+    line-height: 0.92;
     letter-spacing: -0.02em;
   }
   .display-lg {
-    font-size: clamp(2.25rem, 6vw, 4.75rem);
-    line-height: 1.02;
+    font-size: clamp(2.25rem, 5vw, 3.25rem);
+    line-height: 1;
     letter-spacing: -0.015em;
   }
   .display-md {
-    font-size: clamp(1.75rem, 4vw, 3rem);
-    line-height: 1.08;
+    font-size: clamp(1.75rem, 3vw, 2rem);
+    line-height: 1.12;
     font-weight: 500;
   }
   .display-sm {
@@ -293,7 +404,7 @@
     gap: 0.625rem;
     min-height: 3rem;
     padding: 0 1.75rem;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     font-weight: 400;
     letter-spacing: 0.18em;
     text-transform: uppercase;
@@ -339,14 +450,16 @@
     color: var(--color-porcelain);
   }
 
+  /* Emerald, not WhatsApp green - the glyph carries the recognition
+   * and a brand green would be the only colour outside the palette. */
   .btn-whatsapp {
     background-color: var(--color-whatsapp);
-    color: #fff;
-    border-color: var(--color-whatsapp);
+    color: var(--color-porcelain);
+    border-color: var(--color-gold);
   }
   .btn-whatsapp:hover:not(:disabled) {
-    background-color: #0b6231;
-    border-color: #0b6231;
+    background-color: var(--color-emerald-night);
+    border-color: var(--color-gold);
   }
 
   /* Links ---------------------------------------------------------- */
@@ -390,7 +503,11 @@
     border: 0;
     border-bottom: 1px solid var(--color-line);
     padding: 0.75rem 0;
-    font-size: 0.9375rem;
+    /* 16px exactly. Below that, iOS Safari zooms the page when the
+     * field takes focus, and leaves it scrolled sideways afterwards -
+     * which reads as the site being broken rather than as a browser
+     * behaviour. This is the one place a font size is a layout bug. */
+    font-size: 1rem;
     transition: border-color 0.35s var(--ease-luxe);
   }
   .field::placeholder {
@@ -404,15 +521,45 @@
     outline: none;
   }
   .field[aria-invalid='true'] {
-    border-bottom-color: #b4432c;
+    border-bottom-color: var(--color-maroon);
+  }
+
+  /* Boxed variant for checkout and contact.
+   *
+   * The underlined .field reads well in a one-line newsletter or
+   * search box, but a column of twelve of them stops looking like a
+   * form - there is nothing to tell you where a field begins. Money
+   * and addresses get a box. */
+  .field-boxed {
+    background-color: var(--color-porcelain);
+    border: 1px solid var(--color-line);
+    padding: 0.75rem 0.875rem;
+    min-height: 44px;
+  }
+  .field-boxed:focus {
+    border-color: var(--color-ink);
+    outline: 2px solid var(--color-sienna);
+    outline-offset: 1px;
+  }
+  .field-boxed[aria-invalid='true'] {
+    border-color: var(--color-maroon);
   }
 
   .field-label {
     display: block;
-    font-size: 0.6875rem;
+    font-size: 0.8125rem;
     letter-spacing: 0.18em;
     text-transform: uppercase;
-    color: var(--color-stone);
+    /* Reads the surface rather than naming a colour.
+     *
+     * This was var(--color-stone), a dark green chosen for ivory
+     * backgrounds. The newsletter form sits on the noir band, where
+     * that is 1.91:1 against the background - dark grey-green on dark
+     * green, effectively invisible. Lighthouse found it; the contrast
+     * pass in round 1 did not, because that checked token PAIRS in
+     * the abstract and never asked which tokens actually land on
+     * which surface. Variables ask the surface. */
+    color: var(--surface-muted, var(--color-stone));
     margin-bottom: 0.25rem;
   }
 
@@ -455,14 +602,27 @@
 }
 
 @layer utilities {
-  /* Scroll reveal - driven by components/ui/Reveal.tsx */
+  /* Scroll reveal - driven by components/ui/Reveal.tsx
+   * ------------------------------------------------------------------
+   * Visible by default, and hidden only once the inline script in the
+   * document head has put .js-reveal on <html>. The previous version
+   * started at opacity 0 in the server HTML, so a slow hydration or a
+   * blocked bundle left whole sections permanently blank - which is
+   * exactly what a reveal animation must never do. Now: no JS, no
+   * hiding. The script also sets .reveal-all after 1.2s, so even a
+   * broken observer cannot keep anything hidden. */
   .reveal {
+    opacity: 1;
+    transform: none;
+  }
+  .js-reveal .reveal {
     opacity: 0;
-    transform: translate3d(0, 1.75rem, 0);
-    transition: opacity 1s var(--ease-luxe), transform 1s var(--ease-luxe);
+    transform: translate3d(0, 14px, 0);
+    transition: opacity 0.8s var(--ease-luxe), transform 0.8s var(--ease-luxe);
     will-change: opacity, transform;
   }
-  .reveal-shown {
+  .js-reveal .reveal.reveal-shown,
+  .js-reveal.reveal-all .reveal {
     opacity: 1;
     transform: none;
   }
@@ -484,7 +644,7 @@
     display: inline-flex;
     gap: 3.5rem;
     padding-right: 3.5rem;
-    animation: marquee 38s linear infinite;
+    animation: marquee 22s linear infinite;
   }
   @keyframes marquee {
     from {
@@ -527,6 +687,411 @@
 }
 
 /* ------------------------------------------------------------------ */
+/* ------------------------------------------------------------------ */
+/*  Section tones                                                      */
+/*  ------------------------------------------------------------------ */
+/*  A section declares once whether it is dark or light, and every      */
+/*  child reads the surface through these variables. That is the whole  */
+/*  point: a card does not need to know which band it was dropped into, */
+/*  so the same card works in the hero and in the shop grid. The        */
+/*  alternative - every component carrying both palettes in its class   */
+/*  list - is how a site ends up with gold text on ivory.               */
+/* ------------------------------------------------------------------ */
+
+@layer components {
+  .tone-dark {
+    --surface: var(--color-emerald-night);
+    --surface-panel: var(--color-emerald-panel);
+    --surface-text: var(--color-porcelain);
+    --surface-heading: var(--color-porcelain);
+    --surface-muted: var(--color-sage);
+    --surface-line: var(--color-emerald-line);
+    --surface-accent: var(--color-gold);
+    --surface-accent-hover: var(--color-gold-dark);
+    background-color: var(--surface);
+    color: var(--surface-text);
+  }
+
+  .tone-light {
+    --surface: var(--color-porcelain);
+    --surface-panel: var(--color-bone);
+    --surface-text: var(--color-graphite);
+    --surface-heading: var(--color-ink);
+    --surface-muted: var(--color-stone);
+    --surface-line: var(--color-line);
+    --surface-accent: var(--color-sienna);
+    --surface-accent-hover: var(--color-sienna-dark);
+    background-color: var(--surface);
+    color: var(--surface-text);
+  }
+
+  /* Deep emerald, for the footer and the announcement bar: the dark
+   * rules, one step darker than a hero band. */
+  .tone-noir {
+    --surface: var(--color-noir);
+    --surface-panel: var(--color-emerald-panel);
+    --surface-text: var(--color-porcelain);
+    --surface-heading: var(--color-porcelain);
+    --surface-muted: var(--color-sage);
+    --surface-line: var(--color-emerald-line);
+    --surface-accent: var(--color-gold);
+    --surface-accent-hover: var(--color-gold-dark);
+    background-color: var(--surface);
+    color: var(--surface-text);
+  }
+
+  .tone-dark :is(h1, h2, h3, h4),
+  .tone-noir :is(h1, h2, h3, h4),
+  .tone-light :is(h1, h2, h3, h4) {
+    color: var(--surface-heading);
+  }
+}
+
+@utility surface-text {
+  color: var(--surface-text, var(--color-graphite));
+}
+@utility surface-muted {
+  color: var(--surface-muted, var(--color-stone));
+}
+@utility surface-accent {
+  color: var(--surface-accent, var(--color-sienna));
+}
+@utility surface-panel {
+  background-color: var(--surface-panel, var(--color-bone));
+}
+@utility surface-line {
+  border-color: var(--surface-line, var(--color-line));
+}
+
+/* ------------------------------------------------------------------ */
+/*  Buttons and links                                                  */
+/* ------------------------------------------------------------------ */
+
+@layer components {
+  /* Primary: emerald on light sections, gold on dark ones. The tone
+   * wrapper decides, so a page never passes a colour in. */
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.625rem;
+    min-height: 3rem;
+    padding: 0 1.75rem;
+    font-size: 0.8125rem;
+    font-weight: 400;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    text-align: center;
+    cursor: pointer;
+    border: 1px solid transparent;
+    background-color: var(--btn-face, var(--color-ink));
+    color: var(--btn-label, var(--color-porcelain));
+    transition: background-color 0.4s var(--ease-luxe),
+      color 0.4s var(--ease-luxe), border-color 0.4s var(--ease-luxe);
+  }
+  .tone-dark .btn-primary,
+  .tone-noir .btn-primary {
+    --btn-face: var(--color-gold);
+    --btn-label: var(--color-emerald-deep);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background-color: var(--btn-face-hover, var(--color-noir));
+  }
+  .tone-dark .btn-primary:hover:not(:disabled),
+  .tone-noir .btn-primary:hover:not(:disabled) {
+    --btn-face-hover: var(--color-gold-dark);
+  }
+  .btn-primary:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  /* The arrow slides rather than the gap growing, so the button's box
+   * never changes size and nothing below it moves. */
+  .btn-arrow {
+    transition: transform 0.4s var(--ease-luxe);
+  }
+  .btn-primary:hover .btn-arrow,
+  .btn-primary:focus-visible .btn-arrow {
+    transform: translateX(5px);
+  }
+
+  /* Underline grows from a third of the width to all of it. */
+  .text-link {
+    position: relative;
+    display: inline-block;
+    padding-bottom: 3px;
+    color: var(--surface-accent, var(--color-sienna));
+    transition: color 0.35s var(--ease-luxe);
+  }
+  .text-link::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 1px;
+    width: 100%;
+    background-color: currentColor;
+    transform: scaleX(0.35);
+    transform-origin: left;
+    transition: transform 0.45s var(--ease-luxe);
+  }
+  .text-link:hover::after,
+  .text-link:focus-visible::after {
+    transform: scaleX(1);
+  }
+
+  /* Anything interactive clears the 44px minimum, whatever its label. */
+  .tap {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+
+/* The same block on a dark band: ivory face, gold shadow.
+ *
+ * Spelled out in full rather than layered on top of btn-offset. Two
+ * utilities that both set background-color would depend on the order
+ * Tailwind happens to emit them in, which is not a thing to build a
+ * button on. */
+@utility btn-offset-on-dark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.875rem 1.5rem;
+  background-color: var(--color-porcelain);
+  color: var(--color-emerald-deep);
+  border: 1px solid var(--color-gold);
+  border-radius: 2px;
+  font-size: 0.8125rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  box-shadow: 3px 3px 0 var(--color-gold);
+  transition: transform 80ms ease-out, box-shadow 80ms ease-out;
+  cursor: pointer;
+
+  &:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0 var(--color-gold);
+  }
+  &:active {
+    transform: translate(3px, 3px);
+    box-shadow: 0 0 0 transparent;
+  }
+  &:focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 4px;
+  }
+  &:disabled {
+    background-color: var(--color-emerald-panel);
+    color: var(--color-sage);
+    border-color: var(--color-emerald-line);
+    box-shadow: none;
+    transform: none;
+    cursor: not-allowed;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-offset-on-dark {
+    transition: none;
+  }
+  .btn-offset-on-dark:hover,
+  .btn-offset-on-dark:active {
+    transform: none;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/*  Editorial furniture                                                */
+/* ------------------------------------------------------------------ */
+
+@layer components {
+  /* Arch: outer 1px gold rule, a 7px gap, then a 0.5px inner rule. The
+   * inner line is drawn on the media itself rather than on a third
+   * element, so the frame stays two nodes deep. */
+  .arch-frame {
+    position: relative;
+    border: 1px solid var(--color-gold);
+    border-radius: 999px 999px 0 0;
+    padding: 7px;
+  }
+  .arch-media {
+    position: relative;
+    overflow: hidden;
+    border: 0.5px solid var(--color-gold);
+    border-radius: 999px 999px 0 0;
+    background-color: var(--surface-panel, var(--color-bone));
+  }
+  .arch-lift {
+    transition: transform 0.5s var(--ease-luxe);
+  }
+  .group:hover .arch-lift {
+    transform: translateY(-5px);
+  }
+
+  /* Seal: one turn every 18s, stopped by the reduced-motion block at
+   * the end of this file. */
+  .seal-spin {
+    animation: seal-spin 18s linear infinite;
+    transform-origin: 50% 50%;
+  }
+  @keyframes seal-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  /* Vertical edge label. sage rather than the sage-deep the brief asked
+   * for: sage-deep is 3.29:1 on emerald-night, under AA at 11px. */
+  .edge-label {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    font-size: 0.6875rem;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--color-sage);
+  }
+
+  .marquee {
+    display: flex;
+    overflow: hidden;
+  }
+  .marquee:hover .marquee-track {
+    animation-play-state: paused;
+  }
+
+  /* Product card ---------------------------------------------------- */
+  .card-media {
+    border: 0.5px solid var(--surface-line, var(--color-line));
+    transition: border-color 0.4s var(--ease-luxe);
+  }
+  .group:hover .card-media {
+    border-color: var(--color-gold);
+  }
+
+  /* The name's underline draws left to right on hover. */
+  .card-name {
+    position: relative;
+    display: inline;
+    background-image: linear-gradient(
+      var(--surface-accent, var(--color-sienna)),
+      var(--surface-accent, var(--color-sienna))
+    );
+    background-repeat: no-repeat;
+    background-position: 0 100%;
+    background-size: 0% 1px;
+    transition: background-size 0.45s var(--ease-luxe);
+  }
+  .group:hover .card-name,
+  .group:focus-within .card-name {
+    background-size: 100% 1px;
+  }
+
+  /* Quick add slides up out of the bottom of the image on hover.
+   *
+   * A touch screen has no hover, so there the bar stays put and a "+"
+   * chip toggles it instead. Both are in the markup and the pointer
+   * media query decides which one is real - rather than sniffing the
+   * device in JavaScript, which gets it wrong on hybrids. */
+  .quick-add {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    transform: translateY(100%);
+    transition: transform 0.4s var(--ease-luxe);
+  }
+  .group:hover .quick-add,
+  .group:focus-within .quick-add,
+  .quick-add.quick-add-open {
+    transform: translateY(0);
+  }
+
+  .quick-add-chip {
+    display: none;
+  }
+  @media (hover: none), (pointer: coarse) {
+    .quick-add-chip {
+      display: inline-flex;
+    }
+    /* Hover can still fire once on a tap; the chip owns the bar here. */
+    .group:hover .quick-add,
+    .group:focus-within .quick-add {
+      transform: translateY(100%);
+    }
+    .quick-add.quick-add-open {
+      transform: translateY(0);
+    }
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/*  Notches, rounded corners and gesture bars                          */
+/*  ------------------------------------------------------------------ */
+/*  The viewport is viewport-fit: cover, so the page paints edge to    */
+/*  edge. That is only an improvement if everything fixed to an edge   */
+/*  keeps clear of the hardware: the camera cut-out at the top, the    */
+/*  home indicator at the bottom, the rounded corners in landscape.    */
+/*                                                                    */
+/*  env() is 0 on any device without a notch, so these are inert on a  */
+/*  laptop and on older phones.                                        */
+/* ------------------------------------------------------------------ */
+
+@layer components {
+  /* Sticky header clears the notch. */
+  .header-bar {
+    padding-top: env(safe-area-inset-top);
+  }
+
+  /* Anything pinned to the bottom clears the home indicator. */
+  .safe-bottom {
+    padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+  }
+  .safe-bottom-fab {
+    bottom: max(1.25rem, calc(env(safe-area-inset-bottom) + 0.5rem));
+  }
+
+  /* Full-screen panels: the mobile menu and the filter sheet. */
+  .safe-panel {
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/*  Long words and tight headlines                                     */
+/*  ------------------------------------------------------------------ */
+/*  At 320px one unbroken word - a style code, a long email, a product */
+/*  name without spaces - is wider than the screen and pushes the      */
+/*  whole document sideways. One horizontal scrollbar ruins every page */
+/*  it appears on, so this is applied broadly rather than chased       */
+/*  element by element afterwards.                                     */
+/* ------------------------------------------------------------------ */
+
+@layer base {
+  body {
+    /* Breaks a word only when it genuinely cannot fit, so ordinary
+     * prose is untouched. */
+    overflow-wrap: break-word;
+  }
+
+  /* Display serif at large sizes: a lone word on the last line reads
+   * as a mistake. */
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+}
+
+@utility break-anywhere {
+  overflow-wrap: anywhere;
+}
+
 /*  Reduced motion - honour the OS setting everywhere                 */
 /* ------------------------------------------------------------------ */
 
@@ -542,7 +1107,8 @@
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
   }
-  .reveal {
+  .reveal,
+  .js-reveal .reveal {
     opacity: 1;
     transform: none;
   }

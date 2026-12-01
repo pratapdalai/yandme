@@ -72,7 +72,7 @@ export default async function AdminOrderPage({
       </div>
 
       {order.status === 'cancelled' && (
-        <p className="mt-4 border border-[#b4432c]/30 bg-[#b4432c]/5 px-4 py-3 text-[0.8125rem] text-[#b4432c]">
+        <p className="mt-4 border border-maroon/30 bg-maroon/5 px-4 py-3 text-[0.8125rem] text-maroon">
           Cancelled{order.cancelReason ? `: ${order.cancelReason}` : ''}. The
           reserved stock has been released.
         </p>
