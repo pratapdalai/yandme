@@ -16,6 +16,13 @@ type ArchFrameProps = {
   alt: string;
   /** Aspect ratio of the media inside the frame. */
   ratio?: string;
+  /** An explicit height, which wins over `ratio`.
+   *
+   * A ratio alone derives height from width, so a wide column makes a
+   * very tall arch - fine for a grid tile, wrong for a hero, where it
+   * pushed everything below it off a laptop screen. Pass a height to
+   * cap it. */
+  height?: string;
   sizes: string;
   /** Hero images only - everything else should stay lazy. */
   priority?: boolean;
@@ -30,15 +37,30 @@ export function ArchFrame({
   src,
   alt,
   ratio = '3 / 4',
+  height,
   sizes,
   priority = false,
   lift = false,
   className = '',
   children,
 }: ArchFrameProps) {
+  /* With a height, the FRAME takes the ratio and its width follows
+   * from that height - so the arch stays portrait instead of spreading
+   * into a squat dome on a wide column. Without one, the old behaviour:
+   * width fills the column and height follows. */
+  const frameStyle = height
+    ? { height, aspectRatio: ratio, width: 'auto' as const }
+    : undefined;
+
   return (
-    <div className={`arch-frame ${lift ? 'arch-lift' : ''} ${className}`.trim()}>
-      <div className="arch-media" style={{ aspectRatio: ratio }}>
+    <div
+      className={`arch-frame ${lift ? 'arch-lift' : ''} ${className}`.trim()}
+      style={frameStyle}
+    >
+      <div
+        className="arch-media"
+        style={height ? { height: '100%' } : { aspectRatio: ratio }}
+      >
         <Image
           src={src}
           alt={alt}

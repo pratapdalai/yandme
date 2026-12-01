@@ -44,14 +44,30 @@ export function Seal({ text, size = 92, className = '' }: SealProps) {
         />
       </defs>
 
+      {/* A dark disc behind the type.
+        *
+        * Gold on emerald is 8.3:1 and fine; gold on a pale photograph
+        * is nearly nothing, and a hero image can be any brightness.
+        * Without this the seal is legible or invisible depending on
+        * what was shot that morning, which is not a thing to leave to
+        * chance. It is also what a wax seal actually looks like.
+        *
+        * Outside the spinning group, so it does not rotate. */}
+      <circle cx="50" cy="50" r="47" fill="var(--color-emerald-night)" opacity="0.88" />
+
       <g className="seal-spin">
+        {/* Heavier than it started. At 92px on emerald the original
+            0.5-0.75 strokes thinned to under a pixel and the whole
+            thing read as a smudge rather than a stamp - especially
+            over a pale photograph, where the gold has nothing to push
+            against. */}
         <circle
           cx="50"
           cy="50"
-          r="47"
+          r="46.5"
           fill="none"
           stroke="var(--color-gold)"
-          strokeWidth="0.75"
+          strokeWidth="1.4"
         />
         <circle
           cx="50"
@@ -59,13 +75,14 @@ export function Seal({ text, size = 92, className = '' }: SealProps) {
           r="31"
           fill="none"
           stroke="var(--color-gold)"
-          strokeWidth="0.5"
-          opacity="0.55"
+          strokeWidth="1"
+          opacity="0.8"
         />
         <text
           fill="var(--color-gold)"
-          fontSize="7.4"
-          letterSpacing="1.5"
+          fontSize="8.2"
+          fontWeight="500"
+          letterSpacing="1.2"
           style={{ fontFamily: 'var(--font-sans)', textTransform: 'uppercase' }}
         >
           <textPath href={`#${pathId}`} startOffset="0%">
@@ -76,10 +93,10 @@ export function Seal({ text, size = 92, className = '' }: SealProps) {
 
       {/* Centre mark stays still - a spinning diamond reads as a glitch. */}
       <rect
-        x="46.5"
-        y="46.5"
-        width="7"
-        height="7"
+        x="45.5"
+        y="45.5"
+        width="9"
+        height="9"
         transform="rotate(45 50 50)"
         fill="var(--color-gold)"
       />
