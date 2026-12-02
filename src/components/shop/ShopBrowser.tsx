@@ -12,11 +12,11 @@ import {
 
 import { useOverlay } from '@/lib/use-overlay';
 import { ProductCard } from '@/components/shop/ProductCard';
+import { Select } from '@/components/ui/Select';
 import Image from 'next/image';
 import Link from 'next/link';
 
 import {
-  ChevronDownIcon,
   CloseIcon,
   FilterIcon,
   PlusIcon,
@@ -641,33 +641,30 @@ export function ShopBrowser({
 
             {/* Desktop only. On a phone this sat beside a button already
                 labelled "Filter & sort", so the page offered two sort
-                controls and one of them was hidden inside the other. */}
-            <div className="relative hidden items-center gap-2 lg:flex">
-            <label htmlFor="sort" className="eyebrow hidden text-stone sm:block">
-              Sort
-            </label>
-            <ChevronDownIcon
-              aria-hidden="true"
-              className="pointer-events-none absolute right-1 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-sienna"
-            />
-            <select
-              id="sort"
-              aria-label="Sort products"
-              value={sort}
-              onChange={(event) => {
-                const next = event.target.value as SortId;
-                setSort(next);
-                pushState({ sort: next });
-              }}
-              className="min-h-11 cursor-pointer appearance-none border-0 bg-transparent pr-6 text-[0.8125rem] text-graphite focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sienna"
-            >
-              {SORTS.map((option) => (
-                <option key={option.id} value={option.id}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-          </div>
+                controls and one of them was hidden inside the other.
+
+                A listbox rather than a <select>: appearance:none styles
+                the closed control and nothing else, so the open list
+                arrived in the system font at the system size with the
+                system highlight - the one element on the page that
+                looked borrowed. Desktop-only is also why it is safe:
+                on a phone the native picker is a full-screen wheel
+                that beats anything built here, and that is the control
+                inside the filter sheet. */}
+            <div className="hidden items-center gap-3 lg:flex">
+              <span aria-hidden="true" className="eyebrow text-stone">
+                Sort
+              </span>
+              <Select
+                label="Sort products"
+                value={sort}
+                options={SORTS}
+                onChange={(next) => {
+                  setSort(next);
+                  pushState({ sort: next });
+                }}
+              />
+            </div>
         </div>
       </div>
       {/* scroll-mt clears the sticky header when a filter change
