@@ -24,10 +24,24 @@ import { Section } from '@/components/ui/Section';
 export function Hero() {
   return (
     <Section tone="dark" className="relative overflow-hidden">
-      {/* Edge label, desktop only. sage rather than sage-deep - the
-          colour the brief asked for is 3.29:1 here, under AA at 11px. */}
+      {/* Edge label, 1536px and up only.
+
+          It is 35px wide and wants 24px of clearance from the screen
+          edge, which needs 59px of gutter. The shell gives 56px from
+          1024px and 72px from 1536px, so below 1536 it cannot have
+          both: at left-7 it ran 7px INTO the standfirst at 1280, 1366
+          and 1440. That was found by looking at the live site, not
+          here - the local checks after A13 were at 1440 and read as
+          clear because the label had not wrapped yet.
+
+          So it appears where it actually fits. A flourish that
+          overlaps the copy is worse than one that waits for a wider
+          screen.
+
+          sage rather than sage-deep - the colour the brief asked for
+          is 3.29:1 here, under AA at 11px. */}
       <span
-        className="edge-label absolute left-7 top-1/2 hidden -translate-y-1/2 xl:block"
+        className="edge-label absolute left-7 top-1/2 hidden -translate-y-1/2 2xl:block"
         aria-hidden="true"
       >
         Vol. II &mdash; Wedding Season 2026

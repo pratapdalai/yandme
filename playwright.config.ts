@@ -47,5 +47,16 @@ export default defineConfig({
     url: BASE_URL,
     reuseExistingServer: true,
     timeout: 120_000,
+    env: {
+      /* A bigger pool than production's.
+       *
+       * Every route on this site renders on demand and queries MySQL, so
+       * four browser workers against a five-connection pool queue behind
+       * each other: navigations were timing out at 45s under load, which
+       * looked like a flaky test and was actually the test server being
+       * starved. Production keeps 5 on purpose - shared hosting caps
+       * concurrent connections - and this only raises it for the suite. */
+      DATABASE_POOL_SIZE: '25',
+    },
   },
 });
