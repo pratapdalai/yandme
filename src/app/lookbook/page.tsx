@@ -1,11 +1,10 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import Link from 'next/link';
 
 import { LookbookGrid } from '@/components/lookbook/LookbookGrid';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { Reveal } from '@/components/ui/Reveal';
-import { ArchFrame } from '@/components/ui/ArchFrame';
-import { Seal } from '@/components/ui/Seal';
 import { Section } from '@/components/ui/Section';
 import { ArrowRightIcon } from '@/components/ui/Icons';
 import { site } from '@/config/site';
@@ -36,41 +35,58 @@ export default function LookbookPage() {
 
   return (
     <>
-      {/* Cover */}
-      <Section tone="dark" className="overflow-hidden">
-        <div className="shell py-12 lg:py-16">
-          <div className="flex flex-col gap-10 lg:grid lg:grid-cols-[1fr_1fr] lg:items-center lg:gap-16">
-            <div className="order-1 lg:order-2">
-              {cover && (
-                <div className="relative">
-                  <ArchFrame
-                    src={cover.src}
-                    alt={cover.alt}
-                    ratio="4 / 5"
-                    sizes="(min-width: 1024px) 46vw, 100vw"
-                    priority
-                  />
-                  <div className="absolute -bottom-6 -left-4 lg:-left-6">
-                    <Seal text="Hand-finished · Bhubaneswar · Since 2021 · " />
-                  </div>
-                </div>
-              )}
-            </div>
+        {/* Cover.
 
-            <div className="order-2 lg:order-1">
+            This was the home hero rebuilt: the same portrait arch,
+            the same turning seal, the same split grid. Two pages
+            opening on the same composition makes the second one
+            feel like the first one loaded twice.
+
+            A lookbook opens on a plate. One wide landscape image,
+            full width, with the title sitting on it - which is what
+            the cover of a printed lookbook does, and the reason the
+            eyebrow and standfirst can stay exactly as they were. */}
+        <Section tone="dark" as="div" className="relative">
+          <div className="relative h-[58svh] max-h-[560px] min-h-[320px] w-full overflow-hidden">
+            <Image
+              src="/images/lookbook/cover.png"
+              alt="Y & ME Volume I, photographed in Bhubaneswar"
+              fill
+              sizes="100vw"
+              loading="eager"
+              fetchPriority="high"
+              className="object-cover"
+            />
+
+            {/* Cream type on a photograph is only legible by luck, so
+                the gradient is doing real work rather than decorating
+                - it is what makes the contrast predictable whatever
+                the final photograph turns out to be. */}
+            <div
+              aria-hidden="true"
+              className="absolute inset-0"
+              style={{
+                backgroundImage:
+                  'linear-gradient(to top, color-mix(in srgb, var(--color-emerald-night) 88%, transparent) 0%, color-mix(in srgb, var(--color-emerald-night) 55%, transparent) 38%, transparent 72%)',
+              }}
+            />
+
+            <div className="shell absolute inset-x-0 bottom-0 pb-10 lg:pb-14">
               <p className="eyebrow surface-accent">
                 Lookbook &mdash; {lookbookIntro.season}
               </p>
-              <h1 className="display-xl font-display mt-6">
+              <h1 className="display-xl font-display mt-4 text-porcelain">
                 {lookbookIntro.title}
               </h1>
-              <p className="mt-7 max-w-xl text-[1rem] leading-relaxed text-sage">
-                {lookbookIntro.standfirst}
-              </p>
             </div>
           </div>
-        </div>
-      </Section>
+
+          <div className="shell py-10 lg:py-12">
+            <p className="max-w-2xl text-[1rem] leading-relaxed text-sage">
+              {lookbookIntro.standfirst}
+            </p>
+          </div>
+        </Section>
 
       {/* The rest of the page stays on emerald - a lookbook that
           changes surface halfway down stops being one spread. */}

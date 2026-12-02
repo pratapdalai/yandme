@@ -519,6 +519,10 @@ function collectTargets() {
    * its bottom corner. Plates no longer print anything but the
    * wordmark, so the captions went with it rather than lingering as
    * data nothing reads. */
+  /* The lookbook's own cover. Landscape, because the page opens on a
+   * full-width plate rather than the portrait arch the home page
+   * uses - the two were identical and read as the same hero twice. */
+  add('/images/lookbook/cover.png', 2400, 1200);
   add('/images/hero/hero-primary.png', 2400, 1500);
   add('/images/hero/hero-portrait.png', 1200, 1600);
   add('/images/editorial/story-atelier.png', 1400, 1750);

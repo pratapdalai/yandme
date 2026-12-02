@@ -6,7 +6,6 @@
  *  on desktop, which is what gives the page its editorial rhythm.
  * ================================================================== */
 
-export type LookSpan = 'full' | 'wide' | 'half' | 'tall' | 'third';
 
 export type Look = {
   /** Shown as the plate number, e.g. 01. Keep them unique. */
@@ -18,7 +17,10 @@ export type Look = {
   /** Natural width/height of the file - keeps layout shift at zero. */
   width: number;
   height: number;
-  span: LookSpan;
+  /* `span` used to live here. The grid computes its own now -
+   * see plateSpans in LookbookGrid - because authored spans only
+   * filled a row when they happened to add up to twelve, and one
+   * row of this set did not. */
   /** Optional link through to a product page. */
   productSlug?: string;
 };
@@ -45,7 +47,6 @@ export const looks: Look[] = [
     alt: 'Model in a bone linen wrap dress standing in the light of a shuttered window',
     width: 2000,
     height: 1250,
-    span: 'full',
     productSlug: 'fiorella-wrap-dress',
   },
   {
@@ -56,7 +57,6 @@ export const looks: Look[] = [
     alt: 'Model wearing a sand linen co-ord set with the shirt worn open',
     width: 1200,
     height: 1600,
-    span: 'half',
     productSlug: 'amalfi-linen-co-ord',
   },
   {
@@ -68,7 +68,6 @@ export const looks: Look[] = [
     alt: 'Close view of an indigo hand block printed cotton kurta',
     width: 1200,
     height: 1600,
-    span: 'half',
     productSlug: 'noor-kurta-set',
   },
   {
@@ -80,7 +79,6 @@ export const looks: Look[] = [
     alt: 'Model draped in a pearl silk organza saree against a bare plaster wall',
     width: 1600,
     height: 1000,
-    span: 'wide',
     productSlug: 'alba-organza-saree',
   },
   {
@@ -91,7 +89,6 @@ export const looks: Look[] = [
     alt: 'Detail of tonal hand chikankari embroidery on blush georgette',
     width: 1200,
     height: 1600,
-    span: 'third',
     productSlug: 'rosa-chikankari-set',
   },
   {
@@ -102,7 +99,6 @@ export const looks: Look[] = [
     alt: 'Model in a fawn rib knit top and ankle-length skirt',
     width: 1200,
     height: 1600,
-    span: 'third',
     productSlug: 'portofino-knit-set',
   },
   {
@@ -113,7 +109,6 @@ export const looks: Look[] = [
     alt: 'Model in an espresso brown crepe column dress in a doorway',
     width: 1200,
     height: 1600,
-    span: 'third',
     productSlug: 'orsola-column-dress',
   },
   {
@@ -125,7 +120,6 @@ export const looks: Look[] = [
     alt: 'Model in an antique gold sequinned tulle lehenga in low evening light',
     width: 2000,
     height: 1250,
-    span: 'full',
     productSlug: 'zoya-sequin-lehenga',
   },
   {
@@ -136,7 +130,6 @@ export const looks: Look[] = [
     alt: 'Model in an oyster satin bias slip dress seen from behind',
     width: 1200,
     height: 1600,
-    span: 'half',
     productSlug: 'lucia-slip-dress',
   },
   {
@@ -147,7 +140,6 @@ export const looks: Look[] = [
     alt: 'Model wearing a charcoal tissue silk pre-draped saree',
     width: 1200,
     height: 1600,
-    span: 'half',
     productSlug: 'vela-predraped-saree',
   },
 ];

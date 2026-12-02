@@ -10,25 +10,91 @@ import {
   CloseIcon,
 } from '@/components/ui/Icons';
 import { Reveal } from '@/components/ui/Reveal';
-import type { Look, LookSpan } from '@/data/lookbook';
+import type { Look } from '@/data/lookbook';
 
-const SPAN_CLASS: Record<LookSpan, string> = {
-  full: 'sm:col-span-2 lg:col-span-12',
-  wide: 'sm:col-span-2 lg:col-span-8',
-  half: 'sm:col-span-1 lg:col-span-6',
-  tall: 'sm:col-span-1 lg:col-span-6',
-  third: 'sm:col-span-1 lg:col-span-4',
+/* ------------------------------------------------------------------
+ *  Row geometry
+ *  ------------------------------------------------------------------
+ *  Spans are computed from position rather than read off each plate.
+ *
+ *  Each Look used to declare its own `span`, which meant every row
+ *  filled only if the authored values happened to add up to twelve.
+ *  They did not: full, half, half, wide, third, third, third, full,
+ *  half, half gives 12 | 6+6 | 8+4 | 4+4 | 12 | 6+6, and that fourth
+ *  row is eight twelfths wide with a hole where the rest should be.
+ *
+ *  A fixed cycle cannot do that. Four rows, eight plates:
+ *
+ *      wide + narrow        8 + 4
+ *      three narrow         4 + 4 + 4
+ *      narrow + wide        4 + 8
+ *      one full plate       12
+ *
+ *  The cycle gives the page its rhythm; the tail fix below is what
+ *  makes it safe for any number of plates.
+ * ------------------------------------------------------------------ */
+
+const PATTERN = [8, 4, 4, 4, 4, 4, 8, 12] as const;
+
+/** A span in twelfths per plate, with no row left part-empty. */
+export function plateSpans(count: number): number[] {
+  const spans: number[] = [];
+  for (let i = 0; i < count; i += 1) {
+    spans.push(PATTERN[i % PATTERN.length]!);
+  }
+
+  /* Walk the spans the way the grid will, tracking where the last row
+   * starts: a plate wider than the space left wraps, which is the
+   * behaviour being mirrored here rather than guessed at. */
+  let remaining = 12;
+  let rowStart = 0;
+  for (let i = 0; i < spans.length; i += 1) {
+    if (spans[i]! > remaining) {
+      rowStart = i;
+      remaining = 12;
+    }
+    remaining -= spans[i]!;
+    if (remaining === 0) {
+      rowStart = i + 1;
+      remaining = 12;
+    }
+  }
+
+  /* A short final row stretches to fill, which is the one thing the
+   * cycle alone cannot promise - 11 plates would otherwise end on a
+   * single narrow plate with two thirds of the row empty. */
+  if (remaining > 0 && remaining < 12) {
+    const inRow = spans.length - rowStart;
+    const each = Math.floor(12 / inRow);
+    for (let i = rowStart; i < spans.length; i += 1) spans[i] = each;
+    spans[rowStart] = each + (12 - each * inRow);
+  }
+
+  return spans;
+}
+
+/* Twelfths to classes. sm is a two-column grid, so anything half the
+ * width or more takes both columns there. */
+const SPAN_CLASS: Record<number, string> = {
+  12: 'sm:col-span-2 lg:col-span-12',
+  8: 'sm:col-span-2 lg:col-span-8',
+  6: 'sm:col-span-1 lg:col-span-6',
+  4: 'sm:col-span-1 lg:col-span-4',
+  3: 'sm:col-span-1 lg:col-span-3',
 };
 
-const SPAN_SIZES: Record<LookSpan, string> = {
-  full: '100vw',
-  wide: '(min-width: 1024px) 66vw, 100vw',
-  half: '(min-width: 1024px) 50vw, (min-width: 640px) 50vw, 100vw',
-  tall: '(min-width: 1024px) 50vw, (min-width: 640px) 50vw, 100vw',
-  third: '(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw',
+const SPAN_SIZES: Record<number, string> = {
+  12: '100vw',
+  8: '(min-width: 1024px) 66vw, 100vw',
+  6: '(min-width: 1024px) 50vw, (min-width: 640px) 50vw, 100vw',
+  4: '(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw',
+  3: '(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw',
 };
 
 export function LookbookGrid({ looks }: { looks: Look[] }) {
+  /* One span per plate, computed from position. See plateSpans. */
+  const spans = plateSpans(looks.length);
+
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const lastFocused = useRef<HTMLElement | null>(null);
@@ -77,7 +143,7 @@ export function LookbookGrid({ looks }: { looks: Look[] }) {
             as="li"
             key={look.id}
             delay={(index % 3) * 80}
-            className={SPAN_CLASS[look.span]}
+            className={SPAN_CLASS[spans[index]!]}
           >
             <figure>
               <button
@@ -91,7 +157,7 @@ export function LookbookGrid({ looks }: { looks: Look[] }) {
                   alt={look.alt}
                   width={look.width}
                   height={look.height}
-                  sizes={SPAN_SIZES[look.span]}
+                  sizes={SPAN_SIZES[spans[index]!]}
                   loading="lazy"
                   className="h-auto w-full object-cover"
                 />
