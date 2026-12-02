@@ -318,10 +318,12 @@ const PALETTES = [
   { top: [199, 193, 188], bottom: [72, 68, 64], glow: [226, 221, 216] },
 ];
 
-/* Brand ink and paper, matching --color-ink and --color-porcelain in
+/* Brand paper and gold, matching --color-porcelain and --color-gold in
  * globals.css. Kept in sync by hand: this script has no access to the
- * stylesheet, so a palette change has to be made in both places. */
-const INK = [31, 77, 63];
+ * stylesheet, so a palette change has to be made in both places.
+ *
+ * --color-ink was here too, for the caption text in the corner of each
+ * plate. The plates print only the wordmark now, so nothing read it. */
 const PAPER = [247, 242, 232];
 const GOLD = [212, 184, 118];
 
@@ -338,22 +340,22 @@ function hash(str) {
 /*  Image composition                                                 */
 /* ------------------------------------------------------------------ */
 
-function labelFromPath(relPath) {
-  const base = path.basename(relPath, '.png');
-  const m = base.match(/^(.*?)-(\d+)$/);
-  const words = (m ? m[1] : base).replace(/-/g, ' ');
-  return { title: words, index: m ? m[2].padStart(2, '0') : null };
-}
-
 /**
- * A placeholder plate.
+ * A placeholder plate: a tonal field with the wordmark centred in
+ * muted gold, and nothing else on it.
  *
- * Deliberately almost empty: a tonal field with one small caption in the
- * corner. An earlier version centred a large bitmap wordmark on every
- * image, which looked passable on a product card and awful behind the
- * hero, where it competed with the real logo in the header. A
- * placeholder should read as a photograph that has not arrived yet, not
- * as a piece of design in its own right.
+ * Nothing here is readable as information, which is the point. This
+ * used to carry the word "placeholder", the filename turned into a
+ * caption, and the plate number in the opposite corner - so a missing
+ * photograph told a customer the slug of the product they were looking
+ * at and announced that the site was unfinished. A photograph that has
+ * not arrived yet should look like a plain branded tile, not like a
+ * bug report.
+ *
+ * The wordmark is small and faint on purpose. An earlier version
+ * centred a LARGE one on every plate, which competed with the real
+ * logo in the header when it sat behind the hero. Watermark weight
+ * keeps the mark centred without bringing that back.
  */
 function composeImage(relPath, width, height, opts = {}) {
   const seed = hash(relPath);
@@ -363,46 +365,28 @@ function composeImage(relPath, width, height, opts = {}) {
   const canvas = createCanvas(width, height);
   paintField(canvas, { ...palette, lightFrom });
 
-  const dark = palette.bottom[0] + palette.bottom[1] + palette.bottom[2] < 330;
-  const fg = dark ? PAPER : INK;
+  /* Scaled off the SHORTER edge so the mark carries the same visual
+   * weight on a 900px instagram square and a 2400px hero band - about
+   * 30% of the width of a portrait plate, which is the difference
+   * between a branded tile and a speck nobody notices. The hero, being
+   * much wider than it is tall, lands nearer 19% and so stays clear of
+   * the real logo in the header above it. */
+  const scale = Math.max(
+    1,
+    Math.min(12, Math.round(Math.min(width, height) / 150)),
+  );
 
-  const { title, index } = labelFromPath(relPath);
-  const caption = (opts.caption ?? title).toUpperCase();
-
-  // Small and fixed-ish: about 2% of the shorter edge, never large.
-  const scale = Math.max(1, Math.min(5, Math.round(Math.min(width, height) / 320)));
-  const pad = Math.max(12, Math.round(Math.min(width, height) * 0.035));
-  const lineGap = Math.round(GLYPH_H * scale * 0.9);
-
-  // Bottom left: what this is, and that it is not real.
-  drawText(canvas, 'placeholder', {
-    x: pad,
-    y: height - pad - GLYPH_H * scale * 2 - lineGap,
+  /* Gold on a light plate and gold on a dark one are both legible, so
+   * unlike the old caption this needs no light/dark branch. Alpha does
+   * the muting: full-strength gold reads as a logo, half reads as a
+   * watermark. */
+  drawCenteredText(canvas, 'Y & ME', {
+    y: Math.round((height - GLYPH_H * scale) / 2),
     scale,
-    tracking: 4,
-    colour: fg,
-    alpha: 0.38,
+    tracking: 3,
+    colour: GOLD,
+    alpha: 0.5,
   });
-  drawText(canvas, caption.slice(0, 34), {
-    x: pad,
-    y: height - pad - GLYPH_H * scale,
-    scale,
-    tracking: 4,
-    colour: fg,
-    alpha: 0.26,
-  });
-
-  // Bottom right: the plate number, where there is one.
-  if (index) {
-    drawText(canvas, index, {
-      x: width - pad - textWidth(index, scale, 4),
-      y: height - pad - GLYPH_H * scale,
-      scale,
-      tracking: 4,
-      colour: fg,
-      alpha: 0.26,
-    });
-  }
 
   return encodePng(width, height, canvas.data);
 }
@@ -529,31 +513,20 @@ function collectTargets() {
     add(m[1], 900, 900);
   }
 
-  /* Editorial imagery referenced from components/pages. */
-  add('/images/hero/hero-primary.png', 2400, 1500, {
-    caption: 'autumn volume i',
-  });
-  add('/images/hero/hero-portrait.png', 1200, 1600, {
-    caption: 'the atelier',
-  });
-  add('/images/editorial/story-atelier.png', 1400, 1750, {
-    caption: 'the atelier',
-  });
-  add('/images/editorial/story-fabric.png', 1400, 1050, {
-    caption: 'fabric library',
-  });
-  add('/images/editorial/about-portrait.png', 1200, 1600, {
-    caption: 'the founder',
-  });
-  add('/images/editorial/about-detail.png', 1400, 1050, {
-    caption: 'hand finishing',
-  });
-  add('/images/editorial/contact-studio.png', 1200, 1500, {
-    caption: 'the studio',
-  });
-  add('/images/editorial/newsletter.png', 1800, 1000, {
-    caption: 'join the list',
-  });
+  /* Editorial imagery referenced from components/pages.
+   *
+   * These used to carry a `caption` each, which the plate printed in
+   * its bottom corner. Plates no longer print anything but the
+   * wordmark, so the captions went with it rather than lingering as
+   * data nothing reads. */
+  add('/images/hero/hero-primary.png', 2400, 1500);
+  add('/images/hero/hero-portrait.png', 1200, 1600);
+  add('/images/editorial/story-atelier.png', 1400, 1750);
+  add('/images/editorial/story-fabric.png', 1400, 1050);
+  add('/images/editorial/about-portrait.png', 1200, 1600);
+  add('/images/editorial/about-detail.png', 1400, 1050);
+  add('/images/editorial/contact-studio.png', 1200, 1500);
+  add('/images/editorial/newsletter.png', 1800, 1000);
 
   return targets;
 }

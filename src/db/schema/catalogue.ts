@@ -113,6 +113,21 @@ export const products = mysqlTable(
     care: json('care'),
     modelNote: varchar('model_note', { length: 320 }),
 
+    /**
+     * One short line about how the piece is made - "Hand block print",
+     * "Hand chikankari", "Made to measure available".
+     *
+     * Shown on the card and the product page, under the colour, in a
+     * small muted italic. Distinct from `modelNote`, which is about the
+     * model's height and the size they wear, and from `details`, which
+     * is the bulleted list inside the accordion. This is the one line
+     * worth saying before anybody opens anything.
+     *
+     * Short on purpose: it sits on a card, so anything longer than a
+     * few words wraps the grid out of alignment.
+     */
+    note: varchar('note', { length: 160 }),
+
     badge: mysqlEnum('badge', ['new', 'bestseller', 'limited', 'last_few']),
     featured: boolean('featured').notNull().default(false),
     position: int('position').notNull().default(0),
