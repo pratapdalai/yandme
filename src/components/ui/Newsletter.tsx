@@ -78,7 +78,7 @@ export function Newsletter({ compact = false }: { compact?: boolean }) {
           placeholder="you@example.com"
           aria-invalid={state === 'error' ? true : undefined}
           aria-describedby={message ? 'newsletter-status' : undefined}
-          className="field surface-line flex-1 placeholder:opacity-60"
+          className="field field-boxed surface-line flex-1"
         />
         <button
           type="submit"

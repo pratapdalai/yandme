@@ -69,7 +69,7 @@ export function CheckoutForm() {
         </div>
 
         <div>
-          <label htmlFor="email" className="field-label">Email</label>
+          <label htmlFor="email" className="field-label">Email (optional)</label>
           <input
             id="email"
             name="email"
@@ -80,8 +80,7 @@ export function CheckoutForm() {
             autoCorrect="off"
             spellCheck={false}
             enterKeyHint="next"
-            placeholder="Optional"
-            className="field field-boxed"
+                        className="field field-boxed"
           />
         </div>
 
@@ -99,15 +98,14 @@ export function CheckoutForm() {
 
         <div className="sm:col-span-2">
           <label htmlFor="line2" className="field-label">
-            Apartment, landmark
+            Apartment, landmark (optional)
           </label>
           <input
             id="line2"
             name="line2"
             autoComplete="address-line2"
             enterKeyHint="next"
-            placeholder="Optional"
-            className="field field-boxed"
+                        className="field field-boxed"
           />
         </div>
 
@@ -159,7 +157,7 @@ export function CheckoutForm() {
 
       <div>
         <label htmlFor="note" className="field-label">Anything we should know?</label>
-        <textarea id="note" name="note" rows={3} className="field field-boxed resize-y" placeholder="Optional — sizing notes, delivery instructions" />
+        <textarea id="note" name="note" rows={3} className="field field-boxed resize-y" placeholder="Sizing notes, delivery instructions" />
       </div>
 
       {state.error && (

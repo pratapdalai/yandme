@@ -151,34 +151,31 @@ export function RequestForm({ email }: { email: string }) {
             type="tel"
             inputMode="tel"
             autoComplete="tel"
-            placeholder="Optional"
-            className="field field-boxed"
+                        className="field field-boxed"
           />
         </div>
 
         <div className="sm:col-span-2">
           <label htmlFor="pr-name" className="field-label">
-            Name
+            Name (optional)
           </label>
           <input
             id="pr-name"
             name="name"
             autoComplete="name"
-            placeholder="Optional"
-            className="field field-boxed"
+                        className="field field-boxed"
           />
         </div>
 
         <div className="sm:col-span-2">
           <label htmlFor="pr-detail" className="field-label">
-            Anything else we should know?
+            Anything else we should know? (optional)
           </label>
           <textarea
             id="pr-detail"
             name="detail"
             rows={4}
-            placeholder="Optional"
-            className="field field-boxed resize-y"
+                        className="field field-boxed resize-y"
           />
         </div>
       </div>

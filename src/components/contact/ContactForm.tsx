@@ -183,7 +183,7 @@ export function ContactForm() {
 
         <div>
           <label htmlFor="phone" className="field-label">
-            Phone / WhatsApp
+            Phone / WhatsApp (optional)
           </label>
           <input
             id="phone"
@@ -192,15 +192,14 @@ export function ContactForm() {
             autoComplete="tel"
             inputMode="tel"
             className="field field-boxed"
-            placeholder="Optional"
-          />
+                      />
         </div>
 
         <div>
           <label htmlFor="topic" className="field-label">
             What is it about?
           </label>
-          <select id="topic" name="topic" className="field cursor-pointer" defaultValue={TOPICS[0]}>
+          <select id="topic" name="topic" className="field field-boxed cursor-pointer" defaultValue={TOPICS[0]}>
             {TOPICS.map((topic) => (
               <option key={topic} value={topic}>
                 {topic}

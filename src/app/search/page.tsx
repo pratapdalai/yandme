@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 import { ProductCard } from '@/components/shop/ProductCard';
+import { CloseIcon } from '@/components/ui/Icons';
 import { ArchFrame } from '@/components/ui/ArchFrame';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { getCategories, getProducts } from '@/db/queries/catalogue';
@@ -47,7 +48,7 @@ export default async function SearchPage({
           <label htmlFor="q" className="sr-only">
             What are you looking for?
           </label>
-          <div className="flex items-end gap-3">
+            <div className="relative flex items-end gap-3">
             <input
               id="q"
               name="q"
@@ -55,8 +56,23 @@ export default async function SearchPage({
               defaultValue={query}
               placeholder="What are you looking for?"
               autoComplete="off"
-              className="field font-display flex-1 border-emerald-line text-[1.375rem] placeholder:text-sage focus:border-gold sm:text-[1.75rem]"
+                className="field font-display flex-1 border-emerald-line pr-12 text-[1.375rem] placeholder:text-sage focus:border-gold sm:text-[1.75rem]"
             />
+              {/* Our own clear button. globals.css strips WebKit's,
+                  which is a blue-grey circled cross belonging to no
+                  palette here. A link rather than a button so it
+                  works with no JavaScript: /search with no query is
+                  the empty state. Only rendered when there is
+                  something to clear. */}
+              {query && (
+                <Link
+                  href="/search"
+                  aria-label="Clear search"
+                  className="tap absolute bottom-0 right-[6.25rem] inline-flex items-center justify-center text-sage transition-colors duration-300 hover:text-gold focus-visible:text-gold"
+                >
+                  <CloseIcon className="h-4 w-4" />
+                </Link>
+              )}
             <button type="submit" className="btn-primary tap px-7">
               Search
             </button>

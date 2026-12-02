@@ -535,9 +535,17 @@
     font-size: 1rem;
     transition: border-color 0.35s var(--ease-luxe);
   }
-  .field::placeholder {
-    color: var(--color-stone);
-  }
+    /* Clearly lighter than typed text.
+     *
+     * At full --color-stone a placeholder reading "Optional" or
+     * "98765 43210" looks like a value somebody already entered, so
+     * people tab past the field thinking it is filled. Just under
+     * half strength reads as a prompt. Where the hint matters more
+     * than the example, it belongs in the label instead. */
+    .field::placeholder {
+      color: var(--surface-muted, var(--color-stone));
+      opacity: 0.48;
+    }
   .field:focus {
     outline: none;
     border-bottom-color: var(--color-ink);
@@ -559,13 +567,16 @@
     background-color: var(--color-porcelain);
     border: 1px solid var(--color-line);
     padding: 0.75rem 0.875rem;
-    min-height: 44px;
+      min-height: 48px;
   }
-  .field-boxed:focus {
-    border-color: var(--color-ink);
-    outline: 2px solid var(--color-sienna);
-    outline-offset: 1px;
-  }
+    /* Gold border and a soft gold ring, on both variants, so focus
+     * looks the same whichever field you are in. */
+    .field:focus,
+    .field-boxed:focus {
+      border-color: var(--color-gold);
+      outline: 2px solid color-mix(in srgb, var(--color-gold) 55%, transparent);
+      outline-offset: 1px;
+    }
   .field-boxed[aria-invalid='true'] {
     border-color: var(--color-maroon);
   }
@@ -587,6 +598,43 @@
     color: var(--surface-muted, var(--color-stone));
     margin-bottom: 0.25rem;
   }
+
+    /* Selects get the same box as every other field, plus our own
+     * chevron.
+     *
+     * The native arrow is a different shape, weight and colour in
+     * every browser, so a row of selects beside text inputs never
+     * quite matched. appearance:none removes it; the chevron below
+     * is an inline SVG in currentColor, so it follows the surface
+     * like everything else. padding-right keeps the text clear of
+     * it. A data: URI in a CSS background falls under img-src,
+     * which already allows data: - no policy change. */
+    select.field {
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7' viewBox='0 0 10 7' fill='none'%3E%3Cpath d='M1 1L5 5L9 1' stroke='%2352615A' stroke-width='1'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.875rem center;
+      padding-right: 2.25rem;
+    }
+
+    /* The browser's own search clear button is a blue-grey circled
+     * cross in WebKit that belongs to no palette on this site. Off
+     * it goes; the components that need one draw their own. */
+    .field::-webkit-search-cancel-button,
+    .field::-webkit-search-decoration {
+      appearance: none;
+      -webkit-appearance: none;
+    }
+
+    /* One line under a field that failed validation. */
+    .field-error {
+      display: block;
+      margin-top: 0.375rem;
+      font-size: 0.8125rem;
+      line-height: 1.4;
+      color: var(--color-maroon);
+    }
 
   /* Image treatments ----------------------------------------------- */
   .media {
