@@ -71,7 +71,7 @@ const BADGE_STYLE: Record<string, string> = {
  * two that state a fact rather than an opinion - a discount, and
  * being unbuyable. */
 const BADGE_BASE =
-  'px-2 py-1 text-[0.8125rem] uppercase leading-none tracking-[0.12em]';
+  'px-1.5 py-1 text-[0.8125rem] uppercase leading-none tracking-[0.02em] sm:px-2 sm:tracking-[0.12em]';
 
 export function ProductCard({
   product,
@@ -180,7 +180,14 @@ export function ProductCard({
 
         {/* Badges. Every one a product qualifies for renders, stacked -
             a discounted bestseller is both of those things. */}
-        <div className="pointer-events-none absolute left-0 top-0 z-[2] flex flex-col items-start gap-1 p-2.5">
+        {/* Top-left, with room kept for the save button opposite.
+              On a 154px card at 360px wide, "BESTSELLER" was 102px and
+              the control beside it 44px: 3px apart at the top, and
+              moving the badges to the bottom only put them 10px INTO
+              the quick-add instead. Neither corner has room for both at
+              the badge's old width, so the badge got narrower rather
+              than the card getting a new corner. */}
+          <div className="pointer-events-none absolute left-0 top-0 z-[2] flex max-w-[calc(100%-3.25rem)] flex-col items-start gap-1 p-2 sm:p-2.5">
           {badges.map((badge) => (
             <span key={badge.label} className={`${BADGE_BASE} ${badge.style}`}>
               {badge.label}
@@ -204,7 +211,11 @@ export function ProductCard({
       </div>
 
       <div className="pt-3.5">
-        <h3 className="font-display text-[1.1875rem] font-normal leading-snug">
+        {/* Two lines, and the room for two lines whether or not it
+              needs them. Without the reservation a one-line name beside
+              a two-line one puts their prices on different rows, which
+              is the thing a grid is for. */}
+          <h3 className="font-display line-clamp-2 min-h-[3.3rem] text-[1.1875rem] font-normal leading-snug">
           <Link href={`/product/${product.slug}`} className="card-name">
             {product.name}
           </Link>

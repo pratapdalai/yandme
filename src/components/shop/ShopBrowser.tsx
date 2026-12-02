@@ -724,7 +724,7 @@ export function ShopBrowser({
               )}
             </div>
           ) : (
-            <div className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 lg:gap-x-6 xl:grid-cols-4">
+            <div className="grid grid-cols-2 gap-x-3 gap-y-10 md:grid-cols-3 md:gap-x-4 lg:gap-x-6 xl:grid-cols-4">
               {visible.map((product, index) => (
                 <Fragment key={product.slug}>
                   <ProductCard
