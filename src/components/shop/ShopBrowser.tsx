@@ -275,6 +275,8 @@ export function ShopBrowser({
   const [sort, setSort] = useState<SortId>('featured');
   const [drawerOpen, setDrawerOpen] = useState(false);
   const drawerCloseRef = useRef<HTMLButtonElement>(null);
+  /** Where a drag on the sheet handle began, or null. */
+  const dragStart = useRef<number | null>(null);
 
   /* ---- read state out of the URL (back button included) ---------- */
   useEffect(() => {
@@ -574,11 +576,16 @@ export function ShopBrowser({
         />
       </FilterSection>
 
+      {/* Sidebar only. filterGroups renders in both the desktop
+          sidebar and the mobile sheet, and the sheet now carries its
+          own "Clear all" in the sticky footer - two controls doing the
+          same thing in one dialog is one too many, and Playwright
+          refused the ambiguous locator, which is how it surfaced. */}
       {activeCount > 0 && (
         <button
           type="button"
           onClick={clearAll}
-          className="text-link mt-6 inline-block"
+          className="text-link mt-6 hidden lg:inline-block"
         >
           Clear all filters
         </button>
@@ -807,6 +814,37 @@ export function ShopBrowser({
           />
 
             <div className="sheet-panel-up safe-panel absolute inset-x-0 bottom-0 flex max-h-[85svh] flex-col bg-porcelain">
+            {/* Drag handle, and the swipe it advertises.
+
+                A sheet that can only be dismissed by a button at the
+                far corner is a sheet a thumb cannot close. The handle
+                is the affordance; the touch handlers below are the
+                behaviour. Pointer events rather than touch events, so
+                a stylus and a trackpad drag behave the same. */}
+            <div
+              onPointerDown={(event) => {
+                dragStart.current = event.clientY;
+                /* Capture, or pointerup fires on whatever is under the
+                 * finger at the END of the drag - which after 60px is
+                 * never this handle, so the release was never seen. */
+                event.currentTarget.setPointerCapture(event.pointerId);
+              }}
+              onPointerUp={(event) => {
+                const start = dragStart.current;
+                dragStart.current = null;
+                /* 60px, so a scroll that begins on the handle does not
+                 * count and a deliberate flick does. */
+                if (start !== null && event.clientY - start > 60) {
+                  setDrawerOpen(false);
+                }
+              }}
+              className="flex touch-none justify-center pb-1 pt-3"
+            >
+              <span
+                aria-hidden="true"
+                className="block h-1 w-10 rounded-full bg-line"
+              />
+            </div>
           <div className="flex items-center justify-between border-b border-line/70 px-5 py-4">
               <h2 className="eyebrow">Filter &amp; sort</h2>
             <button
@@ -857,14 +895,26 @@ export function ShopBrowser({
               {filterGroups}
             </div>
 
-          <div className="border-t border-line/70 px-5 py-4">
+          {/* Sticky footer: what you would undo on the left, what you
+              would confirm on the right. "Clear all" only appears when
+              there is something to clear. */}
+          <div className="safe-panel flex items-center gap-3 border-t border-line/70 px-5 py-4">
+            {activeCount > 0 && (
+              <button
+                type="button"
+                onClick={clearAll}
+                className="tap shrink-0 px-1 text-[0.8125rem] text-stone underline underline-offset-4 transition-colors duration-300 hover:text-ink"
+              >
+                Clear all
+              </button>
+            )}
             <button
               type="button"
               onClick={() => setDrawerOpen(false)}
               className="btn-primary tap w-full"
             >
-              Apply{activeCount > 0 ? ` (${activeCount})` : ''} &middot;{' '}
-              {visible.length} {visible.length === 1 ? 'piece' : 'pieces'}
+              Show {visible.length}{' '}
+              {visible.length === 1 ? 'piece' : 'pieces'}
             </button>
           </div>
           </div>

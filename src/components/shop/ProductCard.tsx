@@ -206,7 +206,11 @@ export function ProductCard({
         <SaveButton slug={product.slug} name={product.name} />
 
         {quickAdd && product.inStock && (
-          <QuickAdd variants={quickAddVariants} productName={product.name} />
+          <QuickAdd
+              variants={quickAddVariants}
+              productName={product.name}
+              pricePaise={product.pricePaise}
+            />
         )}
       </div>
 

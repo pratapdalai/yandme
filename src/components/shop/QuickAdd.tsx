@@ -6,7 +6,9 @@ import { useFormStatus } from 'react-dom';
 
 import { addToCart, type CartActionState } from '@/app/cart/actions';
 import { useOpenMiniBagOnAdd } from '@/components/shop/MiniBag';
-import { PlusIcon } from '@/components/ui/Icons';
+import { CloseIcon, PlusIcon } from '@/components/ui/Icons';
+import { formatPrice } from '@/lib/format';
+import { useOverlay } from '@/lib/use-overlay';
 
 /* ==================================================================
  *  QuickAdd
@@ -20,7 +22,15 @@ import { PlusIcon } from '@/components/ui/Icons';
  *  browser rather than a fact.
  *
  *  On a touch screen there is no hover to reveal the bar, so the card
- *  shows a "+" chip that toggles it instead.
+ *  shows a "+" chip - and tapping it opens a bottom SHEET rather than
+ *  the in-card bar.
+ *
+ *  The bar works on a 300px-wide card with a mouse because a cursor can
+ *  hit a 44px target in a strip 40px tall. A thumb covers most of that
+ *  strip, and the sizes sit directly above the card's own link, so a
+ *  near miss navigates to the product instead of adding to the bag. A
+ *  sheet gives the sizes the whole width of the screen and puts them
+ *  where a thumb already is.
  * ================================================================== */
 
 export type QuickAddVariant = {
@@ -53,9 +63,12 @@ function SizeButton({ variant }: { variant: QuickAddVariant }) {
 export function QuickAdd({
   variants,
   productName,
+  pricePaise,
 }: {
   variants: QuickAddVariant[];
   productName: string;
+  /** Shown in the sheet, so the choice is made with the price in view. */
+  pricePaise: number;
 }) {
   const [state, formAction] = useActionState<CartActionState, FormData>(
     addToCart,
@@ -67,6 +80,10 @@ export function QuickAdd({
    * reopens it. */
   useOpenMiniBagOnAdd(state);
   const [open, setOpen] = useState(false);
+
+  /* Only ever true on a touch screen: the chip that sets it does
+   * not exist where there is a hover to use instead. */
+  useOverlay(open);
 
   const buyable = variants.filter((variant) => variant.inStock);
   if (!buyable.length) return null;
@@ -89,11 +106,9 @@ export function QuickAdd({
         />
       </button>
 
-      <div
-        className={`quick-add z-10 bg-porcelain/95 text-ink backdrop-blur-sm ${
-          open ? 'quick-add-open' : ''
-        }`}
-      >
+      {/* Hover devices only now - the touch path is the sheet
+          below, so this no longer takes `quick-add-open`. */}
+      <div className="quick-add z-10 bg-porcelain/95 text-ink backdrop-blur-sm">
         <form action={formAction} className="flex flex-col gap-1.5 p-2.5">
           <div className="flex items-center justify-between gap-2">
             <span className="eyebrow text-[0.8125rem] text-stone">
@@ -122,6 +137,60 @@ export function QuickAdd({
           )}
         </form>
       </div>
+
+      {/* Touch: a sheet from the bottom, using the same backdrop and
+          rise as the mini bag and the filter sheet. */}
+      {open && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Choose a size for ${productName}`}
+          className="fixed inset-0 z-[60] flex items-end"
+        >
+          <button
+            type="button"
+            aria-label="Close size picker"
+            onClick={() => setOpen(false)}
+            className="sheet-backdrop absolute inset-0 cursor-default"
+          />
+
+          <div className="sheet-panel-up safe-panel relative w-full bg-porcelain text-ink">
+            <div className="flex items-start justify-between gap-4 border-b border-line/70 px-5 py-4">
+              <div className="min-w-0">
+                <p className="eyebrow text-stone">Select size</p>
+                <p className="font-display mt-1.5 truncate text-[1.0625rem]">
+                  {productName}
+                </p>
+                <p className="mt-1 text-[0.9375rem] text-sienna">
+                  {formatPrice(pricePaise)}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                aria-label="Close"
+                className="tap -mr-2 -mt-2 inline-flex items-center justify-center text-stone transition-colors duration-300 hover:text-ink"
+              >
+                <CloseIcon className="h-4 w-4" />
+              </button>
+            </div>
+
+            <form action={formAction} className="px-5 py-5">
+              <div className="flex flex-wrap gap-2">
+                {variants.map((variant) => (
+                  <SizeButton key={variant.id} variant={variant} />
+                ))}
+              </div>
+
+              {state.error && (
+                <p role="alert" className="field-error">
+                  {state.error}
+                </p>
+              )}
+            </form>
+          </div>
+        </div>
+      )}
     </>
   );
 }
