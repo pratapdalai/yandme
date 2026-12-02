@@ -32,8 +32,15 @@ export function SizeTable({ rows }: { rows: SizeRow[] }) {
   const value = (inches: string) =>
     unit === 'in' ? `${inches}″` : `${toCm(inches)} cm`;
 
+  /* Capped at 720px and left-aligned with the page text.
+   *
+   * Four columns of two-digit numbers stretched across a 1320px shell
+   * put the Size column and the Hip column so far apart that reading
+   * across a row needed a finger on the screen. The Inches/Cm toggle
+   * sits at the right edge of the TABLE rather than the page, which is
+   * only true once the table has an edge of its own. */
   return (
-    <div>
+      <div className="max-w-[720px]">
       <div className="flex items-center justify-between gap-4">
         <h2 className="display-sm font-display">Measurements</h2>
 
@@ -61,7 +68,12 @@ export function SizeTable({ rows }: { rows: SizeRow[] }) {
       </div>
 
       <div className="no-scrollbar mt-6 overflow-x-auto">
-        <table className="w-full min-w-[30rem] border-collapse text-left text-[0.875rem]">
+          <table
+            /* table-fixed makes the four columns equal. Without it the
+               browser sizes them by content, so Size got a sliver and
+               Hip got whatever was left. */
+            className="w-full min-w-[30rem] table-fixed border-collapse text-left text-[0.875rem]"
+          >
           <caption className="sr-only">
             Y &amp; ME body measurements by size, in{' '}
             {unit === 'in' ? 'inches' : 'centimetres'}
@@ -86,13 +98,14 @@ export function SizeTable({ rows }: { rows: SizeRow[] }) {
             {rows.map((row, index) => (
               <tr
                 key={row.size}
-                className={`border-b border-line/70 ${
-                  index % 2 === 1 ? 'bg-bone/50' : ''
-                }`}
+                  /* Zebra stripes out, hover in. Alternating fills
+                     made the table look like a spreadsheet, and they
+                     fight the row you are actually pointing at. */
+                  className="border-b border-line/70 transition-colors duration-200 hover:bg-sienna-tint/60"
               >
                 <th
                   scope="row"
-                  className="font-display py-4 pr-4 text-[1.0625rem] font-normal"
+                    className="font-display py-4 pr-4 text-[1.0625rem] font-medium text-ink"
                 >
                   {row.size}
                 </th>
@@ -111,10 +124,11 @@ export function SizeTable({ rows }: { rows: SizeRow[] }) {
         </table>
       </div>
 
-      <p className="mt-4 text-[0.8125rem] leading-relaxed text-stone">
-        Body measurements, not garment measurements &mdash; the ease is
-        already built into each piece.
-      </p>
+        {/* The sentence that was here repeated the page lede word for
+            word - "body measurements, not garment measurements, the ease
+            is already built in" appears in the masthead above. Said
+            twice on one short page it reads as a page that has not been
+            read back. */}
     </div>
   );
 }

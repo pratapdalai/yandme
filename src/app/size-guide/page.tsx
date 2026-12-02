@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { WhatsAppIcon } from '@/components/ui/Icons';
 import { PageHeader } from '@/components/ui/PageHeader';
+import { MeasureDiagram } from '@/components/ui/MeasureDiagram';
 import { Reveal } from '@/components/ui/Reveal';
 import { SizeTable } from '@/components/ui/SizeTable';
 import { site } from '@/config/site';
@@ -76,6 +77,12 @@ export default function SizeGuidePage() {
                 </li>
               ))}
             </ul>
+
+              {/* The drawing sits under the list rather than beside
+                  it: the numbers only make sense read together, and
+                  side by side in a half-width column they end up far
+                  enough apart to be two separate things. */}
+              <MeasureDiagram className="mt-10 h-auto w-full max-w-[16rem]" />
           </Reveal>
 
           <Reveal delay={100} className="border border-line/70 bg-bone/40 p-8">
