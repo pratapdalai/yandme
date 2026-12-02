@@ -64,7 +64,7 @@ export async function CollectionRail() {
                     sizes="(min-width: 1024px) 19vw, (min-width: 640px) 38vw, 62vw"
                     lift
                   />
-                  <h3 className="font-display mt-4 text-center text-[1.25rem]">
+                  <h3 className="font-display label-whole mt-4 text-center text-[1.25rem]">
                     {category.label}
                   </h3>
                   {from !== undefined && (

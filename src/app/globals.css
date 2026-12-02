@@ -200,6 +200,31 @@
 /* ------------------------------------------------------------------ */
 
 @layer base {
+
+  /* Lining, tabular figures wherever a number means something.
+   *
+   * Cormorant Garamond ships OLD-STYLE figures, where 1 is x-height
+   * with no base serif - so "1 piece" renders as something most people
+   * read as "I piece", and a price reads as decoration. Old-style
+   * figures are lovely in running prose and wrong in a basket.
+   *
+   * Scoped to the display face and to tabular contexts rather than set
+   * on body: Jost's defaults are already lining, and forcing tabular
+   * figures through every paragraph would widen digits in prose for no
+   * reason. */
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  .font-display,
+  th,
+  td,
+  .eyebrow {
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
   *,
   *::before,
   *::after {
@@ -824,22 +849,58 @@
     color: var(--surface-accent, var(--color-sienna));
     transition: color 0.35s var(--ease-luxe);
   }
-  .text-link::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    bottom: 0;
-    height: 1px;
-    width: 100%;
-    background-color: currentColor;
-    transform: scaleX(0.35);
-    transform-origin: left;
-    transition: transform 0.45s var(--ease-luxe);
-  }
-  .text-link:hover::after,
-  .text-link:focus-visible::after {
-    transform: scaleX(1);
-  }
+    /* The resting underline spans the whole word.
+     *
+     * It used to rest at scaleX(0.35) and grow to full width on hover,
+     * so every text link on the site sat under a stub about a third of
+     * its own width. That reads as a rendering bug rather than as a
+     * flourish, which is the one thing a flourish must not do.
+     *
+     * The hover growth moved to ::before, so the resting line and the
+     * animated one no longer have to be the same line. */
+    .text-link::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: 1px;
+      width: 100%;
+      background-color: currentColor;
+      opacity: 0.4;
+    }
+    .text-link::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: 1px;
+      width: 100%;
+      background-color: currentColor;
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.45s var(--ease-luxe);
+    }
+    .text-link:hover::before,
+    .text-link:focus-visible::before {
+      transform: scaleX(1);
+    }
+
+    /* A label that must never be split across lines.
+     *
+     * The category arches rendered "OCCASIO / N" at some widths - the
+     * browser hyphenating a single word inside a narrow arch, which
+     * looks like a typo rather than typography. keep-all refuses the
+     * break; hyphens: none stops a soft hyphen being inserted even
+     * where a break is allowed.
+     *
+     * On a label, overflowing is the better failure: a name that runs
+     * slightly wide is legible, a name cut in half is not. */
+    .label-whole {
+      word-break: keep-all;
+      overflow-wrap: normal;
+      hyphens: none;
+    }
+
 
   /* Anything interactive clears the 44px minimum, whatever its label. */
   .tap {

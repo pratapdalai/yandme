@@ -202,7 +202,7 @@ export const footerNav: { heading: string; links: NavLink[] }[] = [
       { label: 'Co-ord sets', href: '/collections/co-ords' },
       { label: 'Kurta sets', href: '/collections/kurta-sets' },
       { label: 'Sarees & drapes', href: '/collections/sarees' },
-      { label: 'Occasion', href: '/collections/occasion' },
+      { label: 'Festive', href: '/collections/occasion' },
     ],
   },
   {

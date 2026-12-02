@@ -57,7 +57,7 @@ export function CollectionSwitcher({
                   </span>
                 </span>
                 <span
-                  className={`mt-2 block text-center text-[0.8125rem] uppercase leading-tight tracking-[0.12em] transition-colors duration-300 ${
+                  className={`label-whole mt-2 block text-center text-[0.8125rem] uppercase leading-tight tracking-[0.12em] transition-colors duration-300 ${
                     active ? 'text-gold' : 'text-sage group-hover:text-gold'
                   }`}
                 >

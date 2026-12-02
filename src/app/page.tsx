@@ -5,7 +5,6 @@ import { FeaturedCollection } from '@/components/home/FeaturedCollection';
 import { Hero } from '@/components/home/Hero';
 import { InstagramSection } from '@/components/home/InstagramSection';
 import { LookbookTeaser } from '@/components/home/LookbookTeaser';
-import { ServicePromises } from '@/components/home/ServicePromises';
 import { StoryTeaser } from '@/components/home/StoryTeaser';
 import { MarqueeBand } from '@/components/ui/MarqueeBand';
 
@@ -33,7 +32,6 @@ export default function HomePage() {
       <FeaturedCollection />
       <StoryTeaser />
       <LookbookTeaser />
-      <ServicePromises />
       <InstagramSection />
     </>
   );

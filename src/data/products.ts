@@ -105,8 +105,8 @@ export const categories: {
   },
   {
     id: 'occasion',
-    label: 'Occasion',
-    title: 'Occasion',
+    label: 'Festive',
+    title: 'Festive',
     blurb:
       'For the mehendi, the reception, the dinner that matters. Hand embroidery, made to order.',
     image: '/images/collections/occasion.png',
