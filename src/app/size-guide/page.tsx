@@ -44,6 +44,7 @@ export default function SizeGuidePage() {
   return (
     <>
       <PageHeader
+        compact
         eyebrow="Fit"
         title="Find your"
         accent="fit"

@@ -74,11 +74,12 @@ export default function AboutPage() {
   return (
     <>
       <PageHeader
-        eyebrow="About"
+        compact
+        eyebrow="Our story"
         title="Two sisters, one"
         accent="cutting table"
         lede="We started Y & ME because we could not find the clothes we wanted at a price we could justify. So we learned to make them."
-        crumbs={[{ name: 'About', path: '/about' }]}
+        crumbs={[{ name: 'Our story', path: '/about' }]}
       />
 
       {/* Opening spread */}

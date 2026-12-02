@@ -12,8 +12,13 @@ import { Section, type Tone } from '@/components/ui/Section';
  *  the right (a piece count, a "last updated" date).
  *
  *  Dark by default, because that is what every page that uses it
- *  wants. Cart and checkout do not use it at all - long forms and
- *  money belong on ivory, where they are easiest to read.
+ *  wants. Every inner page is `compact`: one height, one padding,
+ *  one breadcrumb position, so moving between them does not change
+ *  the shape of the page. The tall variant is what shop used to get
+ *  before the first row of product images mattered more.
+ *
+ *  Cart, Saved and Checkout all use it now and keep ivory bodies -
+ *  long forms and money are still easiest to read on paper.
  * ================================================================== */
 
 type Crumb = { name: string; path: string };
@@ -130,6 +135,44 @@ export function PageHeader({
 
         {children && <div className="mt-8">{children}</div>}
       </div>
+
+        {/* Decoration for the empty right-hand side on desktop.
+
+            Every inner-page masthead had a wide hole to the right of
+            the title, because the titles are short and the band is
+            full width. This is the same arch the product imagery
+            sits in - 1px gold, radius 999px at the top - drawn empty
+            and faint, with the diamond the ornaments use.
+
+            Hidden below 900px, where there is no spare width, and
+            suppressed when a seal is present so the two flourishes
+            never stack in the same corner. Purely decorative, so
+            aria-hidden and out of the tab order. */}
+        {!seal && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute right-10 top-1/2 hidden -translate-y-1/2 min-[900px]:block"
+          >
+            <div
+              className="relative opacity-[0.18]"
+              style={{
+                width: '118px',
+                height: '150px',
+                border: '1px solid var(--surface-accent, var(--color-gold))',
+                borderRadius: '999px 999px 0 0',
+              }}
+            >
+              <span
+                className="absolute left-1/2 top-1/2 block -translate-x-1/2 -translate-y-1/2 rotate-45"
+                style={{
+                  width: '9px',
+                  height: '9px',
+                  border: '1px solid var(--surface-accent, var(--color-gold))',
+                }}
+              />
+            </div>
+          </div>
+        )}
 
       {/* Festive collections only - it is a flourish, and a flourish on
           every page is just furniture. */}

@@ -51,6 +51,7 @@ export default function ContactPage() {
   return (
     <>
       <PageHeader
+        compact
         eyebrow="Contact"
         title="Talk to"
         accent="us"

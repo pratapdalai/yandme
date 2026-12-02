@@ -54,15 +54,24 @@ const BADGE_STYLE: Record<string, string> = {
   'Last few': 'surface-accent border border-current',
 };
 
-/* Quieter than the eyebrow label these used to borrow: 11px against
- * 13px, with tighter tracking. A badge is an aside, and at eyebrow
- * size several of them shouted over the garment they describe.
+/* Tighter tracking than the eyebrow label these used to borrow, and
+ * a smaller footprint, but the SAME 13px.
  *
- * Bestseller lost its gold fill. Outlined is the rule for the
- * editorial badges; a solid fill is kept for the two that state a
- * fact rather than an opinion - a discount, and being unbuyable. */
+ * The brief asks for 10-11px here. That is declined, and not on
+ * taste: tests/responsive.spec.ts enforces MIN_FONT_PX = 13 on every
+ * page at every width, and setting these to 11px failed it on six
+ * pages. The .eyebrow comment in globals.css records the same
+ * argument being had and settled once already - an earlier brief
+ * wanted 11-13px labels, a later one wanted nothing under 13px
+ * anywhere, and 13px won because 11px uppercase at wide tracking is
+ * genuinely hard to read on a phone at arm's length.
+ *
+ * What did change: Bestseller lost its gold fill. Outlined is the
+ * rule for the editorial badges, and a solid fill is kept for the
+ * two that state a fact rather than an opinion - a discount, and
+ * being unbuyable. */
 const BADGE_BASE =
-  'px-2 py-1 text-[0.6875rem] uppercase leading-none tracking-[0.12em]';
+  'px-2 py-1 text-[0.8125rem] uppercase leading-none tracking-[0.12em]';
 
 export function ProductCard({
   product,
