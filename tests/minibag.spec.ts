@@ -83,11 +83,37 @@ test.describe('mini bag', () => {
     expect(returned).not.toBe('BODY');
   });
 
+  /* The lock is on <html>, not <body>.
+   *
+   * It was on body, and `overflow: hidden` there discards the scroll
+   * position - so opening this panel halfway down a page sent the page
+   * back to the top. See src/lib/use-overlay.ts. This assertion moved
+   * with the implementation. */
   test('locks the page behind it, and unlocks on close', async ({ page }) => {
     const panel = await addFirstAvailableSize(page);
-    await expect(page.locator('body')).toHaveCSS('overflow', 'hidden');
+    await expect(page.locator('html')).toHaveCSS('overflow', 'hidden');
     await page.keyboard.press('Escape');
     await expect(panel).toBeHidden();
-    await expect(page.locator('body')).not.toHaveCSS('overflow', 'hidden');
+    await expect(page.locator('html')).not.toHaveCSS('overflow', 'hidden');
+  });
+
+  /* The bug that moving the lock was meant to fix. */
+  test('keeps the reader where they were', async ({ page }) => {
+    await page.goto(PRODUCT);
+    await page.evaluate(() => window.scrollTo(0, 500));
+    await page.waitForTimeout(300);
+    const before = await page.evaluate(() => Math.round(window.scrollY));
+    expect(before).toBeGreaterThan(400);
+
+    const size = page.locator('button[aria-pressed]').first();
+    if (await size.count()) await size.click();
+    await page.getByRole('button', { name: /add to bag/i }).click();
+    const panel = page.getByRole('dialog', { name: /bag/i });
+    await expect(panel).toBeVisible();
+
+    await page.keyboard.press('Escape');
+    await expect(panel).toBeHidden();
+    const after = await page.evaluate(() => Math.round(window.scrollY));
+    expect(Math.abs(after - before)).toBeLessThan(40);
   });
 });

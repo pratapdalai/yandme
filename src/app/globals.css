@@ -1349,8 +1349,20 @@
   .safe-bottom {
     padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
   }
+  /* The floating action sits above the safe area AND above any sticky
+   * bar that happens to be on screen. --sticky-bar-h is set by a page
+   * that puts one there, so the button lifts instead of landing on top
+   * of it - the product page hides the button outright, but the bag is
+   * getting a bar of its own and will need the lift.
+   *
+   * The sm:bottom-7 that used to sit on the element overrode this
+   * whole thing above 640px, taking the safe-area inset with it.
+   * Removed, so an iPhone keeps its clearance at every width. */
   .safe-bottom-fab {
-    bottom: max(1.25rem, calc(env(safe-area-inset-bottom) + 0.5rem));
+    bottom: calc(
+      max(1.25rem, calc(env(safe-area-inset-bottom) + 0.5rem)) +
+        var(--sticky-bar-h, 0px)
+    );
   }
 
   /* Full-screen panels: the mobile menu and the filter sheet. */

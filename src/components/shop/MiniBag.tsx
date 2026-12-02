@@ -15,6 +15,7 @@ import {
 
 import { ArrowRightIcon, CloseIcon } from '@/components/ui/Icons';
 import { formatPrice } from '@/lib/format';
+import { useOverlay } from '@/lib/use-overlay';
 
 /* ==================================================================
  *  Mini bag
@@ -125,6 +126,9 @@ function MiniBagPanel({
   state: MiniBagState;
   onClose: () => void;
 }) {
+  /* Locks the page behind it, counted - see use-overlay. */
+  useOverlay(true);
+
   const panelRef = useRef<HTMLDivElement>(null);
   const previouslyFocused = useRef<HTMLElement | null>(null);
 
@@ -141,7 +145,7 @@ function MiniBagPanel({
         ) ?? [],
       );
 
-    focusables()[0]?.focus();
+    focusables()[0]?.focus({ preventScroll: true });
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
@@ -160,23 +164,17 @@ function MiniBagPanel({
 
       if (event.shiftKey && document.activeElement === first) {
         event.preventDefault();
-        last.focus();
+        last.focus({ preventScroll: true });
       } else if (!event.shiftKey && document.activeElement === last) {
         event.preventDefault();
-        first.focus();
+        first.focus({ preventScroll: true });
       }
     };
 
     document.addEventListener('keydown', onKeyDown);
 
-    /* The page behind must not scroll while a sheet is over it, or a
-     * thumb swipe moves the wrong thing. */
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-
     return () => {
       document.removeEventListener('keydown', onKeyDown);
-      document.body.style.overflow = previousOverflow;
 
       /* Give focus back - but only if the element that had it is still
        * in the document.

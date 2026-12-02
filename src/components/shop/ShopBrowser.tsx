@@ -10,6 +10,7 @@ import {
   useState,
 } from 'react';
 
+import { useOverlay } from '@/lib/use-overlay';
 import { ProductCard } from '@/components/shop/ProductCard';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -487,17 +488,19 @@ export function ShopBrowser({
   ]);
 
   /* ---- mobile drawer plumbing ------------------------------------ */
+  /* The page behind must not scroll while this is over it. Counted,
+   * so overlapping overlays release the lock only when the last one
+   * closes - see use-overlay. */
+  useOverlay(drawerOpen);
+
   useEffect(() => {
     if (!drawerOpen) return;
-    const { overflow } = document.body.style;
-    document.body.style.overflow = 'hidden';
-    drawerCloseRef.current?.focus();
+    drawerCloseRef.current?.focus({ preventScroll: true });
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setDrawerOpen(false);
     };
     document.addEventListener('keydown', onKeyDown);
     return () => {
-      document.body.style.overflow = overflow;
       document.removeEventListener('keydown', onKeyDown);
     };
   }, [drawerOpen]);

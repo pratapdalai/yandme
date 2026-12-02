@@ -9,6 +9,7 @@ import {
   ArrowRightIcon,
   CloseIcon,
 } from '@/components/ui/Icons';
+import { useOverlay } from '@/lib/use-overlay';
 import { Reveal } from '@/components/ui/Reveal';
 import type { Look } from '@/data/lookbook';
 
@@ -111,13 +112,16 @@ export function LookbookGrid({ looks }: { looks: Look[] }) {
     [looks.length],
   );
 
+  /* The page behind must not scroll while this is over it. Counted,
+   * so overlapping overlays release the lock only when the last one
+   * closes - see use-overlay. */
+  useOverlay(openIndex !== null);
+
   useEffect(() => {
     if (openIndex === null) return;
 
     lastFocused.current = document.activeElement as HTMLElement | null;
-    const { overflow } = document.body.style;
-    document.body.style.overflow = 'hidden';
-    closeRef.current?.focus();
+    closeRef.current?.focus({ preventScroll: true });
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') close();
@@ -127,7 +131,6 @@ export function LookbookGrid({ looks }: { looks: Look[] }) {
     document.addEventListener('keydown', onKeyDown);
 
     return () => {
-      document.body.style.overflow = overflow;
       document.removeEventListener('keydown', onKeyDown);
       lastFocused.current?.focus?.();
     };

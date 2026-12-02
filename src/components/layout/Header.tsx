@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { useOverlay } from '@/lib/use-overlay';
 import { Logo } from '@/components/ui/Logo';
 import {
   CloseIcon,
@@ -70,10 +71,10 @@ function useFocusTrap(
 
       if (event.shiftKey && current === first) {
         event.preventDefault();
-        last.focus();
+        last.focus({ preventScroll: true });
       } else if (!event.shiftKey && current === last) {
         event.preventDefault();
-        first.focus();
+        first.focus({ preventScroll: true });
       }
     };
 
@@ -137,7 +138,7 @@ export function Header({
   /* Escape closes search; opening it moves focus into the field. */
   useEffect(() => {
     if (!searchOpen) return;
-    searchInputRef.current?.focus();
+    searchInputRef.current?.focus({ preventScroll: true });
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') closeSearch();
     };
@@ -174,12 +175,15 @@ export function Header({
   }, [query, searchOpen]);
 
   /* Lock the page behind the drawer, and wire up Escape. */
+  /* The page behind must not scroll while this is over it. Counted,
+   * so overlapping overlays release the lock only when the last one
+   * closes - see use-overlay. */
+  useOverlay(menuOpen || searchOpen);
+
   useEffect(() => {
     if (!menuOpen) return;
 
-    const { overflow } = document.body.style;
-    document.body.style.overflow = 'hidden';
-    closeButtonRef.current?.focus();
+    closeButtonRef.current?.focus({ preventScroll: true });
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setMenuOpen(false);
@@ -187,7 +191,6 @@ export function Header({
     document.addEventListener('keydown', onKeyDown);
 
     return () => {
-      document.body.style.overflow = overflow;
       document.removeEventListener('keydown', onKeyDown);
     };
   }, [menuOpen]);
