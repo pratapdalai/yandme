@@ -20,9 +20,6 @@ import { getSettings } from '@/lib/settings';
 
 type Params = { slug: string };
 
-/** Collections that carry the seal in their header. */
-const FESTIVE = new Set(['occasion', 'sarees']);
-
 export const revalidate = 300;
 
 /** One page per collection, built ahead of time and refreshed by ISR. */
@@ -86,13 +83,12 @@ export default async function CollectionPage({
         meta={
           <CollectionSwitcher categories={categories} activeId={category.id} />
         }
-        /* Festive collections only - occasion wear and drapes are
-         * where the hand-finishing is the point. */
-        seal={
-          FESTIVE.has(category.id)
-            ? 'Hand-finished · Bhubaneswar · Since 2021 · '
-            : undefined
-        }
+        /* No seal. It was on occasion wear and drapes, where the
+         * hand-finishing is the point - but the header already puts
+         * the collection arches on the right-hand side, and a 104px
+         * disc dropped on top of them covered the last one at 1280px
+         * and floated outside the content column at 1920. The shop
+         * header carries no stamp and reads better for it. */
         compact
       />
 

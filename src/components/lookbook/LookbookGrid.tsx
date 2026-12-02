@@ -71,6 +71,26 @@ export function plateSpans(count: number): number[] {
     spans[rowStart] = each + (12 - each * inRow);
   }
 
+  /* Never two full-width plates in a row.
+   *
+   * The cycle only ever has one 12 in eight, but the stretch above can
+   * turn a short final row into a 12 - and if the plate before it was
+   * the cycle's own 12, the page ends on two full-bleed plates
+   * stacked, which reads as the grid having given up. Splitting the
+   * second one into two halves keeps the row full and the rhythm. */
+  for (let i = 1; i < spans.length; i += 1) {
+    if (spans[i] === 12 && spans[i - 1] === 12) {
+      spans[i] = 12;
+      if (i + 1 < spans.length) {
+        spans[i] = 6;
+        spans[i + 1] = 6;
+      } else {
+        spans[i] = 8;
+        spans[i - 1] = 8;
+      }
+    }
+  }
+
   return spans;
 }
 
@@ -82,6 +102,30 @@ const SPAN_CLASS: Record<number, string> = {
   6: 'sm:col-span-1 lg:col-span-6',
   4: 'sm:col-span-1 lg:col-span-4',
   3: 'sm:col-span-1 lg:col-span-3',
+};
+
+/* What each plate is allowed to be.
+ *
+ * The images are mostly 1200x1600, so a 12-span plate rendered at its
+ * natural ratio came out 1760px tall on a 1320px page - taller than
+ * any screen it will be read on, and a full scroll of one photograph.
+ * A full-width plate is a cover, and a cover is landscape; a wide
+ * plate is 3:2. The narrow ones keep their own shape, because a
+ * portrait plate in a third of a row is exactly right.
+ *
+ * object-cover crops rather than squashes, and the wrapper's
+ * aspect-ratio reserves the height before the image arrives, so
+ * capping costs nothing in layout shift. */
+const SPAN_FRAME: Record<number, string> = {
+  /* `block` is load-bearing. These wrappers are spans - a <figure>'s
+   * button may not contain a div - and an inline box has no
+   * aspect-ratio and gives an absolutely positioned child nothing to
+   * fill, so the capped plates collapsed to zero height. */
+  12: 'block relative aspect-[16/9] max-h-[80vh] overflow-hidden',
+  8: 'block relative aspect-[3/2] overflow-hidden',
+  6: 'block',
+  4: 'block',
+  3: 'block',
 };
 
 const SPAN_SIZES: Record<number, string> = {
@@ -155,33 +199,46 @@ export function LookbookGrid({ looks }: { looks: Look[] }) {
                 className="media media-zoom group block w-full"
                 aria-label={`Open plate ${look.id}, ${look.title}`}
               >
-                <Image
-                  src={look.src}
-                  alt={look.alt}
-                  width={look.width}
-                  height={look.height}
-                  sizes={SPAN_SIZES[spans[index]!]}
-                  loading="lazy"
-                  className="h-auto w-full object-cover"
-                />
+                <span className={SPAN_FRAME[spans[index]!] ?? ''}>
+                  <Image
+                    src={look.src}
+                    alt={look.alt}
+                    width={look.width}
+                    height={look.height}
+                    sizes={SPAN_SIZES[spans[index]!]}
+                    loading="lazy"
+                    className={
+                      SPAN_FRAME[spans[index]!]?.includes('aspect-')
+                        ? 'absolute inset-0 h-full w-full object-cover'
+                        : 'h-auto w-full object-cover'
+                    }
+                  />
+                </span>
               </button>
 
               <figcaption className="mt-4 flex items-start justify-between gap-6">
                 <div className="max-w-md">
                   <h2 className="font-display text-[1.125rem]">{look.title}</h2>
-                  <p className="mt-1 text-[0.8125rem] leading-relaxed text-stone">
+                  {/* surface-muted and surface-accent, not stone and
+                      sienna. This grid sits on a dark emerald band, and
+                      those two are dark colours: the standfirst came
+                      out at well under 4.5:1 and "Shop this look" was
+                      brown on green. The tone wrapper already knows
+                      which surface it is on - sage and gold here,
+                      stone and sienna on ivory. */}
+                  <p className="surface-muted mt-1 text-[0.8125rem] leading-relaxed">
                     {look.caption}
                   </p>
                   {look.productSlug && (
                     <Link
                       href={`/product/${look.productSlug}`}
-                      className="eyebrow link-sweep mt-3 inline-block text-[0.8125rem] text-sienna"
+                      className="eyebrow link-sweep surface-accent mt-3 inline-block text-[0.8125rem]"
                     >
                       Shop this look
                     </Link>
                   )}
                 </div>
-                <span className="eyebrow shrink-0 text-[0.8125rem] text-stone">
+                <span className="eyebrow surface-muted shrink-0 text-[0.8125rem]">
                   {look.id}
                 </span>
               </figcaption>

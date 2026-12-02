@@ -488,6 +488,32 @@
     line-height: 0.92;
     letter-spacing: -0.02em;
   }
+
+  /* The home headline, which is two lines and must stay two lines.
+   *
+   * .display-xl's 7vw is sized for a heading that owns the full
+   * measure. The hero's headline shares its row with the arch from
+   * 1024px up, so it has rather less than half the width - and
+   * between about 1024 and 1270 "Woven in gold." no longer fitted on
+   * one line, so the heading broke into three and the shape of the
+   * page changed for 250px of the range.
+   *
+   * 6vw with a 5rem ceiling is what fits the narrower column, and
+   * each line carries white-space: nowrap so a near miss shows up as
+   * overflow in a test rather than as a silent third line. The
+   * ceiling matters as much as the slope: above 1464px the shell
+   * stops growing, so the column stops growing with it, and a size
+   * that kept climbing with the viewport would break the line again
+   * on a wide screen. */
+  .display-hero {
+    font-size: clamp(2.5rem, 6vw, 5rem);
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+  }
+  .display-hero > span {
+    display: block;
+    white-space: nowrap;
+  }
   .display-lg {
     font-size: clamp(2.25rem, 5vw, 3.25rem);
     line-height: 1;

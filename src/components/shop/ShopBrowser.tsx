@@ -274,6 +274,7 @@ export function ShopBrowser({
   const [selectedBands, setSelectedBands] = useState<string[]>([]);
   const [sort, setSort] = useState<SortId>('featured');
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const toolbarRef = useRef<HTMLDivElement>(null);
   const drawerCloseRef = useRef<HTMLButtonElement>(null);
   /** Where a drag on the sheet handle began, or null. */
   const dragStart = useRef<number | null>(null);
@@ -292,6 +293,36 @@ export function ShopBrowser({
   }, [searchParams]);
 
   /* ---- write state back into the URL ----------------------------- */
+  /* After a filter or a sort, put the toolbar back under the header -
+   * but only if it has left the screen.
+   *
+   * Ticking a box from the last row of a long grid removed most of the
+   * grid, so the page got shorter under the reader and the viewport
+   * was left sitting on the footer: the filter had worked and there
+   * was no evidence of it anywhere in view. Scrolling unconditionally
+   * would be worse the other way, dragging the page about while
+   * someone works through the sidebar with the toolbar already in
+   * front of them.
+   *
+   * The toolbar carries scroll-mt-28, so 'start' lands it below the
+   * sticky header rather than under it. */
+  const keepToolbarInView = useCallback(() => {
+    const node = toolbarRef.current;
+    if (!node) return;
+    /* Not while the filter sheet is over the page: it holds the same
+     * controls, the page behind it is locked, and scrolling something
+     * nobody can see only shifts the ground when the sheet closes. */
+    if (drawerOpen) return;
+
+    const box = node.getBoundingClientRect();
+    const headerHeight =
+      document.querySelector('header')?.getBoundingClientRect().height ?? 0;
+    const inView = box.top >= headerHeight && box.bottom <= window.innerHeight;
+    if (inView) return;
+
+    node.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [drawerOpen]);
+
   const pushState = useCallback(
     (next: {
       category?: string[];
@@ -316,8 +347,9 @@ export function ShopBrowser({
       router.replace(query ? `${pathname}?${query}` : pathname, {
         scroll: false,
       });
+      keepToolbarInView();
     },
-    [router, pathname, searchParams],
+    [router, pathname, searchParams, keepToolbarInView],
   );
 
   const toggle = (list: string[], value: string) =>
@@ -596,7 +628,10 @@ export function ShopBrowser({
   return (
     <div className="shell pb-16">
       {/* Toolbar: count, then the filters in force, then sort. */}
-      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 border-b border-line/70 py-4">
+      <div
+        ref={toolbarRef}
+        className="scroll-mt-28 flex flex-wrap items-center justify-between gap-x-6 gap-y-4 border-b border-line/70 py-4"
+      >
         <p className="text-[0.8125rem] text-stone" aria-live="polite">
           {visible.length} {visible.length === 1 ? 'piece' : 'pieces'}
         </p>

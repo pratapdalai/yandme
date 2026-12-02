@@ -131,18 +131,38 @@ test.describe('mini bag', () => {
     expect(returned).not.toBe('BODY');
   });
 
-  /* The lock is on <html>, not <body>.
+  /* The lock fixes <body>.
    *
-   * It was on body, and `overflow: hidden` there discards the scroll
-   * position - so opening this panel halfway down a page sent the page
-   * back to the top. See src/lib/use-overlay.ts. This assertion moved
-   * with the implementation. */
+   * It was `overflow: hidden` on <html>, which holds the page still
+   * and takes away the scrollport the header is sticky against - so
+   * opening this from halfway down a page sent the header off the top
+   * of the screen with the panel attached to it. See
+   * src/lib/use-overlay.ts. This assertion moved with the
+   * implementation, and the one below it checks what that broke. */
   test('locks the page behind it, and unlocks on close', async ({ page }) => {
     const panel = await addFirstAvailableSize(page);
-    await expect(page.locator('html')).toHaveCSS('overflow', 'hidden');
+    await expect(page.locator('body')).toHaveCSS('position', 'fixed');
     await page.keyboard.press('Escape');
     await expect(panel).toBeHidden();
-    await expect(page.locator('html')).not.toHaveCSS('overflow', 'hidden');
+    await expect(page.locator('body')).not.toHaveCSS('position', 'fixed');
+  });
+
+  /* The header must still be on screen behind it. */
+  test('leaves the sticky header where it was', async ({ page }) => {
+    await page.goto(PRODUCT);
+    await page.evaluate(() => window.scrollTo(0, 900));
+    await page.waitForTimeout(400);
+
+    const size = page.locator('button[aria-pressed]').first();
+    if (await size.count()) await size.click();
+    const add = page.locator('#add-to-bag').getByRole('button');
+    await add.dispatchEvent('click');
+    await expect(page.getByRole('dialog', { name: /bag/i })).toBeVisible();
+
+    const header = await page.evaluate(() =>
+      Math.round(document.querySelector('header')!.getBoundingClientRect().y),
+    );
+    expect(header, 'header stayed at the top of the viewport').toBe(0);
   });
 
   /* The bug that moving the lock was meant to fix.

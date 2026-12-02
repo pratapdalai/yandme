@@ -55,7 +55,13 @@ export function Hero() {
       <div className="shell py-10 lg:py-12">
         <div className="flex flex-col gap-10 lg:grid lg:grid-cols-[5fr_7fr] lg:items-center lg:gap-10">
           {/* Arch - first on a phone, second on a desktop */}
-          <div className="order-1 flex justify-center lg:order-2 lg:justify-center">
+          {/* Centred on a phone, flush right from 1024px up, so the
+              arch's right edge lands on the same line as the header's
+              WhatsApp button and the content edge below it. Centred in
+              its column it stopped 171px short at 1280 and 216px short
+              at 1920, which read as the page having two different
+              right margins. */}
+          <div className="order-1 flex justify-center lg:order-2 lg:justify-end">
             {/* This wrapper is the arch's own box, so the seal and the
                 look number hang off the ARCH rather than off the whole
                 column. Anchored to the column they drifted into the
@@ -88,7 +94,10 @@ export function Hero() {
                 priority
               />
 
-              <p className="font-display absolute -top-2 -right-3 text-[0.9375rem] italic text-gold">
+              {/* Above the arch and flush with its right edge, rather
+                  than 12px outside it. Outside is now outside the
+                  content column too, since the arch sits on that edge. */}
+              <p className="font-display absolute -top-7 right-0 text-[0.9375rem] italic text-gold">
                 no. 07
               </p>
 
@@ -114,10 +123,18 @@ export function Hero() {
           <div className="order-2 lg:order-1">
             <p className="eyebrow surface-accent">The festive edit</p>
 
-            <h1 className="display-xl font-display mt-6">
-              Woven in <em className="surface-accent italic">gold.</em>
-              <br />
-              Worn by <em className="surface-accent italic">you.</em>
+            {/* Two spans, not a <br>. The break was already explicit;
+                what was not was that each half had to stay on its own
+                line, and between 1024 and 1270 the first half did not.
+                A span per line is what .display-hero can hold with
+                white-space: nowrap. */}
+            <h1 className="display-hero font-display mt-6">
+              <span>
+                Woven in <em className="surface-accent italic">gold.</em>
+              </span>
+              <span>
+                Worn by <em className="surface-accent italic">you.</em>
+              </span>
             </h1>
 
             <p className="mt-7 max-w-md text-[1rem] leading-relaxed text-sage">

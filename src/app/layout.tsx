@@ -4,6 +4,7 @@ import { headers } from 'next/headers';
 import './globals.css';
 
 import { AnnouncementBar } from '@/components/layout/AnnouncementBar';
+import { ScrollToTop } from '@/components/layout/ScrollToTop';
 import { Footer } from '@/components/layout/Footer';
 import { TrustStrip } from '@/components/ui/TrustStrip';
 import { Header } from '@/components/layout/Header';
@@ -180,6 +181,7 @@ export default async function RootLayout({
         <SettingsProvider value={settings}>
           <WishlistProvider>
             <MiniBagProvider>
+          <ScrollToTop />
           <AnnouncementBar />
           <Header categories={categories} cartCount={cartCount} />
 

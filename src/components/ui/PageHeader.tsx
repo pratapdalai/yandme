@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
-import { Seal } from '@/components/ui/Seal';
 import { Section, type Tone } from '@/components/ui/Section';
 
 /* ==================================================================
@@ -32,7 +31,6 @@ export function PageHeader({
   crumbs,
   meta,
   updated,
-  seal,
   tone = 'dark',
   align = 'left',
   compact = false,
@@ -58,8 +56,6 @@ export function PageHeader({
    * should look like.
    */
   updated?: string;
-  /** Festive collections get a turning seal. */
-  seal?: string;
   tone?: Tone;
   align?: 'left' | 'center';
   /** For listing pages, where the goods matter more than the headline. */
@@ -178,14 +174,14 @@ export function PageHeader({
             and faint, with the diamond the ornaments use.
 
             Hidden below 900px, where there is no spare width, and
-            suppressed when a seal OR a `meta` slot is present, since
-            both of those already occupy the right-hand side - the
-            collection arches on shop are `meta`, and the outline was
-            drawn straight through them. One flourish per corner.
+            suppressed when a `meta` slot is present, since that
+            already occupies the right-hand side - the collection
+            arches are `meta`, and the outline was drawn straight
+            through them. One flourish per corner.
 
             Purely decorative, so aria-hidden and out of the tab
             order. */}
-        {!seal && !meta && (
+        {!meta && (
           <div
             aria-hidden="true"
             className="pointer-events-none absolute right-10 top-1/2 hidden -translate-y-1/2 min-[900px]:block"
@@ -211,13 +207,6 @@ export function PageHeader({
           </div>
         )}
 
-      {/* Festive collections only - it is a flourish, and a flourish on
-          every page is just furniture. */}
-      {seal && (
-        <div className="pointer-events-none absolute right-6 top-8 hidden lg:block">
-          <Seal text={seal} size={104} />
-        </div>
-      )}
     </Section>
   );
 }
