@@ -12,6 +12,7 @@ import { ServiceWorkerRegistrar } from '@/components/pwa/ServiceWorkerRegistrar'
 import { JsonLd } from '@/components/seo/JsonLd';
 import { site } from '@/config/site';
 import { SettingsProvider } from '@/components/SettingsProvider';
+import { MiniBagProvider } from '@/components/shop/MiniBag';
 import { WishlistProvider } from '@/components/shop/WishlistProvider';
 import { getCategories } from '@/db/queries/catalogue';
 import { getSettings } from '@/lib/settings';
@@ -178,6 +179,7 @@ export default async function RootLayout({
 
         <SettingsProvider value={settings}>
           <WishlistProvider>
+            <MiniBagProvider>
           <AnnouncementBar />
           <Header categories={categories} cartCount={cartCount} />
 
@@ -197,6 +199,7 @@ export default async function RootLayout({
           <Footer settings={settings} />
           <WhatsAppFab />
           <ServiceWorkerRegistrar />
+            </MiniBagProvider>
           </WishlistProvider>
         </SettingsProvider>
 

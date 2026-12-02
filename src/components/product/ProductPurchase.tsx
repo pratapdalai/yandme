@@ -5,6 +5,7 @@ import { useActionState, useRef, useState } from 'react';
 import { useFormStatus } from 'react-dom';
 
 import { addToCart, type CartActionState } from '@/app/cart/actions';
+import { useOpenMiniBagOnAdd } from '@/components/shop/MiniBag';
 
 import { WhatsAppIcon } from '@/components/ui/Icons';
 import type { ProductView, Size } from '@/db/queries/catalogue';
@@ -50,6 +51,11 @@ export function ProductPurchase({ product }: { product: ProductView }) {
     addToCart,
     {},
   );
+
+  /* Opens the mini bag once the add succeeds. Keyed on the
+   * action's own timestamp, so adding the same piece twice
+   * reopens it. */
+  useOpenMiniBagOnAdd(bagState);
   const settings = useSettings();
 
   const selectedVariant = product.variants.find(

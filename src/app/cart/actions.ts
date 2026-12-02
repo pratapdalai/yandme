@@ -5,9 +5,33 @@ import { revalidatePath } from 'next/cache';
 
 import { db } from '@/db/client';
 import { cartItems, productVariants, products } from '@/db/schema';
-import { ensureCart } from '@/lib/cart';
+import { ensureCart, getCart } from '@/lib/cart';
 
-export type CartActionState = { error?: string; added?: string };
+/**
+ * What the add-to-bag action hands back.
+ *
+ * `added` was a sentence for a status line. The mini bag needs the
+ * parts rather than the sentence - the piece, its size, what it
+ * cost and what the bag now holds - so the panel can be filled from
+ * the action that just ran instead of fetching the cart again. No
+ * new endpoint, and nothing on the client that has to be kept in
+ * step with the server.
+ */
+export type CartActionState = {
+  error?: string;
+  added?: string;
+  /** Bumped on every successful add, so the panel knows to reopen
+   *  even when the same piece is added twice. */
+  addedAt?: number;
+  item?: {
+    name: string;
+    size: string;
+    pricePaise: number;
+    image: string | null;
+  };
+  itemCount?: number;
+  subtotalPaise?: number;
+};
 
 const MAX_PER_LINE = 10;
 
@@ -76,7 +100,25 @@ export async function addToCart(
 
   revalidatePath('/cart');
   revalidatePath('/', 'layout');
-  return { added: `${variant.productName} (${variant.title})` };
+  /* Read the bag back so the panel can show a real subtotal. One
+   * extra query on an action that already did three, and it keeps
+   * the number the customer sees the same number the bag page will
+   * show them a moment later. */
+  const cart = await getCart();
+  const line = cart.lines.find((l) => l.variantId === variantId);
+
+  return {
+    added: `${variant.productName} (${variant.title})`,
+    addedAt: Date.now(),
+    item: {
+      name: variant.productName,
+      size: variant.title,
+      pricePaise: variant.pricePaise,
+      image: line?.image ?? null,
+    },
+    itemCount: cart.totals.itemCount,
+    subtotalPaise: cart.totals.subtotalPaise,
+  };
 }
 
 /** Change a line's quantity, or remove it when set to zero. */

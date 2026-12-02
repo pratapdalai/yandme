@@ -278,7 +278,8 @@ export function Header({
               {wishlistCount > 0 && (
                 <span
                   aria-hidden="true"
-                  className="absolute right-0.5 top-1 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-gold px-1 text-[0.8125rem] leading-none text-emerald-deep"
+                  key={wishlistCount}
+                  className="count-badge count-badge-pop"
                 >
                   {wishlistCount > 9 ? '9+' : wishlistCount}
                 </span>
@@ -298,7 +299,8 @@ export function Header({
               {cartCount > 0 && (
                 <span
                   aria-hidden="true"
-                  className="absolute right-0.5 top-1 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-gold px-1 text-[0.8125rem] leading-none text-emerald-deep"
+                  key={cartCount}
+                  className="count-badge count-badge-pop"
                 >
                   {cartCount > 9 ? '9+' : cartCount}
                 </span>

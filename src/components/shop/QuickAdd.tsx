@@ -5,6 +5,7 @@ import { useActionState, useState } from 'react';
 import { useFormStatus } from 'react-dom';
 
 import { addToCart, type CartActionState } from '@/app/cart/actions';
+import { useOpenMiniBagOnAdd } from '@/components/shop/MiniBag';
 import { PlusIcon } from '@/components/ui/Icons';
 
 /* ==================================================================
@@ -60,6 +61,11 @@ export function QuickAdd({
     addToCart,
     {},
   );
+
+  /* Opens the mini bag once the add succeeds. Keyed on the
+   * action's own timestamp, so adding the same piece twice
+   * reopens it. */
+  useOpenMiniBagOnAdd(state);
   const [open, setOpen] = useState(false);
 
   const buyable = variants.filter((variant) => variant.inStock);

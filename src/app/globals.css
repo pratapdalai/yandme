@@ -475,6 +475,76 @@
     color: var(--color-porcelain);
   }
 
+
+    /* ---- Sheets, drawers and the mini bag ----------------------
+     *
+     * One backdrop and one movement for all of them. A panel that
+     * slides in at a different speed from the sheet next to it is
+     * how an interface starts feeling assembled rather than
+     * designed, so the timing lives here rather than in each
+     * component.
+     *
+     * The panel enters from the bottom below 640px and from the
+     * right above it: a thumb reaches up, a cursor comes from the
+     * edge it clicked. */
+    /* The count on the bag and heart icons.
+     *
+     * 18px rather than the 16px it was, and pushed clear of the
+     * glyph rather than sitting on top of it - at 16px tight to the
+     * icon the digit read as part of the drawing. It pops once when
+     * the number changes, which is the only signal a desktop visitor
+     * gets that something landed. */
+    .count-badge {
+      position: absolute;
+      top: -2px;
+      right: -6px;
+      display: inline-flex;
+      height: 18px;
+      min-width: 18px;
+      align-items: center;
+      justify-content: center;
+      padding: 0 4px;
+      border-radius: 999px;
+      background-color: var(--color-gold);
+      color: var(--color-emerald-deep);
+      font-size: 0.6875rem;
+      font-variant-numeric: lining-nums tabular-nums;
+      line-height: 1;
+    }
+    .count-badge-pop {
+      animation: count-pop 0.32s var(--ease-luxe) both;
+    }
+    @keyframes count-pop {
+      0% { transform: scale(0.6); }
+      55% { transform: scale(1.18); }
+      100% { transform: scale(1); }
+    }
+
+    .sheet-backdrop {
+      background-color: color-mix(in srgb, var(--color-emerald-night) 72%, transparent);
+      animation: sheet-fade 0.25s ease-out both;
+    }
+    .sheet-panel {
+      animation: sheet-up 0.25s ease-out both;
+    }
+    @media (min-width: 640px) {
+      .sheet-panel {
+        animation-name: sheet-in;
+      }
+    }
+    @keyframes sheet-fade {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes sheet-up {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+    @keyframes sheet-in {
+      from { transform: translateX(100%); }
+      to { transform: translateX(0); }
+    }
+
   /* Emerald, not WhatsApp green - the glyph carries the recognition
    * and a brand green would be the only colour outside the palette. */
   .btn-whatsapp {
@@ -878,6 +948,52 @@
     opacity: 0.45;
     cursor: not-allowed;
   }
+
+    /* Secondary: the same box as .btn-primary, outlined instead of
+     * filled.
+     *
+     * Self-contained like .btn-primary rather than layered on .btn.
+     * The older .btn-light and .btn-outline only carry colours and
+     * need .btn beside them for the flex box - the mini bag was
+     * written with .btn-light alone and came out left-aligned with
+     * its arrow wrapped onto a second line. One class that does the
+     * whole job cannot be half-applied. */
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.625rem;
+      min-height: 3rem;
+      padding: 0 1.75rem;
+      font-size: 0.8125rem;
+      font-weight: 400;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      text-align: center;
+      cursor: pointer;
+      background-color: transparent;
+      border: 1px solid var(--btn-edge, var(--color-ink));
+      color: var(--btn-label, var(--color-ink));
+      transition: background-color 0.4s var(--ease-luxe),
+        color 0.4s var(--ease-luxe), border-color 0.4s var(--ease-luxe);
+    }
+    .tone-dark .btn-secondary,
+    .tone-noir .btn-secondary {
+      --btn-edge: color-mix(in srgb, var(--color-porcelain) 45%, transparent);
+      --btn-label: var(--color-porcelain);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      border-color: var(--btn-edge-hover, var(--color-ink));
+      background-color: var(--btn-face-hover, transparent);
+    }
+    .tone-dark .btn-secondary:hover:not(:disabled),
+    .tone-noir .btn-secondary:hover:not(:disabled) {
+      --btn-edge-hover: var(--color-porcelain);
+    }
+    .btn-secondary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
 
   /* The arrow slides rather than the gap growing, so the button's box
    * never changes size and nothing below it moves. */
