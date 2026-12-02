@@ -135,11 +135,17 @@ npm run audit        # production only - this is the one that matters
 npm run audit:all    # everything, including tools that never deploy
 ```
 
-`npm audit` with no arguments counts build and test tooling. Those
-packages are installed on a developer laptop; Hostinger runs
-`npm ci --omit=dev` and never receives them. A long report from the
-plain command can sit on top of a production tree with nothing wrong
-with it, and that is the situation here.
+`npm audit` with no arguments counts build and test tooling. Hostinger
+runs a plain `npm install`, so it **does** receive those packages — the
+deploy log carries the `@esbuild-kit` deprecation warnings, which only
+reach it through `drizzle-kit`, and reports the same 4 moderate
+findings as the full tree rather than the 0 of the production one.
+
+What makes them harmless is therefore reachability, not absence:
+nothing on that server ever starts esbuild's dev server, runs
+drizzle-kit or launches Lighthouse. A long report from the plain
+command can sit on top of a production tree with nothing wrong with
+it, and that is the situation here.
 
 As of 1 December 2026: **production 0, full tree 4 moderate.**
 

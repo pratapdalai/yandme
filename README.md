@@ -272,9 +272,10 @@ npm run db:studio     # browse the data in a local UI
 npm run shopify:csv   # export the catalogue as a Shopify import file
 ```
 
-> **The build now needs a database.** Product, collection and shop pages are
-> pre-rendered from the catalogue, so `npm run build` fails without a reachable
-> `DATABASE_URL`. Set it in hPanel's environment variables before deploying.
+> **The build now needs a database.** `generateStaticParams` enumerates the
+> product, collection and policy routes from the catalogue, so `npm run build`
+> fails without a reachable `DATABASE_URL` — it stops at "Collecting page data".
+> Set it in hPanel's environment variables before deploying.
 
 ### Where products live now
 
@@ -283,8 +284,11 @@ the `products`, `product_variants` and `inventory_levels` tables. Re-running
 `db:seed` rebuilds those rows from the file and discards edits made elsewhere,
 so do not run it against production once you start editing there.
 
-Pages refresh themselves every five minutes. To make an edit appear immediately,
-POST to `/api/revalidate` with `REVALIDATE_SECRET`:
+Pages are rendered on demand, so an edit is visible on the very next request —
+there is no cache to wait out. The `revalidate = 300` exports on the storefront
+pages are inert for now; see **Why every page renders on demand** below.
+`/api/revalidate` is kept for the day that changes, and still clears any route
+cache entries:
 
 ```bash
 curl -X POST https://yandm.in/api/revalidate   -H 'Content-Type: application/json'   -d '{"secret":"...","paths":["/product/fiorella-wrap-dress"]}'
@@ -360,8 +364,8 @@ What is in there:
 | `/admin/products/<handle>` | Edit title, summary, status, badge, featured, the price and stock of each size, and upload photographs |
 | `/admin/enquiries` | Contact form inbox, markable new/replied/closed, plus the mailing list |
 
-Saving a product pushes the change to the live shop within seconds — it does
-not wait for the five-minute refresh.
+Saving a product shows up on the live shop immediately: pages are rendered on
+demand, so the next request reads the row you just wrote.
 
 ### Uploading photographs
 
@@ -476,8 +480,9 @@ You do not set an install command or a start command. Hostinger runs `npm instal
 itself, then your build command, then starts the Next.js server for you.
 
 **Environment variables** (hPanel → Environment variables — they persist across
-deploys). Set these **before the first build**: product and collection pages are
-pre-rendered from the catalogue, so the build fails without a database.
+deploys). Set these **before the first build**: the product and collection routes
+are enumerated from the catalogue at build time, so the build fails without a
+database.
 
 ```
 NEXT_PUBLIC_SITE_URL=https://yandm.in
@@ -566,8 +571,20 @@ queue. You can also hit **Redeploy** in the site dashboard.
 ### Things worth knowing
 
 - **Cold starts.** Hostinger stops an app's process after a quiet period and starts it
-  again on the next request, so the first hit after an idle spell is slower. Every page
-  here is pre-rendered static HTML, which keeps that as short as it can be.
+  again on the next request, so the first hit after an idle spell is slower — it has to
+  boot Node *and* server-render the page, database queries included. `generateStaticParams`
+  still runs at build time, which is why the build needs a database, but the HTML itself
+  is not prerendered.
+- **Why every page renders on demand.** `src/app/layout.tsx` reads the CSP nonce with
+  `await headers()`. A dynamic API in the **root** layout opts every route beneath it out
+  of static rendering, so a deployed build's route table marks them all `ƒ`, and only the
+  file-based assets (`icon.png`, `apple-icon.png`, `manifest.webmanifest`, `robots.txt`,
+  `sitemap.xml`) come out static. The `revalidate = 300` exports on the storefront pages
+  are therefore inert for HTML caching. This is inherent, not accidental: a per-request
+  nonce cannot live inside prerendered HTML — you get one or the other. Worth revisiting
+  only if the nonce is traded for a hash-based policy. Note that `src/proxy.ts` sends the
+  policy as Report-Only unless `CSP_ENFORCE=true`, so until that is set the cost is being
+  paid for a policy that only reports.
 - **Build limits.** Install and build each get 15 minutes — this project builds in well
   under one.
 - **If the deploy fails with a missing standalone build**, add
@@ -606,9 +623,10 @@ social preview cards are all built from it.
   cards, `sitemap.xml` and `robots.txt` generated from the product data, and
   JSON-LD structured data (`ClothingStore`, `Product` with price and availability,
   `BreadcrumbList`, `FAQPage`) so products can appear as rich results.
-- **Performance** — every page is pre-rendered as static HTML at build time, images are
-  converted to AVIF/WebP and resized per screen, and both typefaces are self-hosted and
-  preloaded so there is no third-party request and no build-time font download.
+- **Performance** — images are converted to AVIF/WebP and resized per screen, and both
+  typefaces are self-hosted and preloaded so there is no third-party request and no
+  build-time font download. Pages are server-rendered on demand rather than prerendered,
+  for the reason under **Why every page renders on demand**.
 - **Accessibility** — a skip link, visible focus rings, labelled form fields with live
   error messages, keyboard-operable gallery, filters and lightbox, colour contrast at
   WCAG AA, and `prefers-reduced-motion` honoured throughout.

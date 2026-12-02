@@ -127,10 +127,20 @@ limit. Two-factor lives in `src/lib/totp.ts` and `src/lib/two-factor.ts`.
 
 ### Caching and revalidation
 
-Storefront pages are static with `revalidate = 300`; everything per-customer or per-admin
-(`/admin/*`, `/cart`, `/checkout`, `/order/[number]`, API routes) is `force-dynamic`. Admin saves call
-`revalidatePath` so an edit appears in seconds rather than after the five-minute window; external callers
-POST to `/api/revalidate` with `REVALIDATE_SECRET`.
+Storefront pages declare `revalidate = 300` and `generateStaticParams()`, but **in production every
+route renders on demand**. `src/app/layout.tsx` reads the CSP nonce with `await headers()`, and a
+dynamic API in the root layout opts every route beneath it out of static rendering — a deployed build's
+route table marks all of them `ƒ`, with only the file-based assets (`icon.png`, `manifest.webmanifest`,
+`robots.txt`, `sitemap.xml`) static. The `revalidate` exports are therefore inert for HTML caching, and
+a cold start pays for a full server render including database queries.
+
+That is inherent to a per-request nonce, not a bug: nonce-based CSP and prerendered HTML are mutually
+exclusive. Note the policy is Report-Only unless `CSP_ENFORCE=true`. Treat README.md's "every page is
+pre-rendered as static HTML" as describing an intent that the nonce has since overtaken.
+
+Per-customer and per-admin routes (`/admin/*`, `/cart`, `/checkout`, `/order/[number]`, API routes) are
+additionally `force-dynamic`. Admin saves call `revalidatePath`, and external callers POST to
+`/api/revalidate` with `REVALIDATE_SECRET`.
 
 ### Startup, environment and secrets
 
