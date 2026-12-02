@@ -1,5 +1,6 @@
 import Link from 'next/link';
 
+import { FooterLinkGroup } from '@/components/layout/FooterLinkGroup';
 import { Logo } from '@/components/ui/Logo';
 import { Newsletter } from '@/components/ui/Newsletter';
 import { TempleBorder } from '@/components/ui/Ornament';
@@ -122,25 +123,16 @@ export function Footer({ settings }: { settings: SiteSettings }) {
               </p>
             </div>
 
-            {footerNav.map((column) => (
-              <nav key={column.heading} aria-label={column.heading}>
-                <h2 className="text-[0.8125rem] font-medium uppercase tracking-[0.2em] text-gold">
-                  {column.heading}
-                </h2>
-                <ul className="mt-5 space-y-3">
-                  {column.links.map((link) => (
-                    <li key={link.href}>
-                      <Link
-                        href={link.href}
-                        className="link-sweep text-[0.875rem] text-bone transition-colors duration-500 hover:text-gold"
-                      >
-                        {link.label}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
-            ))}
+              {/* Accordions on a phone, plain lists from 640px up - see
+                  FooterLinkGroup. "Talk to us" below stays open, since it
+                  is the one column somebody is looking for. */}
+              {footerNav.map((column) => (
+                <FooterLinkGroup
+                  key={column.heading}
+                  heading={column.heading}
+                  links={column.links}
+                />
+              ))}
 
             <div>
               <h2 className="text-[0.8125rem] font-medium uppercase tracking-[0.2em] text-gold">
