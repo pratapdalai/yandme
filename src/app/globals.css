@@ -426,7 +426,18 @@
   .header-bar {
     transition: background-color 0.5s var(--ease-luxe),
       border-color 0.5s var(--ease-luxe), color 0.5s var(--ease-luxe),
-      backdrop-filter 0.5s var(--ease-luxe);
+      backdrop-filter 0.5s var(--ease-luxe),
+      box-shadow 0.5s var(--ease-luxe);
+  }
+
+  /* Once the page has moved, the bar lifts off it.
+   *
+   * Long and soft rather than tight and dark: a hard edge under a
+   * sticky bar reads as a second border below the one already there.
+   * Emerald-tinted, not black - a neutral shadow over the ivory page
+   * goes grey, and grey is the one colour this palette does not have. */
+  .header-bar.is-scrolled {
+    box-shadow: 0 14px 34px -22px rgba(22, 53, 44, 0.55);
   }
 
   /* Small letterspaced label used throughout */
@@ -636,8 +647,23 @@
     transition: transform 0.5s var(--ease-luxe);
   }
   .link-sweep:hover::after,
-  .link-sweep:focus-visible::after {
+  .link-sweep:focus-visible::after,
+  .link-sweep[aria-current='page']::after {
     transform: scaleX(1);
+  }
+
+  /* The rule under the page you are on is drawn, not animated: it is
+   * already true when the page arrives, and a line that sweeps itself
+   * in on load says something happened.
+   *
+   * It lives here rather than as a `[&::after]:scale-x-100` utility on
+   * the link, which is what it was and which never worked. Tailwind's
+   * scale-* utilities set the `scale` property; .link-sweep::after
+   * hides itself with `transform: scaleX(0)`. The two are separate
+   * properties and both apply, so the result was scale 1 of a
+   * transform of 0 - still nothing. */
+  .link-sweep[aria-current='page']::after {
+    transition: none;
   }
 
   .link-quiet {

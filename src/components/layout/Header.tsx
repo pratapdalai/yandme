@@ -199,7 +199,11 @@ export function Header({
     href === '/' ? pathname === '/' : pathname.startsWith(href);
 
   return (
-    <header className="tone-dark header-bar sticky top-0 z-40 border-b border-emerald-line/70">
+    <header
+      className={`tone-dark header-bar sticky top-0 z-40 border-b border-emerald-line/70 ${
+        scrolled ? 'is-scrolled' : ''
+      }`}
+    >
       <div className="shell">
         <div
           className={`grid grid-cols-[auto_1fr_auto] items-center gap-4 transition-[height] duration-500 ease-[var(--ease-luxe)] lg:grid-cols-[1fr_auto_1fr] ${
@@ -226,9 +230,13 @@ export function Header({
                     <Link
                       href={item.href}
                       aria-current={isActive(item.href) ? 'page' : undefined}
+                      /* The rule under the current page comes from
+                         aria-current in globals.css, not from a class:
+                         the state is already in the markup, and two
+                         things saying the same thing drift apart. */
                       className={`eyebrow link-sweep transition-colors duration-500 ${
                         isActive(item.href)
-                          ? 'text-gold [&::after]:scale-x-100'
+                          ? 'text-gold'
                           : 'text-porcelain/75 hover:text-porcelain'
                       }`}
                     >
