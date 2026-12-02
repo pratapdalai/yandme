@@ -532,6 +532,15 @@
     .sheet-panel {
       animation: sheet-up 0.25s ease-out both;
     }
+    /* Always rises, whatever the width. The mini bag switches to a
+     * side panel on a wide screen because it is anchored right
+     * there; the filter sheet is anchored to the bottom at every
+     * width it appears at, so sliding it in from the side would
+     * contradict where it actually sits. Same 250ms ease-out. */
+    .sheet-panel-up {
+      animation: sheet-up 0.25s ease-out both;
+    }
+
     @media (min-width: 640px) {
       .sheet-panel {
         animation-name: sheet-in;

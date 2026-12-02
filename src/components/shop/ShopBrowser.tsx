@@ -629,7 +629,10 @@ export function ShopBrowser({
             Filter &amp; sort{activeCount > 0 ? ` (${activeCount})` : ''}
           </button>
 
-          <div className="relative flex items-center gap-2">
+            {/* Desktop only. On a phone this sat beside a button already
+                labelled "Filter & sort", so the page offered two sort
+                controls and one of them was hidden inside the other. */}
+            <div className="relative hidden items-center gap-2 lg:flex">
             <label htmlFor="sort" className="eyebrow hidden text-stone sm:block">
               Sort
             </label>
@@ -797,12 +800,12 @@ export function ShopBrowser({
             type="button"
             aria-label="Close filters"
             onClick={() => setDrawerOpen(false)}
-            className="absolute inset-0 bg-emerald-night/50"
+              className="sheet-backdrop absolute inset-0"
           />
 
-          <div className="rise-in safe-panel absolute inset-x-0 bottom-0 flex max-h-[85svh] flex-col bg-porcelain">
+            <div className="sheet-panel-up safe-panel absolute inset-x-0 bottom-0 flex max-h-[85svh] flex-col bg-porcelain">
           <div className="flex items-center justify-between border-b border-line/70 px-5 py-4">
-            <h2 className="eyebrow">Filter</h2>
+              <h2 className="eyebrow">Filter &amp; sort</h2>
             <button
               ref={drawerCloseRef}
               type="button"
@@ -814,7 +817,42 @@ export function ShopBrowser({
             </button>
           </div>
 
-          <div className="flex-1 overflow-y-auto px-5 py-6">{filterGroups}</div>
+            <div className="no-scrollbar flex-1 overflow-y-auto px-5 py-6">
+              {/* Sort lives in the sheet on a phone, because the select
+                  that used to carry it is desktop-only now. Full-width
+                  rows rather than a native select: the sheet is already
+                  a list of choices, and one of them behaving like a
+                  system dropdown would be the odd one out.
+
+                  Single-select, so these are aria-pressed buttons in a
+                  group rather than toggles - only one sort can be true
+                  at a time. */}
+              <FilterSection legend="Sort">
+                <ul className="grid gap-2">
+                  {SORTS.map((option) => (
+                    <li key={option.id}>
+                      <button
+                        type="button"
+                        aria-pressed={sort === option.id}
+                        onClick={() => {
+                          setSort(option.id);
+                          pushState({ sort: option.id });
+                        }}
+                        className={`min-h-11 w-full border px-3.5 text-left text-[0.8125rem] transition-colors duration-300 ${
+                          sort === option.id
+                            ? 'border-ink bg-ink text-porcelain'
+                            : 'border-line text-graphite hover:border-ink'
+                        }`}
+                      >
+                        {option.label}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </FilterSection>
+
+              {filterGroups}
+            </div>
 
           <div className="border-t border-line/70 px-5 py-4">
             <button

@@ -480,7 +480,10 @@ export function Header({
             </div>
           </div>
 
-          <div className="shell flex-1 overflow-y-auto pb-10">
+          {/* no-scrollbar: a light system scrollbar down the right of a
+              dark drawer is the one piece of chrome the theme cannot
+              reach. The utility already existed for the rails. */}
+          <div className="no-scrollbar shell flex-1 overflow-y-auto pb-10">
             <nav aria-label="Mobile" className="pt-4">
               <ul>
                 {primaryNav.map((item, index) => (
@@ -529,9 +532,23 @@ export function Header({
             </form>
 
             <p className="eyebrow mt-10 text-sage">Collections</p>
-            <ul className="mt-4 grid grid-cols-3 gap-3">
+              {/* A swipe row, not a grid.
+
+                  Five categories in three columns is 3 + 2, so the last
+                  row had a hole where a third arch should be. The other
+                  option the brief offers - two columns with the last
+                  item spanning both - makes one double-width arch, and
+                  an arch is 3:4; stretched across two columns it towers
+                  over its neighbours.
+
+                  A row keeps every arch the same size, and the one
+                  clipped at the right edge is what tells you there is
+                  more to see. The negative margin lets it bleed past the
+                  gutter on that side only - it starts at the page
+                  margin, like everything else in the drawer. */}
+              <ul className="rail no-scrollbar -mr-5 mt-4 gap-3 pr-5">
               {categories.map((category) => (
-                <li key={category.id}>
+                  <li key={category.id} className="w-[38vw] max-w-[9.5rem] shrink-0">
                   <Link href={`/collections/${category.id}`} className="block">
                     <span className="arch-frame block p-1">
                       <span
@@ -542,7 +559,7 @@ export function Header({
                           src={category.image}
                           alt=""
                           fill
-                          sizes="33vw"
+                            sizes="38vw"
                           className="object-cover"
                         />
                       </span>
