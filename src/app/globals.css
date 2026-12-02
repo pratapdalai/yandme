@@ -375,6 +375,35 @@
     }
   }
 
+  /* Escapes the shell gutter, so an image can reach both edges of a
+   * phone while the copy around it stays inset.
+   *
+   * The margin mirrors .shell's own padding expression rather than
+   * hardcoding 20px: on a notched phone the gutter is the safe-area
+   * inset instead, and a margin that did not match would leave the
+   * image either short of the edge or a few pixels past it, which is
+   * a horizontal scrollbar on the whole page.
+   *
+   * Phones and tablets only. From 1024px the gallery sits in a column
+   * beside the details, where edge to edge would mean running under
+   * the text. */
+  .bleed-phone {
+    margin-left: calc(-1 * max(1.25rem, env(safe-area-inset-left)));
+    margin-right: calc(-1 * max(1.25rem, env(safe-area-inset-right)));
+  }
+  @media (min-width: 640px) {
+    .bleed-phone {
+      margin-left: calc(-1 * max(2rem, env(safe-area-inset-left)));
+      margin-right: calc(-1 * max(2rem, env(safe-area-inset-right)));
+    }
+  }
+  @media (min-width: 1024px) {
+    .bleed-phone {
+      margin-left: 0;
+      margin-right: 0;
+    }
+  }
+
   .shell-narrow {
     width: 100%;
     margin-inline: auto;

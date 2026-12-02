@@ -76,7 +76,7 @@ export function ProductGallery({
       )}
 
       {/* Main scroller */}
-      <div className="min-w-0 flex-1">
+      <div className="bleed-phone relative min-w-0 flex-1">
         <div
           ref={railRef}
           className="rail rail-flush aspect-[3/4] w-full"
@@ -99,29 +99,43 @@ export function ProductGallery({
           ))}
         </div>
 
-        {/* Dots - mobile only */}
+        {/* Dots, inside the image on a phone.
+ 
+            They were below it, which cost a row of vertical space and,
+            worse, read as a separate control rather than as part of the
+            photograph you are swiping. Overlaid, the image can run to
+            both edges with nothing underneath it to interrupt.
+ 
+            A gradient carries them: a 3px rule has to sit on top of
+            whatever the photograph happens to be at that point, and
+            without the scrim an ivory hem or a pale wall would swallow
+            it. The buttons stay a full 44px - a 3px tap target is a
+            target nobody hits - so the row is taller than it looks. */}
         {images.length > 1 && (
-          <div className="mt-4 flex items-center justify-center gap-2 lg:hidden">
-            {images.map((image, index) => (
-              <button
-                key={image.src}
-                type="button"
-                onClick={() => goTo(index)}
-                aria-label={`Show image ${index + 1} of ${images.length}`}
-                aria-current={index === active ? 'true' : undefined}
-                /* The indicator stays a 3px rule; the button around it
-                 * is a full 44px, because a 3px tap target on a phone
-                 * is a target nobody hits. */
-                className="inline-flex min-h-11 min-w-11 items-center justify-center"
-              >
-                <span
-                  className={`block h-[3px] w-6 transition-colors duration-500 ${
-                    index === active ? 'bg-sienna' : 'bg-line'
-                  }`}
-                />
-              </button>
-            ))}
-          </div>
+          <>
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-noir/45 to-transparent lg:hidden"
+            />
+            <div className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-1 lg:hidden">
+              {images.map((image, index) => (
+                <button
+                  key={image.src}
+                  type="button"
+                  onClick={() => goTo(index)}
+                  aria-label={`Show image ${index + 1} of ${images.length}`}
+                  aria-current={index === active ? 'true' : undefined}
+                  className="inline-flex min-h-11 min-w-11 items-center justify-center"
+                >
+                  <span
+                    className={`block h-[3px] w-6 transition-colors duration-500 ${
+                      index === active ? 'bg-porcelain' : 'bg-porcelain/40'
+                    }`}
+                  />
+                </button>
+              ))}
+            </div>
+          </>
         )}
       </div>
     </div>

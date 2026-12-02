@@ -47,7 +47,7 @@ export function ProductPurchase({ product }: { product: ProductView }) {
   );
   const [needsSize, setNeedsSize] = useState(false);
   const sizeGroupRef = useRef<HTMLDivElement>(null);
-  const [bagState, bagAction] = useActionState<CartActionState, FormData>(
+  const [bagState, bagAction, bagPending] = useActionState<CartActionState, FormData>(
     addToCart,
     {},
   );
@@ -161,7 +161,7 @@ export function ProductPurchase({ product }: { product: ProductView }) {
       {/* Buy */}
       <div className="mt-8 space-y-3">
         {product.inStock && (
-          <form action={bagAction}>
+          <form id="add-to-bag" action={bagAction}>
             <input
               type="hidden"
               name="variantId"
@@ -237,7 +237,7 @@ export function ProductPurchase({ product }: { product: ProductView }) {
       {/* Sticky order bar - phones only */}
       <div className="safe-bottom fixed inset-x-0 bottom-0 z-30 border-t border-line/70 bg-porcelain/95 backdrop-blur-md lg:hidden">
         <div className="flex items-center gap-3 px-4 py-3">
-          <div className="min-w-0 flex-1">
+          <div className="min-w-0 shrink">
             <p className="truncate text-[0.8125rem]">{product.name}</p>
             <p className="text-[0.8125rem] text-stone">
               {formatPrice(product.pricePaise)}
@@ -245,22 +245,58 @@ export function ProductPurchase({ product }: { product: ProductView }) {
             </p>
           </div>
           {product.inStock ? (
-            <a
-              href={orderLink}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={guardSize}
-              className="btn btn-whatsapp shrink-0 px-5"
-            >
-              <WhatsAppIcon className="h-4 w-4" />
-              Order
-            </a>
+            <>
+              {/*
+                One main action, and it is the one that buys.
+
+                The bar used to lead with WhatsApp, so the first thing
+                a thumb reached for took the reader off the site before
+                the bag had anything in it. Add to bag is the button
+                now, in the same gold with the same offset shadow as
+                the one up the page, because the treatment is how you
+                know which control buys. WhatsApp keeps a place beside
+                it as a glyph - enough for an action everyone here
+                already knows is available.
+
+                It submits the form above by id rather than carrying a
+                second one of its own, so there is one action, one
+                hidden variantId and one set of rules about sizes.
+              */}
+              <button
+                type="submit"
+                form="add-to-bag"
+                onClick={(event) => {
+                  if (size) return;
+                  event.preventDefault();
+                  setNeedsSize(true);
+                  sizeGroupRef.current?.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'center',
+                  });
+                }}
+                disabled={bagPending}
+                aria-disabled={!selectedVariant}
+                className="btn-offset ml-auto min-w-0 flex-1 px-4"
+              >
+                {bagPending ? 'Adding…' : size ? 'Add to bag' : 'Select a size'}
+              </button>
+              <a
+                href={orderLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={guardSize}
+                aria-label="Order on WhatsApp"
+                className="tap inline-flex shrink-0 items-center justify-center border border-line text-whatsapp transition-colors duration-300 hover:border-ink"
+              >
+                <WhatsAppIcon className="h-5 w-5" />
+              </a>
+            </>
           ) : (
             <a
               href={restockLink}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn btn-outline shrink-0 px-5"
+              className="btn btn-outline ml-auto shrink-0 px-5"
             >
               Restock
             </a>

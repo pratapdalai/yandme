@@ -22,7 +22,7 @@ export function Accordion({
       className="group border-b border-line/70 [&_summary::-webkit-details-marker]:hidden"
       open={defaultOpen}
     >
-      <summary className="flex min-h-[44px] cursor-pointer items-center justify-between gap-4 py-5">
+      <summary className="flex min-h-12 cursor-pointer items-center justify-between gap-4 py-5">
         <span
           className={
             plain ? 'font-display pr-2 text-[1.0625rem]' : 'eyebrow'
