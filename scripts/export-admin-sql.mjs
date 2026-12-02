@@ -96,13 +96,41 @@ for (let i = 0; i < argv.length; i += 1) {
 }
 
 const email = positional[0]?.trim().toLowerCase();
-const name = positional[1]?.trim() || email?.split('@')[0] || 'Admin';
 
 if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
   usage(
     email
       ? `"${email}" does not look like an email address.`
       : 'Give the email address for the account.',
+  );
+}
+
+/* Both values have to fit their columns, or MySQL rejects the paste
+ * under strict mode - and it does that AFTER the one-time password
+ * below has been printed, with the hash in the statement as its only
+ * other copy. The two are handled differently on purpose.
+ *
+ * email is varchar(255) and is the UNIQUE key the login form matches
+ * on, so it is REFUSED rather than clamped. Shortening it would
+ * quietly create an account at an address nobody can sign in with,
+ * and the DELETE below would aim at that prefix rather than at the
+ * person. An address this long is a mistake, not a preference. */
+if (email.length > 255) {
+  usage(
+    `That email address is ${email.length} characters; the column holds 255.`,
+  );
+}
+
+/* name is varchar(120), and here clamping IS right: it is a label,
+ * not an identity, and team/actions.ts clamps it the same way. Said
+ * out loud rather than done silently - someone should know their
+ * colleague's name was shortened. */
+const rawName = positional[1]?.trim() || email.split('@')[0] || 'Admin';
+const name = rawName.slice(0, 120);
+if (name !== rawName) {
+  console.error(
+    `Note: the name was ${rawName.length} characters and has been ` +
+      'shortened to 120, the width of the column.',
   );
 }
 
