@@ -12,6 +12,7 @@ import {
 
 import { useOverlay } from '@/lib/use-overlay';
 import { ProductCard } from '@/components/shop/ProductCard';
+import { CheckboxBox } from '@/components/ui/Checkbox';
 import { Select } from '@/components/ui/Select';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -207,33 +208,18 @@ function CheckRow({
         htmlFor={id}
         className="flex min-h-[36px] cursor-pointer items-center gap-3 text-[0.875rem] text-graphite"
       >
+        {/* The box itself is shared with the checkout's opt-in -
+            see components/ui/Checkbox.tsx. It was written inline here
+            and nowhere else, so checkout had the operating system's
+            box next to this site's fields. */}
         <input
           id={id}
           type="checkbox"
           checked={checked}
           onChange={onToggle}
-          className="peer sr-only"
+          className="check-input sr-only"
         />
-        <span
-          aria-hidden="true"
-          className={`inline-flex h-[1.05rem] w-[1.05rem] shrink-0 items-center justify-center border transition-colors duration-300 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-sienna ${
-            checked ? 'border-ink bg-ink' : 'border-line bg-transparent'
-          }`}
-        >
-          {checked && (
-            <svg
-              viewBox="0 0 24 24"
-              className="h-3 w-3 text-porcelain"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={3}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M4.5 12.5l5 5 10-11" />
-            </svg>
-          )}
-        </span>
+        <CheckboxBox />
         <span className="flex-1">{label}</span>
         <span className="text-[0.8125rem] tabular-nums text-stone">
           ({count})

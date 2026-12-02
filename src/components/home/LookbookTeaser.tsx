@@ -28,20 +28,32 @@ export function LookbookTeaser() {
           accent="Quiet Light"
         />
 
-        <div className="mt-10 grid gap-5 sm:grid-cols-3 lg:mt-14 lg:gap-7">
+        {/* A swipe row on a phone, the staggered grid from 640px up.
+ 
+            Three full-width 3:4 plates stacked is about two and a half
+            screens of lookbook on a 390px phone before the button that
+            opens the actual lookbook. As a rail they are one screen,
+            and the partial fourth edge is what says there is more.
+ 
+            One element, two layouts: .rail sets flex and overflow,
+            sm:grid puts both back. The negative right margin lets the
+            row run into the shell's gutter so the next plate is cut by
+            the screen edge rather than by the page margin, which is
+            what reads as "swipe me". */}
+        <div className="rail rail-flush no-scrollbar -mr-5 mt-10 gap-5 pr-5 sm:mr-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:pr-0 lg:mt-14 lg:gap-7">
           {selection.map((look, index) => (
             <Reveal
               key={look.id}
               delay={index * 90}
               /* The middle plate drops and the last one rises, which is
                  what stops three equal images reading as a filmstrip. */
-              className={
+              className={`w-[76vw] shrink-0 sm:w-auto ${
                 index === 1
                   ? 'sm:mt-10 lg:mt-16'
                   : index === 2
                     ? 'sm:-mt-4 lg:-mt-8'
                     : ''
-              }
+              }`}
             >
               <Link href="/lookbook" className="group block">
                 <div className="media media-zoom aspect-[3/4] w-full">
@@ -49,7 +61,7 @@ export function LookbookTeaser() {
                     src={look.src}
                     alt={look.alt}
                     fill
-                    sizes="(min-width: 640px) 31vw, 100vw"
+                    sizes="(min-width: 640px) 31vw, 76vw"
                     loading="lazy"
                     className="object-cover"
                   />

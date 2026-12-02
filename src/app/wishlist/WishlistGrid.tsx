@@ -1,5 +1,7 @@
 'use client';
 
+import type { ReactNode } from 'react';
+
 import Link from 'next/link';
 
 import { ProductCard } from '@/components/shop/ProductCard';
@@ -22,7 +24,14 @@ import type { ProductView } from '@/db/queries/catalogue';
  *  catalogue order.
  * ================================================================== */
 
-export function WishlistGrid({ products }: { products: ProductView[] }) {
+export function WishlistGrid({
+  products,
+  empty,
+}: {
+  products: ProductView[];
+  /** Shown instead of a dead end when nothing is saved. */
+  empty?: ReactNode;
+}) {
   const { slugs, ready } = useWishlist();
 
   const bySlug = new Map(products.map((product) => [product.slug, product]));
@@ -39,6 +48,7 @@ export function WishlistGrid({ products }: { products: ProductView[] }) {
 
   if (saved.length === 0) {
     return (
+      <>
       <div className="border border-line/70 px-6 py-16 text-center">
         <p className="font-display text-[1.75rem]">Nothing saved yet.</p>
         <p className="mx-auto mt-3 max-w-sm text-[0.9375rem] leading-relaxed text-stone">
@@ -49,6 +59,11 @@ export function WishlistGrid({ products }: { products: ProductView[] }) {
           <ArrowRightIcon className="btn-arrow h-3.5 w-3.5" />
         </Link>
       </div>
+      {/* Somewhere to go, rather than a box and a full stop. The empty
+          bag has had this; the empty saved list was the one dead end
+          left on the site. */}
+      {empty}
+      </>
     );
   }
 

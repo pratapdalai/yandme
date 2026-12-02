@@ -1,6 +1,9 @@
 'use client';
 
 import Link from 'next/link';
+
+import { Checkbox } from '@/components/ui/Checkbox';
+import { formatPrice } from '@/lib/format';
 import { useActionState, useRef } from 'react';
 import { useFormStatus } from 'react-dom';
 
@@ -8,16 +11,20 @@ import { ShieldIcon } from '@/components/ui/Icons';
 import { INDIAN_STATES } from '@/lib/tax';
 import { placeOrder, type CheckoutState } from './actions';
 
-function PlaceButton() {
+function PlaceButton({ className = 'w-full' }: { className?: string }) {
   const { pending } = useFormStatus();
   return (
-    <button type="submit" disabled={pending} className="btn-primary tap w-full">
+    <button
+      type="submit"
+      disabled={pending}
+      className={`btn-primary tap ${className}`}
+    >
       {pending ? 'Placing your order\u2026' : 'Place order'}
     </button>
   );
 }
 
-export function CheckoutForm() {
+export function CheckoutForm({ totalPaise }: { totalPaise: number }) {
   const [state, formAction] = useActionState<CheckoutState, FormData>(
     placeOrder,
     {},
@@ -166,6 +173,18 @@ export function CheckoutForm() {
         </p>
       )}
 
+      {/* The reassurance sits DIRECTLY above the button it reassures
+          about. It was under the privacy paragraph, four blocks below
+          - which is to say it answered "am I about to be charged?"
+          only for someone who had already decided not to find out. */}
+      <p className="flex items-start justify-center gap-2 text-center text-[0.8125rem] leading-relaxed text-stone">
+        <ShieldIcon className="mt-px h-3.5 w-3.5 shrink-0 text-sienna" />
+        <span>
+          Nothing is charged here &mdash; we confirm on WhatsApp. Placing the
+          order holds your sizes for you.
+        </span>
+      </p>
+
       <PlaceButton />
 
       {/* ------------------------------------------------------------
@@ -177,18 +196,14 @@ export function CheckoutForm() {
           one. Unticked by default, because a pre-ticked box is not
           consent that was given, only consent that was not noticed.
           ------------------------------------------------------------ */}
-      <label className="flex cursor-pointer items-start gap-3 border border-line/70 bg-bone/30 p-4">
-        <input
-          type="checkbox"
-          name="marketingOptIn"
-          value="yes"
-          className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--color-ink)]"
-        />
-        <span className="text-[0.8125rem] leading-relaxed text-graphite">
-          Email me when new pieces land. Optional, nothing to do with this
-          order, and you can stop any time.
-        </span>
-      </label>
+      <Checkbox
+        name="marketingOptIn"
+        value="yes"
+        className="border border-line/70 bg-bone/30 p-4"
+      >
+        Email me when new pieces land. Optional, nothing to do with this
+        order, and you can stop any time.
+      </Checkbox>
 
       {/* What we collect and why, at the point of collection. */}
       <p className="text-[0.8125rem] leading-relaxed text-stone">
@@ -205,13 +220,22 @@ export function CheckoutForm() {
         </Link>
       </p>
 
-      <p className="flex items-start justify-center gap-2 text-center text-[0.8125rem] leading-relaxed text-stone">
-        <ShieldIcon className="mt-px h-3.5 w-3.5 shrink-0 text-sienna" />
-        <span>
-          Nothing is charged here &mdash; we confirm on WhatsApp. Placing the
-          order holds your sizes for you.
-        </span>
-      </p>
+      {/* The same action, parked at the bottom of a phone screen.
+ 
+          Inside the form rather than beside it, so useFormStatus sees
+          the same submission and the bar says "Placing..." at the same
+          moment the button in the page does. A checkout form is long
+          enough on a phone that the button is several screens from the
+          field someone is filling in. */}
+      <div className="safe-bottom fixed inset-x-0 bottom-0 z-30 border-t border-line/70 bg-porcelain/95 backdrop-blur-md lg:hidden">
+        <div className="flex items-center gap-3 px-4 py-3">
+          <div className="min-w-0">
+            <p className="eyebrow text-stone">Total</p>
+            <p className="mt-1 text-[0.9375rem]">{formatPrice(totalPaise)}</p>
+          </div>
+          <PlaceButton className="ml-auto min-w-0 flex-1" />
+        </div>
+      </div>
     </form>
   );
 }

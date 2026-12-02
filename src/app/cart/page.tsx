@@ -61,40 +61,7 @@ export default async function CartPage() {
         />
 
       <Section tone="light" as="div">
-        <div className="shell pb-20 pt-10 lg:pt-14">
-
-          {/* Free shipping progress, at the top where it can still change
-              what someone does next. */}
-          {lines.length > 0 && (
-            <div className="mt-8 max-w-xl" aria-live="polite">
-              <p className="text-[0.8125rem] text-graphite">
-                {totals.freeShippingShortfallPaise > 0 ? (
-                  <>
-                    Add{' '}
-                    <strong className="font-normal text-sienna">
-                      {formatPrice(totals.freeShippingShortfallPaise)}
-                    </strong>{' '}
-                    more for free shipping.
-                  </>
-                ) : (
-                  'You have free shipping.'
-                )}
-              </p>
-              <div
-                className="mt-2.5 h-[3px] w-full bg-line"
-                role="progressbar"
-                aria-valuenow={progress}
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-label="Progress towards free shipping"
-              >
-                <div
-                  className="h-full bg-sienna transition-[width] duration-500 ease-[var(--ease-luxe)]"
-                  style={{ width: `${progress}%` }}
-                />
-              </div>
-            </div>
-          )}
+        <div className="shell pb-28 pt-10 lg:pb-20 lg:pt-14">
 
           {adjustments.length > 0 && (
             <ul
@@ -125,6 +92,45 @@ export default async function CartPage() {
           ) : (
             <div className="mt-10 grid gap-12 lg:grid-cols-[1fr_22rem] lg:gap-16">
               {/* Lines */}
+              <div>
+              {/* Free shipping progress, at the top where it can still
+                  change what someone does next.
+ 
+                  Inside the items column rather than above the grid.
+                  It was max-w-xl, which on a wide screen stopped about
+                  halfway across the column it was measuring - a
+                  progress bar that does not reach the end of its own
+                  row reads as stuck. The track is faint, so the filled
+                  part is the part you see. */}
+              <div className="mb-8" aria-live="polite">
+                <p className="text-[0.8125rem] text-graphite">
+                  {totals.freeShippingShortfallPaise > 0 ? (
+                    <>
+                      Add{' '}
+                      <strong className="font-normal text-sienna">
+                        {formatPrice(totals.freeShippingShortfallPaise)}
+                      </strong>{' '}
+                      more for free shipping.
+                    </>
+                  ) : (
+                    'You have free shipping.'
+                  )}
+                </p>
+                <div
+                  className="mt-2.5 h-[3px] w-full bg-line/50"
+                  role="progressbar"
+                  aria-valuenow={progress}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-label="Progress towards free shipping"
+                >
+                  <div
+                    className="h-full bg-sienna transition-[width] duration-500 ease-[var(--ease-luxe)]"
+                    style={{ width: `${progress}%` }}
+                  />
+                </div>
+              </div>
+
               <ul className="divide-y divide-line/60 border-y border-line/60">
                 {lines.map((line) => (
                   <li key={line.id} className="flex gap-4 py-5 sm:gap-6">
@@ -225,6 +231,7 @@ export default async function CartPage() {
                   </li>
                 ))}
               </ul>
+              </div>
 
               {/* Summary */}
               <aside className="lg:sticky lg:top-24 lg:self-start">
@@ -283,6 +290,35 @@ export default async function CartPage() {
                   </div>
                 </div>
               </aside>
+            </div>
+          )}
+
+          {/* The total and the way out, parked at the bottom of a
+              phone screen.
+ 
+              The summary panel is below the items on a phone, so with
+              three or four pieces in the bag the Checkout button was
+              off the end of a long scroll - and the total, which is
+              the number someone is actually deciding on, went with
+              it. Outside the ternary above and guarded on its own, so
+              an empty bag gets no bar. */}
+          {lines.length > 0 && (
+            <div className="safe-bottom fixed inset-x-0 bottom-0 z-30 border-t border-line/70 bg-porcelain/95 backdrop-blur-md lg:hidden">
+              <div className="flex items-center gap-3 px-4 py-3">
+                <div className="min-w-0">
+                  <p className="eyebrow text-stone">Total</p>
+                  <p className="mt-1 text-[0.9375rem]">
+                    {formatPrice(totals.totalPaise)}
+                  </p>
+                </div>
+                <Link
+                  href="/checkout"
+                  className="btn-primary tap ml-auto min-w-0 flex-1 px-5"
+                >
+                  Checkout
+                  <ArrowRightIcon className="btn-arrow h-3.5 w-3.5" />
+                </Link>
+              </div>
             </div>
           )}
 

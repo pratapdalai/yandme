@@ -2,6 +2,10 @@ import type { Metadata } from 'next';
 
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Section } from '@/components/ui/Section';
+import {
+  BestsellerRow,
+  pickBestsellers,
+} from '@/components/shop/BestsellerRow';
 import { getProducts } from '@/db/queries/catalogue';
 
 import { WishlistGrid } from './WishlistGrid';
@@ -17,6 +21,10 @@ export const metadata: Metadata = {
 
 export default async function WishlistPage() {
   const products = await getProducts();
+  /* Chosen on the server, passed down: the grid is a client component
+   * because the saved list lives in this browser, and the catalogue
+   * is not something to ship to it twice. */
+  const bestsellers = pickBestsellers(products);
 
   return (
     <>
@@ -31,7 +39,10 @@ export default async function WishlistPage() {
 
       <Section tone="light" as="div">
         <div className="shell py-14">
-          <WishlistGrid products={products} />
+          <WishlistGrid
+            products={products}
+            empty={<BestsellerRow products={bestsellers} />}
+          />
         </div>
       </Section>
     </>

@@ -470,6 +470,16 @@
    * on a phone held at arm's length. If you want the tighter look
    * back, this one value is the whole change. */
   .eyebrow {
+    /* Sans, said out loud.
+     *
+     * It was not said, and h1/h2 set the display face in the base
+     * layer - so an .eyebrow that happened to be a heading came out
+     * in Cormorant while the identical label next to it, on a <dt> or
+     * a <p>, came out in Jost. On the product page that put "SIZE" in
+     * a serif and "COLOUR", "FABRIC" and "STYLE CODE" in a sans,
+     * three inches apart. Same everywhere now: one small-label style
+     * on the site, and it is this one. */
+    font-family: var(--font-sans);
     font-size: 0.8125rem;
     font-weight: 500;
     letter-spacing: 0.28em;
@@ -1243,6 +1253,27 @@
       hyphens: none;
     }
 
+
+  /* The drawn checkbox - see components/ui/Checkbox.tsx.
+   *
+   * Sibling selectors rather than Tailwind's peer-* variants, because
+   * the tick is a grandchild of the input's sibling and peer-* only
+   * reaches the sibling itself. Three rules here are simpler than an
+   * arbitrary variant spelling the same thing out at every call. */
+  .check-input:checked + * .check-box,
+  .check-input:checked + .check-box {
+    background-color: var(--color-ink);
+    border-color: var(--color-ink);
+  }
+  .check-input:checked + * .check-box svg,
+  .check-input:checked + .check-box svg {
+    opacity: 1;
+  }
+  .check-input:focus-visible + * .check-box,
+  .check-input:focus-visible + .check-box {
+    outline: 2px solid var(--color-sienna);
+    outline-offset: 2px;
+  }
 
   /* Anything interactive clears the 44px minimum, whatever its label. */
   .tap {
