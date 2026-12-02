@@ -88,7 +88,7 @@ export default async function ProductPage({
   ];
 
   return (
-    <div className="shell pb-10 pt-8 lg:pt-12">
+    <div className="shell pb-28 pt-8 lg:pb-10 lg:pt-12">
       {/* Breadcrumb */}
       <nav aria-label="Breadcrumb">
         <ol className="flex flex-wrap items-center gap-2 text-[0.8125rem] uppercase tracking-[0.18em] text-stone">
@@ -117,11 +117,20 @@ export default async function ProductPage({
       </nav>
 
       <div className="mt-8 grid gap-10 lg:mt-12 lg:grid-cols-[1.15fr_1fr] lg:gap-16 xl:gap-24">
-        {/* Imagery */}
-        <ProductGallery images={product.images} productName={product.name} />
+        {/* Imagery.
+
+            Sticky from lg up, and the details column scrolls past it.
+            It was the other way round, which is backwards whenever the
+            right column is the taller of the two - and with four
+            accordions under the buy block it always is. So the
+            photograph left the screen first and the whole left half of
+            a wide page was empty for everything below it. */}
+        <div className="lg:sticky lg:top-[calc(var(--header-h)+1.5rem)] lg:self-start">
+          <ProductGallery images={product.images} productName={product.name} />
+        </div>
 
         {/* Details */}
-        <div className="lg:sticky lg:top-[calc(var(--header-h)+2rem)] lg:self-start">
+        <div>
           {category && (
             <Link
               href={`/collections/${category.id}`}
@@ -161,7 +170,10 @@ export default async function ProductPage({
           <DiamondDivider className="mt-6 text-sienna" />
 
           {/* Quick facts */}
-          <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-3 border-y border-line/70 py-5 text-[0.8125rem]">
+          {/* border-b only. With border-y this sat directly under the
+              diamond ornament above it, so the price was closed off
+              twice in a row by two different marks. */}
+          <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-3 border-b border-line/70 pb-5 text-[0.8125rem]">
             <div>
               <dt className="eyebrow text-stone">Colour</dt>
               <dd className="mt-1 text-graphite">{product.colour}</dd>

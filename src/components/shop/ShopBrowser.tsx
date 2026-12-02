@@ -19,7 +19,7 @@ import Link from 'next/link';
 import {
   CloseIcon,
   FilterIcon,
-  PlusIcon,
+  PlusMinusIcon,
 } from '@/components/ui/Icons';
 import { looks } from '@/data/lookbook';
 import type {
@@ -113,7 +113,7 @@ function FilterSection({
     <details open className="group border-t border-line/70">
       <summary className="flex min-h-[44px] cursor-pointer items-center justify-between gap-4 py-4 [&::-webkit-details-marker]:hidden">
         <span className="eyebrow text-stone">{legend}</span>
-        <PlusIcon className="h-3.5 w-3.5 shrink-0 text-sienna transition-transform duration-500 ease-[var(--ease-luxe)] group-open:rotate-45" />
+        <PlusMinusIcon className="h-3.5 w-3.5 shrink-0 text-sienna" />
       </summary>
       <div className="pb-6">{children}</div>
     </details>

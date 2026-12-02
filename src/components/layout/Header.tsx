@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { useFocusTrap } from '@/lib/use-focus-trap';
 import { useOverlay } from '@/lib/use-overlay';
 import { Logo } from '@/components/ui/Logo';
 import {
@@ -43,45 +44,6 @@ type Suggestion = {
   alt: string;
   category: string;
 };
-
-/** Keeps Tab inside an open dialog. */
-function useFocusTrap(
-  active: boolean,
-  containerRef: React.RefObject<HTMLElement | null>,
-) {
-  useEffect(() => {
-    if (!active) return;
-    const node = containerRef.current;
-    if (!node) return;
-
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Tab') return;
-
-      // Queried on each keypress rather than once: the suggestion list
-      // grows as you type, and a list captured on open would send Tab
-      // to an element that is no longer there.
-      const focusable = node.querySelectorAll<HTMLElement>(
-        'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])',
-      );
-      if (!focusable.length) return;
-
-      const first = focusable[0]!;
-      const last = focusable[focusable.length - 1]!;
-      const current = document.activeElement;
-
-      if (event.shiftKey && current === first) {
-        event.preventDefault();
-        last.focus({ preventScroll: true });
-      } else if (!event.shiftKey && current === last) {
-        event.preventDefault();
-        first.focus({ preventScroll: true });
-      }
-    };
-
-    document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
-  }, [active, containerRef]);
-}
 
 export function Header({
   categories,

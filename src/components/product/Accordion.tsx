@@ -1,4 +1,4 @@
-import { PlusIcon } from '@/components/ui/Icons';
+import { PlusMinusIcon } from '@/components/ui/Icons';
 import type { ReactNode } from 'react';
 
 /**
@@ -30,7 +30,7 @@ export function Accordion({
         >
           {title}
         </span>
-        <PlusIcon className="surface-accent h-4 w-4 shrink-0 transition-transform duration-500 ease-[var(--ease-luxe)] group-open:rotate-45" />
+        <PlusMinusIcon className="surface-accent h-4 w-4 shrink-0" />
       </summary>
       <div className="surface-text pb-6 text-[0.9375rem] leading-relaxed">
         {children}

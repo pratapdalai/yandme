@@ -7,6 +7,7 @@ import { MeasureDiagram } from '@/components/ui/MeasureDiagram';
 import { Reveal } from '@/components/ui/Reveal';
 import { SizeTable } from '@/components/ui/SizeTable';
 import { site } from '@/config/site';
+import { HOW_TO_MEASURE, SIZE_ROWS } from '@/data/sizing';
 import { breadcrumbJsonLd } from '@/lib/seo';
 import { generalEnquiryLink } from '@/lib/whatsapp';
 
@@ -16,30 +17,6 @@ export const metadata: Metadata = {
     'Y & ME measurements in inches and centimetres, how to measure yourself, and what to do if you are between sizes.',
   alternates: { canonical: '/size-guide' },
 };
-
-const ROWS = [
-  { size: 'XS', bust: '32', waist: '26', hip: '35' },
-  { size: 'S', bust: '34', waist: '28', hip: '37' },
-  { size: 'M', bust: '36', waist: '30', hip: '39' },
-  { size: 'L', bust: '38', waist: '32', hip: '41' },
-  { size: 'XL', bust: '40.5', waist: '34.5', hip: '43.5' },
-  { size: 'XXL', bust: '43', waist: '37', hip: '46' },
-];
-
-const HOW_TO = [
-  {
-    title: 'Bust',
-    body: 'Around the fullest part, tape level all the way round, arms down.',
-  },
-  {
-    title: 'Waist',
-    body: 'The narrowest part of your torso, usually just above the navel. Do not pull the tape tight.',
-  },
-  {
-    title: 'Hip',
-    body: 'Around the fullest part of your hips and seat, roughly 20 cm below the waist.',
-  },
-];
 
 export default function SizeGuidePage() {
   return (
@@ -55,7 +32,7 @@ export default function SizeGuidePage() {
 
       <section className="shell py-14">
         <Reveal>
-          <SizeTable rows={ROWS} />
+          <SizeTable rows={SIZE_ROWS} />
         </Reveal>
 
         {/* How to measure */}
@@ -63,7 +40,7 @@ export default function SizeGuidePage() {
           <Reveal>
             <h2 className="display-sm font-display">How to measure</h2>
             <ul className="mt-8 space-y-7">
-              {HOW_TO.map((item, index) => (
+              {HOW_TO_MEASURE.map((item, index) => (
                 <li key={item.title} className="flex gap-5">
                   <span className="font-display shrink-0 text-[2rem] italic leading-none text-sienna">
                     {String(index + 1).padStart(2, '0')}

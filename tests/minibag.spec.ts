@@ -63,7 +63,11 @@ async function addFirstAvailableSize(page: import('@playwright/test').Page) {
   // The size row is a group of buttons; take the first that is not sold out.
   const size = page.locator('button[aria-pressed]').first();
   if (await size.count()) await size.click();
-  await page.getByRole('button', { name: /add to bag/i }).click();
+  /* Scoped to the form, not to the page. The product page carries
+   * three controls that submit this one form - the button in the page
+   * and one in each sticky bar - so an unscoped name matches more than
+   * one of them as soon as a bar is showing. */
+  await page.locator('#add-to-bag').getByRole('button').click();
   return page.getByRole('dialog', { name: /bag/i });
 }
 
@@ -159,7 +163,7 @@ test.describe('mini bag', () => {
 
     const size = page.locator('button[aria-pressed]').first();
     if (await size.count()) await size.click();
-    const add = page.getByRole('button', { name: /add to bag/i });
+    const add = page.locator('#add-to-bag').getByRole('button');
     await expect(add).toBeVisible();
 
     await page.evaluate(() => window.scrollTo(0, 500));

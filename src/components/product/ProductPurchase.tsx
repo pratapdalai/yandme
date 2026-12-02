@@ -1,11 +1,12 @@
 'use client';
 
 import Link from 'next/link';
-import { useActionState, useRef, useState } from 'react';
+import { useActionState, useEffect, useRef, useState } from 'react';
 import { useFormStatus } from 'react-dom';
 
 import { addToCart, type CartActionState } from '@/app/cart/actions';
 import { useOpenMiniBagOnAdd } from '@/components/shop/MiniBag';
+import { SizeGuideDrawer } from '@/components/product/SizeGuideDrawer';
 
 import { WhatsAppIcon } from '@/components/ui/Icons';
 import type { ProductView, Size } from '@/db/queries/catalogue';
@@ -13,11 +14,23 @@ import { formatPrice } from '@/lib/format';
 import { useSettings, useWhatsAppLink } from '@/components/SettingsProvider';
 import { productOrderMessage } from '@/lib/whatsapp';
 
+/**
+ * The one button that buys.
+ *
+ * It reads "Select a size" until a size is chosen and carries the
+ * lower opacity of a disabled control while it does - but it is NOT
+ * disabled, because a disabled button cannot be clicked and therefore
+ * cannot explain itself. Clicking it scrolls the size row into view
+ * and says why, which is the only useful thing it could do.
+ *
+ * The same wording as the sticky bar, deliberately: two controls that
+ * do the same thing and are labelled differently read as two things.
+ */
 function AddToBagButton({
-  disabled,
+  hasSize,
   onGuard,
 }: {
-  disabled: boolean;
+  hasSize: boolean;
   onGuard: () => boolean;
 }) {
   const { pending } = useFormStatus();
@@ -30,10 +43,10 @@ function AddToBagButton({
         if (!onGuard()) event.preventDefault();
       }}
       disabled={pending}
-      aria-disabled={disabled}
-      className="btn-offset w-full"
+      aria-disabled={!hasSize}
+      className={`btn-offset w-full ${hasSize ? '' : 'opacity-60'}`}
     >
-      {pending ? 'Adding…' : 'Add to bag'}
+      {pending ? 'Adding…' : hasSize ? 'Add to bag' : 'Select a size'}
     </button>
   );
 }
@@ -73,6 +86,45 @@ export function ProductPurchase({ product }: { product: ProductView }) {
   );
   const orderLink = wa(productOrderMessage(product, size, settings.brandName));
 
+  const formRef = useRef<HTMLFormElement>(null);
+
+  /* Is the real Add to bag on screen?
+   *
+   * The two sticky bars exist to put that button back when it is not,
+   * so while it IS there they are a duplicate of a control already in
+   * front of the reader - and on a phone that duplicate was parked
+   * over the last 80px of the page whatever you were reading.
+   *
+   * Starts true, so a reader who lands at the top of the page never
+   * sees a bar flash in and out before the observer has reported. */
+  const [buyInView, setBuyInView] = useState(true);
+
+  useEffect(() => {
+    const node = formRef.current;
+    if (!node) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => setBuyInView(Boolean(entry?.isIntersecting)),
+      /* A little of the button showing counts as showing. Without the
+       * margin the bars appear while its last few pixels are still
+       * visible, which looks like a flicker rather than a hand-over. */
+      { rootMargin: '-72px 0px -16px 0px' },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  /** Shared by both bars: buy, or explain why not yet. */
+  function onBarBuy(event: React.MouseEvent<HTMLButtonElement>) {
+    if (size) return;
+    event.preventDefault();
+    setNeedsSize(true);
+    sizeGroupRef.current?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'center',
+    });
+  }
+
   /** Block the WhatsApp hand-off until a size is picked. */
   function guardSize(event: React.MouseEvent<HTMLAnchorElement>) {
     if (size) return;
@@ -95,12 +147,7 @@ export function ProductPurchase({ product }: { product: ProductView }) {
           <h2 className="eyebrow text-stone" id="size-label">
             Size
           </h2>
-          <Link
-            href="/size-guide"
-            className="link-quiet inline-flex min-h-11 items-center text-[0.8125rem] text-stone"
-          >
-            Size guide
-          </Link>
+          <SizeGuideDrawer />
         </div>
 
         <div
@@ -161,14 +208,14 @@ export function ProductPurchase({ product }: { product: ProductView }) {
       {/* Buy */}
       <div className="mt-8 space-y-3">
         {product.inStock && (
-          <form id="add-to-bag" action={bagAction}>
+          <form id="add-to-bag" ref={formRef} action={bagAction}>
             <input
               type="hidden"
               name="variantId"
               value={selectedVariant?.id ?? ''}
             />
             <AddToBagButton
-              disabled={!selectedVariant}
+              hasSize={Boolean(selectedVariant)}
               onGuard={() => {
                 if (selectedVariant) return true;
                 setNeedsSize(true);
@@ -196,13 +243,20 @@ export function ProductPurchase({ product }: { product: ProductView }) {
           </p>
         )}
 
+        {/* One primary, one secondary, one link.
+ 
+            Three full-width buttons stacked gave three things the same
+            weight, so the page offered no opinion about which one to
+            press. The gold block buys; WhatsApp is the same box
+            outlined; asking a question is a link, because it is a
+            question rather than an action on this piece. */}
         {product.inStock ? (
           <a
             href={orderLink}
             target="_blank"
             rel="noopener noreferrer"
             onClick={guardSize}
-            className="btn btn-whatsapp w-full"
+            className="btn-secondary w-full"
           >
             <WhatsAppIcon className="h-4 w-4" />
             Order on WhatsApp
@@ -212,21 +266,23 @@ export function ProductPurchase({ product }: { product: ProductView }) {
             href={restockLink}
             target="_blank"
             rel="noopener noreferrer"
-            className="btn btn-outline w-full"
+            className="btn-secondary w-full"
           >
             <WhatsAppIcon className="h-4 w-4" />
             Ask about a restock
           </a>
         )}
 
-        <a
-          href={helpLink}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="btn btn-outline w-full"
-        >
-          Ask for styling or sizing help
-        </a>
+        <p className="pt-1 text-center">
+          <a
+            href={helpLink}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="link-quiet inline-flex min-h-11 items-center text-[0.875rem] text-graphite"
+          >
+            Ask for styling or sizing help
+          </a>
+        </p>
 
         <p className="pt-1 text-center text-[0.8125rem] leading-relaxed text-stone">
           Tapping Order opens WhatsApp with this piece, its style code and your
@@ -234,21 +290,72 @@ export function ProductPurchase({ product }: { product: ProductView }) {
         </p>
       </div>
 
-      {/* Sticky order bar - phones only */}
-      <div className="safe-bottom fixed inset-x-0 bottom-0 z-30 border-t border-line/70 bg-porcelain/95 backdrop-blur-md lg:hidden">
-        <div className="flex items-center gap-3 px-4 py-3">
-          <div className="min-w-0 shrink">
-            <p className="truncate text-[0.8125rem]">{product.name}</p>
-            <p className="text-[0.8125rem] text-stone">
-              {formatPrice(product.pricePaise)}
-              {size ? ` · ${size}` : ''}
-            </p>
+      {/* The bars that follow the reader.
+ 
+          Both appear only once the real Add to bag has gone off the
+          top of the screen, which is the whole justification for them:
+          while the button is in view they are a second copy of a
+          control already on the page, and on a phone that second copy
+          sat permanently over the last 80px of every product page.
+ 
+          One observer, two bars. The phone gets the bottom bar it
+          already had; a desktop gets a slim one under the header,
+          because there the button scrolls away while the details
+          column keeps going into the accordions. */}
+      {product.inStock && (
+        <>
+          {/* Desktop: slim, under the header. */}
+          <div
+            aria-hidden={buyInView ? true : undefined}
+            className={`fixed inset-x-0 z-30 hidden border-b border-line/70 bg-porcelain/95 backdrop-blur-md transition-all duration-300 ease-[var(--ease-luxe)] lg:block ${
+              buyInView
+                ? 'pointer-events-none -translate-y-2 opacity-0'
+                : 'translate-y-0 opacity-100'
+            }`}
+            style={{ top: 'var(--header-h)' }}
+          >
+            <div className="shell flex items-center gap-6 py-2">
+              <p className="min-w-0 flex-1 truncate text-[0.9375rem]">
+                {product.name}
+              </p>
+              <p className="shrink-0 text-[0.9375rem] text-stone">
+                {formatPrice(product.pricePaise)}
+                {size ? ` · ${size}` : ''}
+              </p>
+              <button
+                type="submit"
+                form="add-to-bag"
+                tabIndex={buyInView ? -1 : undefined}
+                onClick={onBarBuy}
+                disabled={bagPending}
+                aria-disabled={!selectedVariant}
+                className={`btn-offset shrink-0 px-6 ${size ? '' : 'opacity-60'}`}
+              >
+                {bagPending ? 'Adding…' : size ? 'Add to bag' : 'Select a size'}
+              </button>
+            </div>
           </div>
-          {product.inStock ? (
-            <>
+
+          {/* Phone: the bottom bar. */}
+          <div
+            aria-hidden={buyInView ? true : undefined}
+            className={`safe-bottom fixed inset-x-0 bottom-0 z-30 border-t border-line/70 bg-porcelain/95 backdrop-blur-md transition-all duration-300 ease-[var(--ease-luxe)] lg:hidden ${
+              buyInView
+                ? 'pointer-events-none translate-y-3 opacity-0'
+                : 'translate-y-0 opacity-100'
+            }`}
+          >
+            <div className="flex items-center gap-3 px-4 py-3">
+              <div className="min-w-0 shrink">
+                <p className="truncate text-[0.8125rem]">{product.name}</p>
+                <p className="text-[0.8125rem] text-stone">
+                  {formatPrice(product.pricePaise)}
+                  {size ? ` · ${size}` : ''}
+                </p>
+              </div>
               {/*
                 One main action, and it is the one that buys.
-
+ 
                 The bar used to lead with WhatsApp, so the first thing
                 a thumb reached for took the reader off the site before
                 the bag had anything in it. Add to bag is the button
@@ -257,7 +364,7 @@ export function ProductPurchase({ product }: { product: ProductView }) {
                 know which control buys. WhatsApp keeps a place beside
                 it as a glyph - enough for an action everyone here
                 already knows is available.
-
+ 
                 It submits the form above by id rather than carrying a
                 second one of its own, so there is one action, one
                 hidden variantId and one set of rules about sizes.
@@ -265,18 +372,13 @@ export function ProductPurchase({ product }: { product: ProductView }) {
               <button
                 type="submit"
                 form="add-to-bag"
-                onClick={(event) => {
-                  if (size) return;
-                  event.preventDefault();
-                  setNeedsSize(true);
-                  sizeGroupRef.current?.scrollIntoView({
-                    behavior: 'smooth',
-                    block: 'center',
-                  });
-                }}
+                tabIndex={buyInView ? -1 : undefined}
+                onClick={onBarBuy}
                 disabled={bagPending}
                 aria-disabled={!selectedVariant}
-                className="btn-offset ml-auto min-w-0 flex-1 px-4"
+                className={`btn-offset ml-auto min-w-0 flex-1 px-4 ${
+                  size ? '' : 'opacity-60'
+                }`}
               >
                 {bagPending ? 'Adding…' : size ? 'Add to bag' : 'Select a size'}
               </button>
@@ -285,30 +387,16 @@ export function ProductPurchase({ product }: { product: ProductView }) {
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={guardSize}
+                tabIndex={buyInView ? -1 : undefined}
                 aria-label="Order on WhatsApp"
                 className="tap inline-flex shrink-0 items-center justify-center border border-line text-whatsapp transition-colors duration-300 hover:border-ink"
               >
                 <WhatsAppIcon className="h-5 w-5" />
               </a>
-            </>
-          ) : (
-            <a
-              href={restockLink}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn btn-outline ml-auto shrink-0 px-5"
-            >
-              Restock
-            </a>
-          )}
-        </div>
-      </div>
-      {/* Spacer so the bar never covers the end of the page */}
-      <div
-        aria-hidden="true"
-        className="h-20 lg:hidden"
-        style={{ height: 'calc(5rem + env(safe-area-inset-bottom))' }}
-      />
+            </div>
+          </div>
+        </>
+      )}
     </>
   );
 }

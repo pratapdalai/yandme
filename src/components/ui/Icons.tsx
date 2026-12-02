@@ -70,6 +70,37 @@ export function PlusIcon(props: IconProps) {
   );
 }
 
+/**
+ * A plus that loses its upright stroke when its <details> is open.
+ *
+ * Not the PlusIcon rotated 45 degrees, which is what the accordions and
+ * the filter groups were doing. A rotated plus is a cross, and a cross
+ * on an open panel reads as "remove this", not "collapse this" - two
+ * different promises, and only one of them is kept.
+ *
+ * Driven by the `group-open` state of the <details> it sits in, so it
+ * needs no JavaScript and is right before hydration.
+ */
+export function PlusMinusIcon({ className = '' }: { className?: string }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 14 14"
+      className={className}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.25"
+      strokeLinecap="round"
+    >
+      <path d="M1 7h12" />
+      <path
+        d="M7 1v12"
+        className="origin-center scale-y-100 transition-transform duration-300 ease-[var(--ease-luxe)] group-open:scale-y-0"
+      />
+    </svg>
+  );
+}
+
 export function FilterIcon(props: IconProps) {
   return (
     <svg {...svgProps(props)}>
