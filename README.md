@@ -529,6 +529,21 @@ Run `seed.sql` after `schema.sql`. It uses `REPLACE`, so running it twice
 cannot duplicate anything. The admin command prints a password **once** and
 puts only the hash in the SQL.
 
+`db:admin-sql` makes an **owner** unless told otherwise, because the first
+account has nobody to grant it anything. Everyone after that should be staff
+unless they genuinely need prices, order cancellation and customer erasure:
+
+```bash
+npm run db:admin-sql -- them@example.com "Their Name" --role staff
+```
+
+Run it on an address that already exists and it resets that password and
+leaves the role alone — so recovering a locked-out colleague cannot promote
+them, and cannot demote your last owner. Only an explicit `--role` changes a
+role, and an unrecognised value stops the script rather than picking one.
+Once one owner can sign in, **/admin/team** is the better tool: it shows the
+password on screen and writes an audit entry.
+
 **Via a shell**, if you have one, all of that is simpler:
 
 ```bash

@@ -11,6 +11,11 @@
  *  Everyone after that should be `--role staff` unless they genuinely
  *  need to change prices and erase customer data.
  *
+ *  On an address that already exists it resets the password and leaves
+ *  the role as it is. Only an explicit --role changes a role, so using
+ *  this to get a locked-out colleague back in cannot quietly promote
+ *  them, and cannot demote your last owner either.
+ *
  *  Once ONE owner can sign in, Admin -> Team is the better tool for
  *  this: it picks the role, shows the password on screen and writes an
  *  audit entry. This script is for the account that comes first, or
@@ -29,25 +34,60 @@ import process from 'node:process';
 
 import { generatePassword, hashPassword } from '../src/lib/password.ts';
 
-/* Accepts both "--role staff" and "--role=staff". The first form
- * arrives as two separate arguments, and the previous version of this
- * filter dropped only the "--role" and kept "staff" as a positional -
- * so it became the person's NAME and the role stayed owner. Silently
- * creating a stronger account than you asked for is the worse half of
- * that bug. Same parser as scripts/create-admin.mts, deliberately. */
+const USAGE =
+  'Usage: npm run db:admin-sql -- you@example.com "Your Name" [--role staff]';
+
+function usage(problem) {
+  console.error(problem);
+  console.error(USAGE);
+  process.exit(1);
+}
+
+/* Accepts both "--role staff" and "--role=staff", and REFUSES anything
+ * it does not recognise.
+ *
+ * scripts/create-admin.mts starts from `staff` and makes owner the
+ * opt-in, so its `=== 'owner' ? ... : 'staff'` falls back to the weaker
+ * role. This script has to default to owner - the first account it ever
+ * makes has nobody to grant it anything - which inverts that fallback:
+ * the same idiom here resolves every value it fails to recognise to the
+ * STRONGER role. "--role Staff", "--rol staff" and a bare "--role" all
+ * used to print an owner account while the operator read the word staff
+ * in their own command.
+ *
+ * So the role is not normalised, it is validated. An unrecognised value
+ * or an unknown flag stops the script rather than picking for you. */
 const argv = process.argv.slice(2);
 
-let role = 'owner';
+const DEFAULT_ROLE = 'owner';
+let role = DEFAULT_ROLE;
+/* Whether the role was ASKED for, which decides below whether an
+ * existing account's role is rewritten or left alone. */
+let roleGiven = false;
 const positional = [];
 
 for (let i = 0; i < argv.length; i += 1) {
   const arg = argv[i];
-  if (arg.startsWith('--role=')) {
-    role = arg.slice('--role='.length) === 'staff' ? 'staff' : 'owner';
-  } else if (arg === '--role') {
-    role = argv[i + 1] === 'staff' ? 'staff' : 'owner';
-    i += 1;
-  } else if (!arg.startsWith('--')) {
+
+  if (arg === '--role' || arg.startsWith('--role=')) {
+    // "--role x" consumes the next argument; "--role=x" carries its own.
+    const value = arg === '--role' ? argv[(i += 1)] : arg.slice('--role='.length);
+
+    if (value !== 'owner' && value !== 'staff') {
+      usage(
+        `--role must be exactly "owner" or "staff", not ${
+          value === undefined || value === '' ? '(nothing)' : `"${value}"`
+        }.`,
+      );
+    }
+    role = value;
+    roleGiven = true;
+  } else if (arg.startsWith('--')) {
+    /* A misspelled flag used to be dropped while its value fell through
+     * into the positionals - "--rol staff" made "staff" the person's
+     * name - so an unknown flag is an error, not something to ignore. */
+    usage(`Unknown option ${arg}.`);
+  } else {
     positional.push(arg);
   }
 }
@@ -56,10 +96,11 @@ const email = positional[0]?.trim().toLowerCase();
 const name = positional[1]?.trim() || email?.split('@')[0] || 'Admin';
 
 if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
-  console.error(
-    'Usage: npm run db:admin-sql -- you@example.com "Your Name" [--role staff]',
+  usage(
+    email
+      ? `"${email}" does not look like an email address.`
+      : 'Give the email address for the account.',
   );
-  process.exit(1);
 }
 
 const password = process.env.ADMIN_PASSWORD || generatePassword(16);
@@ -70,27 +111,61 @@ if (password.length < 12) {
 
 const hash = await hashPassword(password);
 
-// Escaped by hand rather than through a driver, since nothing is
-// connecting to a database here. Both values are already constrained
-// above, and a quote is the only character that could break out.
-const q = (value) => `'${value.replace(/'/g, "''")}'`;
+/* Escaped by hand rather than through a driver, since nothing is
+ * connecting to a database here.
+ *
+ * TWO characters matter, not one. A quote ends the string, and under
+ * MySQL's DEFAULT sql_mode a backslash escapes whatever follows it -
+ * so a name ending in one emitted 'Back\', where the backslash ate
+ * the closing quote and the entire paste became a syntax error. That
+ * surfaces in phpMyAdmin AFTER the one-time password has been printed,
+ * and the hash in this statement is the only other copy of it, so a
+ * stray keystroke in a name cost the operator the password.
+ *
+ * Of the four values interpolated below, only `role` is constrained to
+ * a known set. `name` is whatever was typed, and the email regex
+ * admits a backslash as well - so neither can be assumed clean.
+ *
+ * Backslashes are doubled before quotes, so a doubled quote is never
+ * re-escaped. A server running NO_BACKSLASH_ESCAPES stores one extra
+ * backslash instead, which is the harmless direction to be wrong in. */
+const q = (value) =>
+  `'${value.replace(/\\/g, '\\\\').replace(/'/g, "''")}'`;
+
+/* The role is rewritten ONLY when it was asked for.
+ *
+ * Resetting a password is the main reason to run this against an
+ * account that already exists, and that is not a statement about who
+ * they are: an unqualified run used to rewrite the role anyway, so
+ * recovering a locked-out staff account promoted it, and
+ * "--role staff" against the last owner demoted them past the "there
+ * has to be at least one owner" guard the Team page enforces. The
+ * in-app reset (team/actions.ts) never touches `role` either. */
+const updates = [
+  '`password_hash` = VALUES(`password_hash`)',
+  '`name` = VALUES(`name`)',
+  ...(roleGiven ? [`\`role\` = ${q(role)}`] : []),
+  '`failed_attempts` = 0',
+  '`locked_until` = NULL',
+  '`deleted_at` = NULL',
+  '`updated_at` = UTC_TIMESTAMP()',
+];
 
 console.log('\n-- Paste this into phpMyAdmin, with your database selected.');
 console.log(
   `-- It creates ${role === 'owner' ? 'an owner' : 'a staff'} account, ` +
-    'or resets one that exists.\n',
+    'or resets the password of one that exists',
+);
+console.log(
+  roleGiven
+    ? `-- and sets its role to ${role}.\n`
+    : '-- and leaves its role alone (pass --role to change that).\n',
 );
 console.log(
   `INSERT INTO \`admin_users\` (\`email\`, \`name\`, \`password_hash\`, \`role\`, \`created_at\`, \`updated_at\`)
 VALUES (${q(email)}, ${q(name)}, ${q(hash)}, ${q(role)}, UTC_TIMESTAMP(), UTC_TIMESTAMP())
 ON DUPLICATE KEY UPDATE
-  \`password_hash\` = VALUES(\`password_hash\`),
-  \`name\` = VALUES(\`name\`),
-  \`role\` = ${q(role)},
-  \`failed_attempts\` = 0,
-  \`locked_until\` = NULL,
-  \`deleted_at\` = NULL,
-  \`updated_at\` = UTC_TIMESTAMP();`,
+  ${updates.join(',\n  ')};`,
 );
 
 /* Everything after the statement is a comment too.
