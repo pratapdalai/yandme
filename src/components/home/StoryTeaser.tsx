@@ -10,7 +10,13 @@ export function StoryTeaser() {
     <Section tone="light" className="py-14 lg:py-24">
       <div className="shell">
         <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
-          <Reveal className="group mx-auto w-full max-w-md lg:mx-0">
+          {/* max-w on a phone is how the HEIGHT gets capped: the arch takes
+                its height from its width through the ratio, so 40svh of
+                width is 50svh of height at 4:5. Capping height directly
+                would mean engaging ArchFrame's height mode, which also
+                takes over the width and would shrink the desktop arch
+                inside its column. */}
+            <Reveal className="group mx-auto w-full max-w-[40svh] sm:max-w-md lg:mx-0">
             <ArchFrame
               src="/images/editorial/story-atelier.png"
               alt="The Y & ME atelier, with cut pieces laid out on a work table"

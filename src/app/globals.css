@@ -293,8 +293,25 @@
     color: var(--color-porcelain);
   }
 
+    /* Tapping a link focuses it, and a focused element still gets the
+     * browser's own ring even when :focus-visible does not match. On
+     * the emerald header that came out as a 3px pale rectangle around
+     * the wordmark that stayed there after the tap - measured, not
+     * guessed: matches(":focus-visible") was false while
+     * outline-width was 3px.
+     *
+     * So the UA ring is turned off for focus that is not
+     * focus-visible, which leaves keyboard users with a ring and
+     * touch users without one. */
+    :focus:not(:focus-visible) {
+      outline: none;
+    }
+
+    /* Gold on dark surfaces, sienna on light. The ring was sienna
+     * everywhere, which on the emerald header is dark brown on dark
+     * green - a focus indicator you have to hunt for is not one. */
   :focus-visible {
-    outline: 2px solid var(--color-sienna);
+      outline: 2px solid var(--surface-accent, var(--color-sienna));
     outline-offset: 3px;
     border-radius: 1px;
   }

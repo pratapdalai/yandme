@@ -50,17 +50,25 @@ export function Hero() {
               <ArchFrame
                 src="/images/hero/hero-primary.png"
                 alt="A model in a gold-bordered silk organza drape, photographed in morning light"
-                /* Three caps, each doing one job:
-                 *   54svh  - the hero, seal and marquee all fit one
-                 *            screen, which they did not before
-                 *   500px  - stops it ballooning on a tall monitor
-                 *   102vw  - width is height x 0.8, so this keeps the
-                 *            arch inside the gutters on a phone
+                /* Sized so the eyebrow, headline, standfirst AND the
+                 * button all fit above the fold on a 390x844 phone,
+                 * which they did not: the button finished 39px past it
+                 * at 390 and 52px past it at 360.
                  *
-                 * The first version capped on 42vw alone, which read
-                 * as "a bit under half the width" on a laptop and
-                 * shrank the arch to 131px on a 390px phone. */
-                height="min(54svh, 500px, 102vw)"
+                 * Note the brief asks for a cap of 50vh / 420px. That
+                 * would make the arch BIGGER here, not smaller - at these
+                 * widths it is 102vw that binds, not the height, because
+                 * the arch is 4:5 and the screen is narrow. 85vw is the
+                 * term that actually moves, and the measured budget is
+                 * 315px at 360 and 359px at 390.
+                 *
+                 *   46svh  - still the binding term on a short, wide
+                 *            screen such as a phone in landscape
+                 *   420px  - the ceiling the brief asks for
+                 *   82vw   - what decides it on a portrait phone, and it
+                 *            also leaves the seal below enough margin
+                 *            to overhang into without reaching the edge */
+                height="min(46svh, 420px, 82vw)"
                 ratio="4 / 5"
                 sizes="(min-width: 1024px) 34vw, 80vw"
                 priority
@@ -73,7 +81,13 @@ export function Hero() {
               {/* Overlapping the arch's lower-left corner, half on the
                   photograph and half on the emerald. The dark disc
                   behind the type is what lets it work on both. */}
-              <div className="absolute -bottom-7 -left-7">
+              {/* The arch is centred, so how far the seal may overhang
+                  depends on the margin beside it. At 82vw that margin is
+                  about 32px on a 360px screen, so -left-2 keeps the seal
+                  clear of the 20px gutter while still sitting on the
+                  arch's corner. At -left-7 it finished about 1px from the
+                  screen edge. */}
+              <div className="absolute -bottom-7 -left-2 sm:-left-7">
                 <Seal
                   text="Hand-finished · Bhubaneswar · Since 2021 · "
                   size={84}

@@ -85,7 +85,11 @@ export default function AboutPage() {
       {/* Opening spread */}
       <section className="shell py-14">
         <Reveal className="grid gap-10 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
+            {/* 37.5svh of width is 50svh of height at 3:4 - see the note
+                in StoryTeaser for why the cap is on the width rather than
+                the height. */}
           <ArchFrame
+              className="mx-auto w-full max-w-[37.5svh] sm:max-w-none"
             src="/images/editorial/about-portrait.png"
             alt="The founders of Y & ME at work in the studio"
             ratio="3 / 4"
