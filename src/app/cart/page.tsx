@@ -51,7 +51,6 @@ export default async function CartPage() {
             you. The ivory body below is unchanged - money and
             quantities still belong on paper. */}
         <PageHeader
-          eyebrow="Your bag"
           title={
             totals.itemCount === 0
               ? 'Your bag is empty'

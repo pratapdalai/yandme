@@ -57,6 +57,22 @@ export function PageHeader({
 }) {
   const centred = align === 'center';
 
+  /* An eyebrow that repeats the breadcrumb it sits under is the same
+   * word printed twice, four pixels apart - "HOME / CONTACT" above
+   * "CONTACT". Four pages did it: contact, checkout, search and
+   * about.
+   *
+   * Suppressed here rather than fixed at each call site, so the next
+   * page to pass a matching pair cannot reintroduce it. Exact match
+   * only: "Your list" over "Saved" says two different things and
+   * both are worth having. */
+  const lastCrumb = crumbs?.[crumbs.length - 1]?.name ?? null;
+  const eyebrowRepeatsCrumb =
+    !!eyebrow &&
+    !!lastCrumb &&
+    eyebrow.trim().toLowerCase() === lastCrumb.trim().toLowerCase();
+  const showEyebrow = !!eyebrow && !eyebrowRepeatsCrumb;
+
   return (
     <Section tone={tone} as="div" className="relative overflow-hidden">
       <div
@@ -104,9 +120,9 @@ export function PageHeader({
           } lg:flex lg:items-end lg:justify-between lg:gap-12`}
         >
           <div className={centred ? '' : 'max-w-2xl'}>
-            {eyebrow && <p className="eyebrow surface-accent">{eyebrow}</p>}
+            {showEyebrow && <p className="eyebrow surface-accent">{eyebrow}</p>}
             <h1
-              className={`font-display display-lg ${eyebrow ? 'mt-3' : ''}`}
+              className={`font-display display-lg ${showEyebrow ? 'mt-3' : ''}`}
             >
               {title}
               {accent && (
@@ -145,10 +161,14 @@ export function PageHeader({
             and faint, with the diamond the ornaments use.
 
             Hidden below 900px, where there is no spare width, and
-            suppressed when a seal is present so the two flourishes
-            never stack in the same corner. Purely decorative, so
-            aria-hidden and out of the tab order. */}
-        {!seal && (
+            suppressed when a seal OR a `meta` slot is present, since
+            both of those already occupy the right-hand side - the
+            collection arches on shop are `meta`, and the outline was
+            drawn straight through them. One flourish per corner.
+
+            Purely decorative, so aria-hidden and out of the tab
+            order. */}
+        {!seal && !meta && (
           <div
             aria-hidden="true"
             className="pointer-events-none absolute right-10 top-1/2 hidden -translate-y-1/2 min-[900px]:block"

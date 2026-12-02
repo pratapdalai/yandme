@@ -53,6 +53,48 @@ type SortId = (typeof SORTS)[number]['id'];
 /** The plate used by the mid-grid editorial break. */
 const breakLook = looks[1] ?? looks[0];
 
+/**
+ * Where to drop the lookbook tile so it does not break a row.
+ *
+ * The tile spans two columns, and the grid is 2 up to md, 3 to xl
+ * and 4 beyond. At 2 columns the tile is the whole row, so only 3
+ * and 4 can go wrong, in two ways:
+ *
+ *  - A HOLE. Start the tile in the last column of a row and only
+ *    one cell is left, so grid pushes it to the next row and the
+ *    gap stays behind.
+ *  - An ORPHAN. A final row holding exactly one card reads as a
+ *    mistake rather than as the end of a list.
+ *
+ * Only the hole can be fixed by moving the tile. The orphan cannot:
+ * the total number of cells is the same wherever the tile sits, so
+ * if `count + 2` leaves one card stranded it will do so at every
+ * position. The only lever left is whether the tile is there at
+ * all, which is why this returns null rather than an index in that
+ * case - a missing flourish beats a grid with a dangling corner.
+ */
+function featureTileIndex(count: number, preferred = 8): number | null {
+  /* Too few pieces to interrupt: the tile would be a third of the
+   * page rather than a pause in it. */
+  if (count < 9) return null;
+
+  const COLUMNS = [3, 4] as const;
+
+  // Would the tile strand a single card in the last row anywhere?
+  const orphans = COLUMNS.some((c) => (count + 2) % c === 1);
+  if (orphans) return null;
+
+  // Otherwise walk outward from the preferred slot for one that
+  // starts with at least two cells left in its row.
+  const fits = (i: number) => COLUMNS.every((c) => i % c !== c - 1);
+  for (let step = 0; step <= count; step += 1) {
+    for (const i of [preferred - step, preferred + step]) {
+      if (i > 0 && i < count && fits(i)) return i;
+    }
+  }
+  return null;
+}
+
 /* ------------------------------------------------------------------ */
 /*  One checkbox group. Module scope on purpose: defined inside the    */
 /*  browser it would be a new component type on every render, which    */
@@ -322,19 +364,32 @@ export function ShopBrowser({
     });
 
     const sorted = [...filtered];
-    if (sort === 'price-asc')
-      sorted.sort((a, b) => a.pricePaise - b.pricePaise);
-    else if (sort === 'price-desc')
-      sorted.sort((a, b) => b.pricePaise - a.pricePaise);
-    else if (sort === 'name') sorted.sort((a, b) => a.name.localeCompare(b.name));
-    else {
-      // Featured first, then sold-out last, otherwise catalogue order.
-      sorted.sort((a, b) => {
-        const score = (p: ProductView) =>
-          (p.featured ? -2 : 0) + (p.inStock ? 0 : 5);
-        return score(a) - score(b);
-      });
+
+    /* Sold out always sinks, whatever the sort is set to.
+     *
+     * This used to live only inside the "featured" branch, so
+     * sorting by price put a piece you cannot buy at the top of the
+     * page if it happened to be the cheapest. An unbuyable piece is
+     * not a better answer to "cheapest first" than a buyable one. */
+    const stockFirst = (a: ProductView, b: ProductView) =>
+      Number(!a.inStock) - Number(!b.inStock);
+
+    const then =
+      (cmp: (a: ProductView, b: ProductView) => number) =>
+      (a: ProductView, b: ProductView) =>
+        stockFirst(a, b) || cmp(a, b);
+
+    if (sort === 'price-asc') {
+      sorted.sort(then((a, b) => a.pricePaise - b.pricePaise));
+    } else if (sort === 'price-desc') {
+      sorted.sort(then((a, b) => b.pricePaise - a.pricePaise));
+    } else if (sort === 'name') {
+      sorted.sort(then((a, b) => a.name.localeCompare(b.name)));
+    } else {
+      // Featured first, then catalogue order.
+      sorted.sort(then((a, b) => Number(!a.featured) - Number(!b.featured)));
     }
+
     return sorted;
   }, [
     products,
@@ -344,6 +399,10 @@ export function ShopBrowser({
     selectedBands,
     sort,
   ]);
+
+  /* Whether the lookbook tile appears, and where. Depends only on
+   * how many pieces survived the filters, so it moves as they do. */
+  const tileIndex = featureTileIndex(visible.length);
 
   const activeCount =
     selectedCategories.length + selectedSizes.length + selectedBands.length;
@@ -672,13 +731,23 @@ export function ShopBrowser({
                     priority={index < 4}
                     sizes="(min-width: 1280px) 20vw, (min-width: 1024px) 26vw, (min-width: 768px) 32vw, 50vw"
                   />
-                  {/* A breath after the eighth tile. Only ever once, and
-                      only when there is enough grid left for it to sit
-                      inside rather than dangle off the end. */}
-                  {index === 7 && visible.length > 9 && breakLook && (
-                    <div className="col-span-2 md:col-span-1">
-                      <Link href="/lookbook" className="group block">
-                        <div className="relative aspect-[3/4] w-full overflow-hidden border-[0.5px] border-line bg-bone">
+                  {/* The lookbook, as a feature tile rather than a
+                      product card wearing a different hat. It used
+                      to be a 3:4 image with a name and a price-shaped
+                      gap under it, which is the shape a shopper reads
+                      as "a thing I can buy".
+
+                      Emerald, two columns wide, image on one half and
+                      words on the other - so it reads as an interval
+                      in the grid, not an item in it. featureTileIndex
+                      decides whether and where it appears. */}
+                  {index === tileIndex && breakLook && (
+                    <div className="tone-dark col-span-2 md:col-span-2">
+                      <Link
+                        href="/lookbook"
+                        className="group grid h-full grid-cols-1 sm:grid-cols-2"
+                      >
+                        <div className="relative aspect-[3/4] w-full overflow-hidden sm:aspect-auto sm:h-full">
                           <Image
                             src={breakLook.src}
                             alt={breakLook.alt}
@@ -688,16 +757,20 @@ export function ShopBrowser({
                             className="object-cover transition-transform duration-[1.1s] ease-[var(--ease-luxe)] group-hover:scale-[1.045]"
                           />
                         </div>
-                        <p className="font-display mt-3.5 text-[1.0625rem]">
-                          Seen in the lookbook
-                        </p>
-                        <p className="mt-1.5 text-[0.8125rem] leading-relaxed text-stone">
-                          How these pieces are actually worn, photographed
-                          over two mornings.
-                        </p>
-                        <span className="text-link mt-3 inline-block">
-                          Open the lookbook
-                        </span>
+                        <div className="surface-panel flex flex-col justify-center gap-3 p-7 lg:p-9">
+                          <p className="eyebrow surface-accent">
+                            Seen in the lookbook
+                          </p>
+                          <p className="font-display surface-heading text-[1.5rem] leading-snug">
+                            How these are actually worn
+                          </p>
+                          <p className="surface-muted text-[0.9375rem] leading-relaxed">
+                            Photographed over two mornings at the studio.
+                          </p>
+                          <span className="text-link surface-accent mt-1 inline-block w-fit">
+                            Open the lookbook
+                          </span>
+                        </div>
                       </Link>
                     </div>
                   )}
