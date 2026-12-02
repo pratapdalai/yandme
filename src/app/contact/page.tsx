@@ -62,7 +62,7 @@ export default function ContactPage() {
       {/* Channels */}
       <section className="shell pt-14">
         <ul className="grid gap-px overflow-hidden border border-line/70 bg-line/70 sm:grid-cols-2 lg:grid-cols-4">
-          <Reveal as="li" className="bg-porcelain">
+          <Reveal as="li" className="bg-porcelain transition-colors duration-500 hover:bg-sienna-tint">
             <a
               href={generalEnquiryLink()}
               target="_blank"
@@ -82,7 +82,7 @@ export default function ContactPage() {
             </a>
           </Reveal>
 
-          <Reveal as="li" delay={70} className="bg-porcelain">
+          <Reveal as="li" delay={70} className="bg-porcelain transition-colors duration-500 hover:bg-sienna-tint">
             <a
               href={site.instagram.url}
               target="_blank"
@@ -102,7 +102,7 @@ export default function ContactPage() {
             </a>
           </Reveal>
 
-          <Reveal as="li" delay={140} className="bg-porcelain">
+          <Reveal as="li" delay={140} className="bg-porcelain transition-colors duration-500 hover:bg-sienna-tint">
             <a
               href={`mailto:${site.email}`}
               className="group flex h-full flex-col justify-between gap-6 p-7"
@@ -120,8 +120,21 @@ export default function ContactPage() {
             </a>
           </Reveal>
 
-          <Reveal as="li" delay={210} className="bg-porcelain">
-            <div className="flex h-full flex-col justify-between gap-6 p-7">
+          <Reveal as="li" delay={210} className="bg-porcelain transition-colors duration-500 hover:bg-sienna-tint">
+              {/* A link, like the other three. All four already share
+                  bg-porcelain, so the tint was never the difference -
+                  this one was a <div>, so it alone had no hover, and a
+                  card that does not respond reads as a different kind
+                  of card. Built from site.location so the pin follows
+                  the address rather than drifting from it. */}
+              <a
+                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                  site.location,
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group flex h-full flex-col justify-between gap-6 p-7"
+              >
               <PinIcon className="h-5 w-5 text-sienna" />
               <span>
                 <span className="eyebrow block text-stone">Studio</span>
@@ -132,7 +145,7 @@ export default function ContactPage() {
                   Visits by appointment
                 </span>
               </span>
-            </div>
+              </a>
           </Reveal>
         </ul>
       </section>

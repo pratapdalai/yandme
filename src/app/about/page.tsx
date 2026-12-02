@@ -122,15 +122,10 @@ export default function AboutPage() {
               </p>
             </div>
 
-            <div className="mt-10 flex flex-col items-start gap-5 sm:flex-row sm:items-center sm:gap-7">
-              <Link href="/shop" className="btn-primary tap">
-                Shop the collection
-                <ArrowRightIcon className="btn-arrow h-3.5 w-3.5" />
-              </Link>
-              <Link href="/contact" className="text-link tap">
-                Talk to us
-              </Link>
-            </div>
+            {/* The pair that used to sit here is gone. It was
+                repeated verbatim at the foot of the page, and two
+                identical calls to action on one page means neither
+                is the call. The one at the end stays. */}
           </div>
         </Reveal>
       </section>
@@ -192,28 +187,52 @@ export default function AboutPage() {
           </h2>
         </Reveal>
 
-        {/* A single ruled spine with a diamond per entry, rather than
-            a border on each row - the line is what makes it read as a
-            sequence instead of a table. */}
-        <ol className="relative mt-12 ml-[6px] border-l border-sienna/40 pl-8">
-          {TIMELINE.map((entry, index) => (
-            <Reveal
-              as="li"
-              key={entry.year}
-              delay={index * 70}
-              className="relative pb-10 last:pb-0"
-            >
-              <span
-                aria-hidden="true"
-                className="absolute -left-[2.07rem] top-[0.4rem] block h-[7px] w-[7px] rotate-45 bg-sienna"
-              />
-              <p className="eyebrow text-sienna">{entry.year}</p>
-              <p className="mt-2 max-w-2xl text-[1.0625rem] leading-relaxed text-graphite">
-                {entry.text}
-              </p>
-            </Reveal>
-          ))}
-        </ol>
+          {/* A centred spine on desktop, with entries alternating
+              either side of it; one column with the line down the
+              left on mobile, where there is no room to alternate.
+
+              The line is what makes this read as a sequence rather
+              than a table, so it is drawn once as a single element
+              instead of as a border on each row.
+
+              Sienna, not gold: this band is ivory, where gold is
+              about 1.5:1. --surface-accent resolves to sienna here
+              and gold on the dark bands, which is the same rule the
+              prices follow. */}
+          <ol className="relative mt-12">
+            <span
+              aria-hidden="true"
+              className="absolute bottom-2 left-[6px] top-2 w-px bg-sienna/40 lg:left-1/2 lg:-translate-x-1/2"
+            />
+            {TIMELINE.map((entry, index) => {
+              const leftSide = index % 2 === 0;
+              return (
+                <Reveal
+                  as="li"
+                  key={entry.year}
+                  delay={index * 70}
+                  className={`relative pb-10 pl-8 last:pb-0 lg:w-1/2 lg:pb-12 ${
+                    leftSide
+                      ? 'lg:pl-0 lg:pr-12 lg:text-right'
+                      : 'lg:ml-auto lg:pl-12'
+                  }`}
+                >
+                  <span
+                    aria-hidden="true"
+                    className={`absolute top-[0.4rem] block h-[7px] w-[7px] rotate-45 bg-sienna ${
+                      leftSide
+                        ? 'left-[2.5px] lg:left-auto lg:-right-[3.5px]'
+                        : 'left-[2.5px] lg:-left-[3.5px]'
+                    }`}
+                  />
+                  <p className="eyebrow text-sienna">{entry.year}</p>
+                  <p className="mt-2 text-[1.0625rem] leading-relaxed text-graphite">
+                    {entry.text}
+                  </p>
+                </Reveal>
+              );
+            })}
+          </ol>
 
         <div className="mt-14 flex flex-col items-start gap-5 sm:flex-row sm:items-center sm:gap-7">
           <Link href="/shop" className="btn-primary tap">
@@ -226,7 +245,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <JsonLd data={breadcrumbJsonLd([{ name: 'About', path: '/about' }])} />
+      <JsonLd data={breadcrumbJsonLd([{ name: 'Our story', path: '/about' }])} />
     </>
   );
 }

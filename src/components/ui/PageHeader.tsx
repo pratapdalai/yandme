@@ -31,6 +31,7 @@ export function PageHeader({
   lede,
   crumbs,
   meta,
+  updated,
   seal,
   tone = 'dark',
   align = 'left',
@@ -46,6 +47,17 @@ export function PageHeader({
   crumbs?: Crumb[];
   /** Sits opposite the title: a date, a collection switcher. */
   meta?: ReactNode;
+  /**
+   * "Last updated November 2025" and the like.
+   *
+   * Its own prop rather than `meta`, which sits opposite the title
+   * and is unstyled - a date passed there inherited porcelain at
+   * body size and came out as a line of large bright text competing
+   * with the heading. This renders under the description as a small
+   * muted label, which is what a date that far down the hierarchy
+   * should look like.
+   */
+  updated?: string;
   /** Festive collections get a turning seal. */
   seal?: string;
   tone?: Tone;
@@ -140,6 +152,11 @@ export function PageHeader({
                 }`}
               >
                 {lede}
+              </p>
+            )}
+            {updated && (
+              <p className="eyebrow surface-muted mt-4 opacity-80">
+                {updated}
               </p>
             )}
           </div>

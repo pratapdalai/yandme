@@ -59,7 +59,7 @@ export default async function PolicyPage({
         title={policy.title}
         lede={policy.summary}
         crumbs={[{ name: policy.title, path: `/policies/${policy.slug}` }]}
-        meta={`Last updated ${policy.updated}`}
+        updated={`Last updated ${policy.updated}`}
         compact
       />
 
