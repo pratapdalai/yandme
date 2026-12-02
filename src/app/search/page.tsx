@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { ProductCard } from '@/components/shop/ProductCard';
 import { CloseIcon } from '@/components/ui/Icons';
 import { ArchFrame } from '@/components/ui/ArchFrame';
+import { EditorialHeading } from '@/components/ui/EditorialHeading';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { getCategories, getProducts } from '@/db/queries/catalogue';
 import { rankProducts } from '@/lib/search';
@@ -30,12 +31,22 @@ export default async function SearchPage({
 
   const results = rankProducts(products, query);
 
+  /* Four to suggest when the match list is thin, minus anything
+   * already shown - repeating a result underneath itself as a
+   * "suggestion" is worse than showing nothing. */
+  const shown = new Set(results.map((product) => product.slug));
+  const alsoLike = products
+    .filter((product) => product.featured && !shown.has(product.slug))
+    .slice(0, 4);
+
   return (
     <>
       <PageHeader
         eyebrow="Search"
         title={query ? 'Results for' : 'Search the'}
-        accent={query ? `"${query}"` : 'collection'}
+        /* Curly quotes. Straight ones are a typewriter convention and
+           the rest of this page is set in Cormorant. */
+        accent={query ? `“${query}”` : 'collection'}
         crumbs={[{ name: 'Search', path: '/search' }]}
         meta={
           query
@@ -127,6 +138,33 @@ export default async function SearchPage({
             ))}
           </div>
         )}
+
+          {/* Fewer than four matches is a dead end dressed as a
+              result: the grid looks broken and there is nothing to
+              do next. The bestsellers go underneath rather than
+              mixed in, so nobody mistakes them for matches.
+
+              Only when there IS a query - an empty search already
+              shows the collections below. */}
+          {query && results.length > 0 && results.length < 4 && (
+            <div className="mt-16">
+              <EditorialHeading
+                eyebrow="Most asked for"
+                title="You may also"
+                accent="like"
+              />
+              <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-4 lg:gap-x-6">
+                {alsoLike.map((product) => (
+                  <ProductCard
+                    key={product.slug}
+                    product={product}
+                    quickAdd={false}
+                    sizes="(min-width: 768px) 22vw, 50vw"
+                  />
+                ))}
+              </div>
+            </div>
+          )}
       </div>
     </>
   );

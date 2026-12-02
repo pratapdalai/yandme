@@ -330,6 +330,30 @@ export function Header({
 
       {/* ---------------- Search overlay ---------------- */}
       {searchOpen && (
+        /* The page behind the search panel, dimmed.
+
+           Without it the panel hung under the header over a fully lit
+           page and read as part of the layout rather than as a thing
+           that had opened - and there was nothing to click to make it
+           go away. Same backdrop as the mini bag and the sheets, so
+           dismissing by clicking away behaves the same everywhere.
+
+           A button rather than a div with onClick, so "click outside
+           to close" is also reachable from the keyboard. Escape
+           already worked. */
+        <button
+          type="button"
+          /* Not "Close search" - the panel already has a button with
+             that exact label, and two controls with the same
+             accessible name is a screen reader reading the same thing
+             twice with no way to tell them apart. */
+          aria-label="Close the search panel"
+          onClick={closeSearch}
+          className="sheet-backdrop fixed inset-0 top-[var(--header-h)] z-30 cursor-default"
+        />
+      )}
+
+      {searchOpen && (
         <div
           id="site-search"
           ref={searchRef}
