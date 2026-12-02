@@ -26,6 +26,8 @@ import {
 
 export type Size = string;
 
+export type ProductImage = { src: string; alt: string };
+
 export type VariantView = {
   id: number;
   size: Size;
@@ -60,7 +62,26 @@ export type ProductView = {
   inStock: boolean;
   sizes: Size[];
   variants: VariantView[];
-  images: { src: string; alt: string }[];
+  images: ProductImage[];
+  /**
+   * The same images, named by the job each one does.
+   *
+   * `images` stays the ordered list because the gallery, the sitemap
+   * and the structured data all want exactly that. But a card wants
+   * "the card image" and "the one that appears on hover", and reading
+   * those as `images[0]` and `images[1]` puts the meaning of a
+   * position in the caller's head instead of in the data. Position is
+   * still what decides - it is what the admin's drag-to-reorder sets -
+   * it is just given a name here, once.
+   */
+  media: {
+    /** Position 0: the card image. Null only if the product has none. */
+    primary: ProductImage | null;
+    /** Position 1, shown on hover. Null when there is only one image. */
+    hover: ProductImage | null;
+    /** Everything from position 1 on, for the product page gallery. */
+    gallery: ProductImage[];
+  };
 };
 
 export type CategoryView = {
@@ -251,6 +272,11 @@ function toProductView(row: ProductRow): ProductView {
     sizes: variants.map((variant) => variant.size),
     variants,
     images,
+    media: {
+      primary: images[0] ?? null,
+      hover: images[1] ?? null,
+      gallery: images.slice(1),
+    },
   };
 }
 

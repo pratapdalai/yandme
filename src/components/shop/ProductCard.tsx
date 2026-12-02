@@ -60,7 +60,7 @@ export function ProductCard({
   priority = false,
   quickAdd = true,
 }: ProductCardProps) {
-  const [front, back] = product.images;
+  const { primary: front, hover: back } = product.media;
   const off = product.compareAtPricePaise
     ? discountPercent(product.pricePaise, product.compareAtPricePaise)
     : 0;
@@ -111,8 +111,15 @@ export function ProductCard({
             alt={front.alt}
             fill
             sizes={sizes}
-            priority={priority}
-            className={`object-cover transition-opacity duration-700 ease-[var(--ease-luxe)] ${
+            /* Next 16 deprecated `priority` in favour of `preload`,
+             * and `preload` is the wrong tool here: it injects a
+             * <link> in the head and the docs warn against it when
+             * several images could be the LCP depending on viewport,
+             * which is exactly a product grid. These two attributes
+             * are what `priority` was standing in for anyway. */
+            loading={priority ? 'eager' : 'lazy'}
+            fetchPriority={priority ? 'high' : undefined}
+            className={`object-cover transition-opacity duration-300 ease-[var(--ease-luxe)] ${
               back ? 'group-hover:opacity-0' : ''
             } ${!product.inStock ? 'opacity-75' : ''}`}
           />
@@ -126,7 +133,7 @@ export function ProductCard({
             fill
             sizes={sizes}
             loading="lazy"
-            className="object-cover opacity-0 transition-opacity duration-700 ease-[var(--ease-luxe)] group-hover:opacity-100"
+            className="object-cover opacity-0 transition-opacity duration-300 ease-[var(--ease-luxe)] group-hover:opacity-100"
           />
         )}
 

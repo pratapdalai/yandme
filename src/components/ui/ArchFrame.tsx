@@ -66,9 +66,10 @@ export function ArchFrame({
           alt={alt}
           fill
           sizes={sizes}
-          priority={priority}
-          // Loading eagerly is implied by priority; saying both is a
-          // Next warning, so only set it when the image is lazy.
+          /* `priority` is deprecated in Next 16. It used to imply
+           * eager loading, which is why only fetchPriority was set
+           * here; now both are said outright. */
+          loading={priority ? 'eager' : 'lazy'}
           {...(priority ? { fetchPriority: 'high' as const } : {})}
           className="object-cover"
         />

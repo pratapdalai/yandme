@@ -646,7 +646,12 @@ export function ShopBrowser({
                 <Fragment key={product.slug}>
                   <ProductCard
                     product={product}
-                    priority={index < 3}
+                    /* The first four, which is one full row at the
+                     * widest grid. `priority` is what puts
+                     * fetchpriority="high" on the tag and takes the
+                     * lazy attribute off, so this is the line that
+                     * decides which images race the fold. */
+                    priority={index < 4}
                     sizes="(min-width: 1280px) 20vw, (min-width: 1024px) 26vw, (min-width: 768px) 32vw, 50vw"
                   />
                   {/* A breath after the eighth tile. Only ever once, and

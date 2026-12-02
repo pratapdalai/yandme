@@ -49,8 +49,8 @@ export async function GET(request: Request) {
         slug: product.slug,
         name: product.name,
         price: formatPrice(product.pricePaise),
-        image: product.images[0]?.src ?? null,
-        alt: product.images[0]?.alt ?? product.name,
+        image: product.media.primary?.src ?? null,
+        alt: product.media.primary?.alt ?? product.name,
         category: product.categoryLabel ?? '',
       }));
 
