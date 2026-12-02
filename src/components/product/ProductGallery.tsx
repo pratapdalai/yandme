@@ -79,7 +79,7 @@ export function ProductGallery({
       <div className="min-w-0 flex-1">
         <div
           ref={railRef}
-          className="rail aspect-[3/4] w-full"
+          className="rail rail-flush aspect-[3/4] w-full"
           tabIndex={0}
           role="region"
           aria-label={`${productName} photographs`}

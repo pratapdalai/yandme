@@ -32,7 +32,7 @@ export function InstagramSection() {
 
       {/* Matches .shell's max width and gutters. */}
       <Reveal className="mx-auto mt-10 w-full max-w-[102rem] lg:mt-14">
-        <ul className="rail gap-2 px-5 sm:px-8 lg:grid lg:grid-cols-6 lg:gap-3 lg:overflow-visible lg:px-14 2xl:px-[4.5rem]">
+        <ul className="rail gap-2 lg:grid lg:grid-cols-6 lg:gap-3 lg:overflow-visible">
           {instagramPosts.map((post) => (
             <li key={post.src} className="w-[42vw] sm:w-[28vw] lg:w-auto">
               <a

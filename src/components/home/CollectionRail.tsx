@@ -51,17 +51,21 @@ export async function CollectionRail() {
       </div>
 
       <Reveal className="mx-auto mt-10 w-full max-w-[102rem] lg:mt-14">
-        <ul className="rail gap-4 px-5 sm:px-8 lg:grid lg:grid-cols-5 lg:overflow-visible lg:px-14 2xl:px-[4.5rem]">
+        <ul className="rail gap-4 lg:grid lg:grid-cols-5 lg:overflow-visible">
           {categories.map((category) => {
             const from = cheapestIn.get(category.id);
             return (
-              <li key={category.id} className="w-[62vw] sm:w-[38vw] lg:w-auto">
+              /* 40vw plus the 16px gap shows about 2.3 arches on a 390px
+                      phone, so the third one is visibly cut and the row
+                      reads as swipeable. At 62vw only 1.5 fitted, which
+                      looks like a layout that failed rather than a row. */
+                <li key={category.id} className="w-[40vw] sm:w-[38vw] lg:w-auto">
                 <Link href={`/collections/${category.id}`} className="group block">
                   <ArchFrame
                     src={category.image}
                     alt=""
                     ratio="4 / 5"
-                    sizes="(min-width: 1024px) 19vw, (min-width: 640px) 38vw, 62vw"
+                    sizes="(min-width: 1024px) 19vw, (min-width: 640px) 38vw, 40vw"
                     lift
                   />
                   <h3 className="font-display label-whole mt-4 text-center text-[1.25rem]">

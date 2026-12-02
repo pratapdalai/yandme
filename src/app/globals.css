@@ -751,20 +751,65 @@
   }
 
   /* Scroll rails --------------------------------------------------- */
-  .rail {
-    display: flex;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-  }
-  .rail::-webkit-scrollbar {
-    display: none;
-  }
-  .rail > * {
-    scroll-snap-align: start;
-    flex: 0 0 auto;
-  }
+    /* A horizontal swipe row.
+     *
+     * The gutter lives here rather than in a px-* class at each call
+     * site, because padding alone was not enough: with
+     * scroll-snap-type: x mandatory the browser snaps the first item
+     * to the container's CONTENT edge on load, so it scrolled itself
+     * 20px to the right and the first card sat flush against the
+     * screen edge. Measured: padding-left 20px, scrollLeft 20,
+     * first child at x=0 - which is exactly the "starts at the very
+     * left edge" the brief describes.
+     *
+     * scroll-padding is what fixes it, and keeping both on one
+     * variable is what keeps them from drifting apart at a
+     * breakpoint. The values match .shell, so a rail starts where
+     * the headings above it start. */
+    .rail {
+      --rail-gutter: 1.25rem;
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      padding-inline: var(--rail-gutter);
+      scroll-padding-inline: var(--rail-gutter);
+      /* Momentum on iOS. Default in current Safari, spelled out
+       * because a rail that does not glide feels broken on a phone. */
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-x: contain;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    @media (min-width: 640px) {
+      .rail {
+        --rail-gutter: 2rem;
+      }
+    }
+    @media (min-width: 1024px) {
+      .rail {
+        --rail-gutter: 3.5rem;
+      }
+    }
+    @media (min-width: 1536px) {
+      .rail {
+        --rail-gutter: 4.5rem;
+      }
+    }
+    /* For a rail that is already inside a padded container, or that
+     * must run edge to edge - the product gallery, the drawer. Sets
+     * the gutter to nothing rather than fighting it with px-0, so
+     * scroll-padding follows and the snap stays correct. */
+    .rail-flush {
+      --rail-gutter: 0px;
+    }
+
+    .rail::-webkit-scrollbar {
+      display: none;
+    }
+    .rail > * {
+      scroll-snap-align: start;
+      flex: 0 0 auto;
+    }
 
   .no-scrollbar {
     scrollbar-width: none;

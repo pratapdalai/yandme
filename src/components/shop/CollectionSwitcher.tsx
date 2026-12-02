@@ -70,7 +70,13 @@ export function CollectionSwitcher({
       </ul>
 
       {/* Mobile: chips */}
-      <ul className="rail -mx-5 gap-2 px-5 lg:hidden">
+      <ul /* -mx-5 pulls the row out of the shell so it can bleed right;
+             .rail puts the gutter back on the inside, and its
+             scroll-padding matches. Mixing rail-flush with px-5 here
+             gave padding 20px and scroll-padding 0, so the snap pulled
+             the first chip back to the screen edge - the exact bug the
+             gutter variable exists to prevent. */
+        className="rail -mx-5 gap-2 lg:hidden">
         {categories.map((category) => {
           const active = category.id === activeId;
           return (

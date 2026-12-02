@@ -546,7 +546,7 @@ export function Header({
                   more to see. The negative margin lets it bleed past the
                   gutter on that side only - it starts at the page
                   margin, like everything else in the drawer. */}
-              <ul className="rail no-scrollbar -mr-5 mt-4 gap-3 pr-5">
+              <ul className="rail rail-flush no-scrollbar -mr-5 mt-4 gap-3 pr-5">
               {categories.map((category) => (
                   <li key={category.id} className="w-[38vw] max-w-[9.5rem] shrink-0">
                   <Link href={`/collections/${category.id}`} className="block">

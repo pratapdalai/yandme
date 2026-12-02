@@ -36,7 +36,7 @@ export async function FeaturedCollection() {
       <Reveal className="mx-auto mt-10 w-full max-w-[102rem] lg:mt-14">
         <ul
           id={RAIL_ID}
-          className="rail gap-4 px-5 pb-2 sm:px-8 lg:gap-6 lg:px-14 2xl:px-[4.5rem]"
+          className="rail gap-4 pb-2 lg:gap-6"
         >
           {selection.map((product) => (
             <li
