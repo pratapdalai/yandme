@@ -2,7 +2,7 @@
   "name": "yandme",
   "version": "1.0.0",
   "private": true,
-  "description": "Y&ME - official website (yandme.in)",
+  "description": "You & Me - official website (yandme.in)",
   "engines": {
     "node": ">=20.9.0"
   },

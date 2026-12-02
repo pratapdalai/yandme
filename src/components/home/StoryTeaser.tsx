@@ -19,7 +19,7 @@ export function StoryTeaser() {
             <Reveal className="group mx-auto w-full max-w-[40svh] sm:max-w-md lg:mx-0">
             <ArchFrame
               src="/images/editorial/story-atelier.png"
-              alt="The Y & ME atelier, with cut pieces laid out on a work table"
+              alt="The You & Me atelier, with cut pieces laid out on a work table"
               ratio="4 / 5"
               sizes="(min-width: 1024px) 40vw, 82vw"
             />
@@ -36,7 +36,7 @@ export function StoryTeaser() {
 
             <div className="surface-text mt-6 space-y-4 text-[1rem] leading-relaxed">
               <p>
-                Y &amp; ME began with a wardrobe problem. We wanted clothes that
+                You &amp; Me began with a wardrobe problem. We wanted clothes that
                 felt like the ones we saw in Milan and Florence - unhurried,
                 beautifully cut, quiet - made from the fabrics we grew up
                 around, and priced for people who actually work for a living.

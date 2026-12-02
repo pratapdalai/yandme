@@ -50,7 +50,7 @@ export default function LookbookPage() {
           <div className="relative h-[58svh] max-h-[560px] min-h-[320px] w-full overflow-hidden">
             <Image
               src="/images/lookbook/cover.png"
-              alt="Y & ME Volume I, photographed in Bhubaneswar"
+              alt="You & Me Volume I, photographed in Bhubaneswar"
               fill
               sizes="100vw"
               loading="eager"

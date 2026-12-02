@@ -103,11 +103,11 @@ expect('accepts a code typed with a space', verifyCode(secret, `${code.slice(0, 
 
 /* --- otpauth URI ---------------------------------------------------- */
 
-const uri = otpauthUri({ secret, account: 'owner@yandm.in', issuer: 'Y & ME' });
+const uri = otpauthUri({ secret, account: 'owner@yandm.in', issuer: 'You & Me' });
 expect('uri scheme', uri.startsWith('otpauth://totp/'), true);
 expect('uri carries the secret', uri.includes(`secret=${secret}`), true);
-expect('uri issuer is encoded', uri.includes('issuer=Y+%26+ME'), true);
-expect('uri label is encoded', uri.includes('Y%20%26%20ME%3Aowner%40yandm.in'), true);
+expect('uri issuer is encoded', uri.includes('issuer=You+%26+Me'), true);
+expect('uri label is encoded', uri.includes('You%20%26%20Me%3Aowner%40yandm.in'), true);
 
 /* --- recovery codes -------------------------------------------------- */
 

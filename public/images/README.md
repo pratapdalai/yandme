@@ -110,7 +110,7 @@ this one is not flexible, the platforms crop anything else.
 ## Placeholders
 
 Every image here is currently a generated placeholder: a tonal plate
-with the Y & ME wordmark centred in muted gold. They are produced by
+with the You & Me wordmark centred in muted gold. They are produced by
 `scripts/generate-placeholders.mjs`.
 
 ```bash

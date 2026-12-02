@@ -415,6 +415,36 @@ function strokePoly(a, b, width) {
 }
 
 /**
+ * An ellipse ring, optionally only its bottom half.
+ *
+ * This is what gives O and the bowl of U their stroke contrast: the
+ * outer and inner ellipses have DIFFERENT ratios, so the gap between
+ * them is 15 units at the sides and 5 at top and bottom. One ellipse
+ * stroked at a constant width would draw a monoline O, which belongs
+ * to a different century from the rest of this alphabet.
+ */
+function ellipseRing(canvas, ring, colour, alpha) {
+  const { cx, cy, rx, ry, irx, iry, bottomHalf = false } = ring;
+  const inside = (x, y) => {
+    if (bottomHalf && y < cy) return false;
+    const dx = x - cx;
+    const dy = y - cy;
+    if ((dx * dx) / (rx * rx) + (dy * dy) / (ry * ry) > 1) return false;
+    return (dx * dx) / (irx * irx) + (dy * dy) / (iry * iry) > 1;
+  };
+  fillRegion(
+    canvas,
+    cx - rx - 1,
+    (bottomHalf ? cy : cy - ry) - 1,
+    cx + rx + 1,
+    cy + ry + 1,
+    inside,
+    colour,
+    alpha,
+  );
+}
+
+/**
  * The arch: straight sides, a semicircular head, a flat foot.
  *
  * `halfW` is both the half-width and the radius of the head, which is
@@ -487,6 +517,23 @@ const MONOGRAM = {
       rectPoly(72, 87, 78, 100),
     ],
   },
+  O: {
+    advance: 104,
+    shapes: [],
+    rings: [{ cx: 52, cy: 50, rx: 46, ry: 50, irx: 31, iry: 45 }],
+  },
+  U: {
+    advance: 96,
+    shapes: [
+      rectPoly(8, 0, 23, 66),
+      rectPoly(73, 0, 88, 66),
+      rectPoly(0, 0, 31, 5.5),
+      rectPoly(65, 0, 96, 5.5),
+    ],
+    rings: [
+      { cx: 48, cy: 66, rx: 40, ry: 34, irx: 25, iry: 29, bottomHalf: true },
+    ],
+  },
   '*': {
     advance: 46,
     shapes: [[[23, 30], [34, 50], [23, 70], [12, 50]]],
@@ -511,6 +558,22 @@ function drawMonogram(canvas, text, { cx, baseline, capHeight, colour, alpha }) 
       fillPolygon(
         canvas,
         shape.map(([gx, gy]) => [x + gx * s, top + gy * s]),
+        colour,
+        alpha,
+      );
+    }
+    for (const ring of glyph.rings ?? []) {
+      ellipseRing(
+        canvas,
+        {
+          ...ring,
+          cx: x + ring.cx * s,
+          cy: top + ring.cy * s,
+          rx: ring.rx * s,
+          ry: ring.ry * s,
+          irx: ring.irx * s,
+          iry: ring.iry * s,
+        },
         colour,
         alpha,
       );
@@ -632,14 +695,46 @@ function drawPlateMark(canvas) {
     0.4,
   );
 
-  /* Centred on the arch's visual middle, not its geometric one. The
+  /* Two lines, not one.
+   *
+   * "Y*ME" fitted across the arch on a single line. "YOU*ME" is 660
+   * units against its 408, so on one line the letters would have come
+   * down to about 11% of the arch's width to fit between the sides -
+   * smaller than the mark this replaced, which was the whole problem
+   * being fixed.
+   *
+   * Stacked, the longest line is "YOU" at 344 units, so the letters
+   * are LARGER than they were before the rename, and the arch's height
+   * finally does some work. The lozenge sits between the two lines,
+   * where the ampersand is in the name.
+   *
+   * Centred on the arch's visual middle, not its geometric one: the
    * head is a semicircle, so the area above the shoulder is narrower
-   * than the area below it and a mark placed at exactly half the
-   * height sits low. */
-  const capHeight = archW * 0.175;
-  drawMonogram(canvas, 'Y*ME', {
+   * than the area below and a block placed at exactly half the height
+   * sits low. */
+  const capHeight = archW * 0.2;
+  const gap = capHeight * 0.5;
+  const lozengeHeight = capHeight * 0.5;
+  const blockHeight = capHeight * 2 + gap * 2 + lozengeHeight;
+  const blockTop = markCentre - blockHeight / 2;
+
+  drawMonogram(canvas, 'YOU', {
     cx,
-    baseline: markCentre + capHeight / 2,
+    baseline: blockTop + capHeight,
+    capHeight,
+    colour,
+    alpha: 0.45,
+  });
+  drawMonogram(canvas, '*', {
+    cx,
+    baseline: blockTop + capHeight + gap + lozengeHeight,
+    capHeight: lozengeHeight,
+    colour,
+    alpha: 0.45,
+  });
+  drawMonogram(canvas, 'ME', {
+    cx,
+    baseline: blockTop + blockHeight,
     capHeight,
     colour,
     alpha: 0.45,
@@ -731,9 +826,9 @@ function composeOg() {
   // The card sits on emerald now, so the marks are paper and gold
   // rather than ink - ink on emerald would be invisible.
   drawFrame(canvas, 26, GOLD, 0.5, 2);
-  drawCenteredText(canvas, 'Y & ME', {
+  drawCenteredText(canvas, 'YOU & ME', {
     y: 212,
-    scale: 16,
+    scale: 13,
     tracking: 4,
     colour: PAPER,
     alpha: 0.95,

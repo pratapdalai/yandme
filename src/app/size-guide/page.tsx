@@ -14,7 +14,7 @@ import { generalEnquiryLink } from '@/lib/whatsapp';
 export const metadata: Metadata = {
   title: 'Size guide',
   description:
-    'Y & ME measurements in inches and centimetres, how to measure yourself, and what to do if you are between sizes.',
+    'You & Me measurements in inches and centimetres, how to measure yourself, and what to do if you are between sizes.',
   alternates: { canonical: '/size-guide' },
 };
 

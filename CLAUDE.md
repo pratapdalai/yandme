@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-The Y & ME storefront (`yandm.in`): Next.js 16 App Router + React 19 + Tailwind 4 + Drizzle ORM over
+The You & Me storefront (`yandm.in`): Next.js 16 App Router + React 19 + Tailwind 4 + Drizzle ORM over
 MariaDB/MySQL, deployed to Hostinger's Node.js hosting from `main`. Orders are taken over WhatsApp —
 product pages build a `wa.me` link with the piece, style code, size and price written into the message —
 with a Razorpay checkout path alongside it.

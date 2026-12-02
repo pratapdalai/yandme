@@ -7,7 +7,7 @@ import { Section } from '@/components/ui/Section';
 import { getCategories } from '@/db/queries/catalogue';
 
 export const metadata: Metadata = {
-  title: 'Page not found — Y & ME',
+  title: 'Page not found — You & Me',
 };
 
 export default async function NotFound() {

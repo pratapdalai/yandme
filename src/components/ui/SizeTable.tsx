@@ -75,7 +75,7 @@ export function SizeTable({ rows }: { rows: SizeRow[] }) {
             className="w-full min-w-[30rem] table-fixed border-collapse text-left text-[0.875rem]"
           >
           <caption className="sr-only">
-            Y &amp; ME body measurements by size, in{' '}
+            You &amp; Me body measurements by size, in{' '}
             {unit === 'in' ? 'inches' : 'centimetres'}
           </caption>
           <thead>

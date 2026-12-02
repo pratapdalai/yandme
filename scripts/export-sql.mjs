@@ -26,7 +26,7 @@ const journal = JSON.parse(
 );
 
 const parts = [
-  '-- Y & ME schema',
+  '-- You & Me schema',
   `-- Generated ${new Date().toISOString()}`,
   '--',
   '-- Paste this into phpMyAdmin (hPanel -> Databases -> phpMyAdmin),',

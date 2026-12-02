@@ -52,7 +52,7 @@ if (pending.length === 0) {
 }
 
 const parts = [
-  '-- Y & ME - pending migrations',
+  '-- You & Me - pending migrations',
   `-- Generated ${new Date().toISOString()}`,
   '--',
   `-- Applies ${pending.map((p) => p.tag).join(', ')}`,

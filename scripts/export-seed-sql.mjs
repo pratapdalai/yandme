@@ -70,7 +70,7 @@ function literal(value) {
 }
 
 const parts = [
-  '-- Y & ME catalogue',
+  '-- You & Me catalogue',
   `-- Generated ${new Date().toISOString()}`,
   '--',
   '-- Run AFTER schema.sql, on a database that has the tables but no',

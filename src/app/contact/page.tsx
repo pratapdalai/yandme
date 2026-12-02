@@ -167,7 +167,7 @@ export default function ContactPage() {
           <Reveal delay={120} className="hidden lg:block">
             <ArchFrame
               src="/images/editorial/contact-studio.png"
-              alt="The Y & ME studio, with rails of finished pieces"
+              alt="The You & Me studio, with rails of finished pieces"
               ratio="4 / 5"
               sizes="40vw"
             />

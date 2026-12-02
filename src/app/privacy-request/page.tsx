@@ -11,7 +11,7 @@ import { RequestForm } from './RequestForm';
 export const metadata: Metadata = {
   title: 'Your data',
   description:
-    'Ask to see, correct or delete the personal data Y & ME holds about you, or raise a grievance.',
+    'Ask to see, correct or delete the personal data You & Me holds about you, or raise a grievance.',
   alternates: { canonical: '/privacy-request' },
 };
 

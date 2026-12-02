@@ -1,5 +1,5 @@
 /* ==================================================================
- *  Y & ME - PRODUCT CATALOGUE
+ *  You & Me - PRODUCT CATALOGUE
  *  ------------------------------------------------------------------
  *  Add a new product by copying one block in the `products` array
  *  below and editing the values. Everything else on the site (shop

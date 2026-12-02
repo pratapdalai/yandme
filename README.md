@@ -1,6 +1,6 @@
-# Y & ME — yandm.in
+# You & Me — yandm.in
 
-The Y & ME storefront. Next.js (App Router) + TypeScript + Tailwind CSS, built to run on
+The You & Me storefront. Next.js (App Router) + TypeScript + Tailwind CSS, built to run on
 Hostinger's Node.js hosting and deploy automatically from this GitHub repository.
 
 Orders are taken on WhatsApp: every product page builds a `wa.me` link with the piece,
@@ -70,7 +70,7 @@ For an Indian mobile that means `91` followed by the ten digits, e.g. `919876543
 Also worth a look before launch:
 
 - The product photography is placeholder art (see [Changing images](#changing-images)).
-- The brand name is set to `Y & ME` in `site.name`. Change it there if that is not final.
+- The brand name is set to `You & Me` in `site.name`. Change it there if that is not final.
 - The three policy pages in [`src/data/policies.ts`](src/data/policies.ts) are plain
   drafts. Edit them to match how you actually operate, and have someone check the
   privacy and terms pages before you take real orders.
