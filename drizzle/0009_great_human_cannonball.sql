@@ -1,1 +1,0 @@
-ALTER TABLE `products` ADD `note` varchar(160);
