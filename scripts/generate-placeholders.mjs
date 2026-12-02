@@ -304,6 +304,222 @@ function drawCenteredText(canvas, text, { y, scale, tracking = 2, colour, alpha 
 }
 
 /* ------------------------------------------------------------------ */
+/*  Vector drawing                                                    */
+/*  ------------------------------------------------------------------ */
+/*  The 5x7 bitmap font above still sets the Open Graph card and the   */
+/*  app icons, where a blocky mark at 3-4px per pixel is fine. It was  */
+/*  also setting the wordmark on every placeholder plate, and that is  */
+/*  what made the mark "almost invisible": a stair-stepped grid of     */
+/*  squares at half opacity over a soft tonal field reads as noise     */
+/*  rather than as lettering, and the eye discards it.                 */
+/*                                                                     */
+/*  What follows draws shapes instead of pixels, sampled 3x3 per pixel */
+/*  for coverage, so curves and diagonals come out smooth. That buys   */
+/*  the two things the bitmap could not give: a serif with real stroke */
+/*  contrast, and the brand's arch.                                    */
+/* ------------------------------------------------------------------ */
+
+const SAMPLES = 3;
+
+/**
+ * Fill every pixel where `inside(x, y)` holds, anti-aliased.
+ *
+ * Coverage rather than a signed distance field: the shapes here are
+ * polygons and one circle, the areas are small, and nine point tests
+ * per pixel is both exact enough at these sizes and about thirty lines
+ * shorter than the alternative.
+ */
+function fillRegion(canvas, x0, y0, x1, y1, inside, colour, alpha) {
+  const left = Math.max(0, Math.floor(x0));
+  const top = Math.max(0, Math.floor(y0));
+  const right = Math.min(canvas.width, Math.ceil(x1));
+  const bottom = Math.min(canvas.height, Math.ceil(y1));
+  const step = 1 / SAMPLES;
+  const first = step / 2;
+  const total = SAMPLES * SAMPLES;
+
+  for (let py = top; py < bottom; py += 1) {
+    for (let px = left; px < right; px += 1) {
+      let hits = 0;
+      for (let sy = 0; sy < SAMPLES; sy += 1) {
+        const y = py + first + sy * step;
+        for (let sx = 0; sx < SAMPLES; sx += 1) {
+          if (inside(px + first + sx * step, y)) hits += 1;
+        }
+      }
+      if (hits > 0) canvas.blend(px, py, colour, (alpha * hits) / total);
+    }
+  }
+}
+
+/** The painted colour at one point, weighted for perceived lightness. */
+function sampleLuminance(canvas, x, y) {
+  const px = Math.min(canvas.width - 1, Math.max(0, Math.round(x)));
+  const py = Math.min(canvas.height - 1, Math.max(0, Math.round(y)));
+  const i = (py * canvas.width + px) * 3;
+  return luminance([canvas.data[i], canvas.data[i + 1], canvas.data[i + 2]]);
+}
+
+/** Crossing-number test. Points are [x, y], the ring is implicitly closed. */
+function polygonTester(points) {
+  return (x, y) => {
+    let inside = false;
+    for (let i = 0, j = points.length - 1; i < points.length; j = i, i += 1) {
+      const [xi, yi] = points[i];
+      const [xj, yj] = points[j];
+      if (
+        yi > y !== yj > y &&
+        x < ((xj - xi) * (y - yi)) / (yj - yi) + xi
+      ) {
+        inside = !inside;
+      }
+    }
+    return inside;
+  };
+}
+
+function fillPolygon(canvas, points, colour, alpha) {
+  let x0 = Infinity;
+  let y0 = Infinity;
+  let x1 = -Infinity;
+  let y1 = -Infinity;
+  for (const [x, y] of points) {
+    if (x < x0) x0 = x;
+    if (y < y0) y0 = y;
+    if (x > x1) x1 = x;
+    if (y > y1) y1 = y;
+  }
+  fillRegion(canvas, x0, y0, x1, y1, polygonTester(points), colour, alpha);
+}
+
+const rectPoly = (x0, y0, x1, y1) => [
+  [x0, y0],
+  [x1, y0],
+  [x1, y1],
+  [x0, y1],
+];
+
+/** A straight stroke of a given width, as a quad. */
+function strokePoly(a, b, width) {
+  const dx = b[0] - a[0];
+  const dy = b[1] - a[1];
+  const len = Math.hypot(dx, dy) || 1;
+  const nx = (-dy / len) * (width / 2);
+  const ny = (dx / len) * (width / 2);
+  return [
+    [a[0] + nx, a[1] + ny],
+    [b[0] + nx, b[1] + ny],
+    [b[0] - nx, b[1] - ny],
+    [a[0] - nx, a[1] - ny],
+  ];
+}
+
+/**
+ * The arch: straight sides, a semicircular head, a flat foot.
+ *
+ * `halfW` is both the half-width and the radius of the head, which is
+ * what makes it a true semicircle rather than an oval - the motif the
+ * site uses for its framed imagery.
+ */
+function archTester(cx, top, bottom, halfW) {
+  const shoulder = top + halfW;
+  return (x, y) => {
+    if (y < top || y > bottom) return false;
+    const dx = Math.abs(x - cx);
+    if (y >= shoulder) return dx <= halfW;
+    const dy = shoulder - y;
+    return dx * dx + dy * dy <= halfW * halfW;
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/*  A four-mark monogram                                              */
+/*  ------------------------------------------------------------------ */
+/*  Y, a lozenge, M, E - drawn in a 100-unit box with the cap line at  */
+/*  0 and the baseline at 100, so one scale factor sizes the lot.      */
+/*                                                                     */
+/*  The stroke contrast is the whole point. Thick stems at 14-15 units */
+/*  against hairlines at 5.5 is roughly a Didone, which is the family  */
+/*  Cormorant belongs to - so the plate and the real wordmark in the   */
+/*  header read as the same brand rather than as two different ones.   */
+/*                                                                     */
+/*  The lozenge stands in for the ampersand. An ampersand is the one   */
+/*  glyph that cannot be assembled out of stems and diagonals, and the */
+/*  site already sets a gold lozenge between rules as its divider, so  */
+/*  borrowing it keeps the mark inside the brand's own vocabulary      */
+/*  instead of inventing a fifth shape.                                */
+/* ------------------------------------------------------------------ */
+
+const MONOGRAM = {
+  Y: {
+    advance: 92,
+    shapes: [
+      strokePoly([14, 2], [46, 52], 15),
+      strokePoly([78, 2], [46, 52], 5.5),
+      rectPoly(39, 46, 53, 95),
+      rectPoly(27, 94, 65, 100),
+      rectPoly(5, 0, 24, 5.5),
+      rectPoly(68, 0, 88, 5.5),
+    ],
+  },
+  M: {
+    advance: 110,
+    shapes: [
+      rectPoly(7, 2, 13.5, 95),
+      rectPoly(96.5, 2, 103, 95),
+      strokePoly([10.5, 2], [55, 86], 14),
+      strokePoly([55, 86], [99.5, 2], 5.5),
+      rectPoly(0, 0, 21, 5.5),
+      rectPoly(89, 0, 110, 5.5),
+      rectPoly(0, 94, 21, 100),
+      rectPoly(89, 94, 110, 100),
+    ],
+  },
+  E: {
+    advance: 82,
+    shapes: [
+      rectPoly(8, 0, 23, 100),
+      rectPoly(8, 0, 74, 5.5),
+      rectPoly(8, 47, 62, 52),
+      rectPoly(8, 94.5, 78, 100),
+      rectPoly(68, 0, 74, 13),
+      rectPoly(57, 42, 62, 57),
+      rectPoly(72, 87, 78, 100),
+    ],
+  },
+  '*': {
+    advance: 46,
+    shapes: [[[23, 30], [34, 50], [23, 70], [12, 50]]],
+  },
+};
+
+const MONO_TRACKING = 26;
+
+function monogramWidth(text) {
+  let total = 0;
+  for (const ch of text) total += MONOGRAM[ch].advance;
+  return total + (text.length - 1) * MONO_TRACKING;
+}
+
+function drawMonogram(canvas, text, { cx, baseline, capHeight, colour, alpha }) {
+  const s = capHeight / 100;
+  let x = cx - (monogramWidth(text) * s) / 2;
+  const top = baseline - capHeight;
+  for (const ch of text) {
+    const glyph = MONOGRAM[ch];
+    for (const shape of glyph.shapes) {
+      fillPolygon(
+        canvas,
+        shape.map(([gx, gy]) => [x + gx * s, top + gy * s]),
+        colour,
+        alpha,
+      );
+    }
+    x += (glyph.advance + MONO_TRACKING) * s;
+  }
+}
+
+/* ------------------------------------------------------------------ */
 /*  Palettes - warm neutrals plus a few deeper tones for occasionwear */
 /* ------------------------------------------------------------------ */
 
@@ -326,6 +542,12 @@ const PALETTES = [
  * plate. The plates print only the wordmark now, so nothing read it. */
 const PAPER = [247, 242, 232];
 const GOLD = [212, 184, 118];
+/* --color-sienna. The deep gold the site already uses as its accent on
+ * light surfaces, kept here for the plates gold cannot be seen on. */
+const SIENNA = [122, 92, 36];
+
+const luminance = ([r, g, b]) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
+const GOLD_L = luminance(GOLD);
 
 function hash(str) {
   let h = 2166136261;
@@ -341,8 +563,92 @@ function hash(str) {
 /* ------------------------------------------------------------------ */
 
 /**
- * A placeholder plate: a tonal field with the wordmark centred in
- * muted gold, and nothing else on it.
+ * The mark every placeholder plate carries: the monogram inside a thin
+ * gold arch, centred.
+ *
+ * Sized off the SHORTER edge so it has the same visual weight on a
+ * 900px instagram square as on a 1200x1600 product plate, with an
+ * absolute ceiling so the 2400px hero does not get a mark half a metre
+ * wide on a desktop.
+ *
+ * Both the arch and the lettering are gold at a little under half
+ * strength. That is the level at which it reads as a branded tile on
+ * every one of the eight palettes below - including the two darkest,
+ * where the old half-strength bitmap simply disappeared - without
+ * reading as a logo competing with the real one in the header.
+ */
+function drawPlateMark(canvas) {
+  const { width: w, height: h } = canvas;
+  const short = Math.min(w, h);
+
+  let archW = Math.min(short * 0.42, 560);
+  let archH = archW * 1.34;
+  const maxH = h * 0.6;
+  if (archH > maxH) {
+    archH = maxH;
+    archW = archH / 1.34;
+  }
+
+  const cx = w / 2;
+  const top = (h - archH) / 2;
+  const bottom = top + archH;
+  const halfW = archW / 2;
+
+  /* Which gold, decided by the plate rather than fixed.
+   *
+   * Three of the eight palettes are warm neutrals that land at almost
+   * exactly gold's own luminance - [202, 181, 160] against gold's
+   * [212, 184, 118] differs by about one level once you weight the
+   * channels. Painting gold on those is painting nothing, however high
+   * the opacity goes, because opacity cannot create a contrast that is
+   * not there between the two colours. So a plate whose field sits
+   * within 34 levels of gold gets sienna, the deep gold the site
+   * already uses as its accent, and every other plate gets gold.
+   *
+   * Sampled at the mark's own centre, not at the plate's, because the
+   * field is a vertical ramp and the two are different colours. */
+  const markCentre = top + archH * 0.545;
+  const fieldL = sampleLuminance(canvas, cx, markCentre);
+  const colour = Math.abs(fieldL - GOLD_L) < 34 ? SIENNA : GOLD;
+  // Thin, but never thinner than a pixel and a half, or it vanishes
+  // again on the small plates - which is the bug being fixed.
+  const thickness = Math.max(1.5, short / 520);
+
+  const outer = archTester(cx, top, bottom, halfW);
+  const inner = archTester(
+    cx,
+    top + thickness,
+    bottom - thickness,
+    halfW - thickness,
+  );
+  fillRegion(
+    canvas,
+    cx - halfW - 2,
+    top - 2,
+    cx + halfW + 2,
+    bottom + 2,
+    (x, y) => outer(x, y) && !inner(x, y),
+    colour,
+    0.4,
+  );
+
+  /* Centred on the arch's visual middle, not its geometric one. The
+   * head is a semicircle, so the area above the shoulder is narrower
+   * than the area below it and a mark placed at exactly half the
+   * height sits low. */
+  const capHeight = archW * 0.175;
+  drawMonogram(canvas, 'Y*ME', {
+    cx,
+    baseline: markCentre + capHeight / 2,
+    capHeight,
+    colour,
+    alpha: 0.45,
+  });
+}
+
+/**
+ * A placeholder plate: a tonal field with the mark centred on it, and
+ * nothing else.
  *
  * Nothing here is readable as information, which is the point. This
  * used to carry the word "placeholder", the filename turned into a
@@ -351,11 +657,6 @@ function hash(str) {
  * at and announced that the site was unfinished. A photograph that has
  * not arrived yet should look like a plain branded tile, not like a
  * bug report.
- *
- * The wordmark is small and faint on purpose. An earlier version
- * centred a LARGE one on every plate, which competed with the real
- * logo in the header when it sat behind the hero. Watermark weight
- * keeps the mark centred without bringing that back.
  */
 function composeImage(relPath, width, height, opts = {}) {
   const seed = hash(relPath);
@@ -364,30 +665,7 @@ function composeImage(relPath, width, height, opts = {}) {
   const lightFrom = 0.18 + ((seed >> 3) % 24) / 100;
   const canvas = createCanvas(width, height);
   paintField(canvas, { ...palette, lightFrom });
-
-  /* Scaled off the SHORTER edge so the mark carries the same visual
-   * weight on a 900px instagram square and a 2400px hero band - about
-   * 30% of the width of a portrait plate, which is the difference
-   * between a branded tile and a speck nobody notices. The hero, being
-   * much wider than it is tall, lands nearer 19% and so stays clear of
-   * the real logo in the header above it. */
-  const scale = Math.max(
-    1,
-    Math.min(12, Math.round(Math.min(width, height) / 150)),
-  );
-
-  /* Gold on a light plate and gold on a dark one are both legible, so
-   * unlike the old caption this needs no light/dark branch. Alpha does
-   * the muting: full-strength gold reads as a logo, half reads as a
-   * watermark. */
-  drawCenteredText(canvas, 'Y & ME', {
-    y: Math.round((height - GLYPH_H * scale) / 2),
-    scale,
-    tracking: 3,
-    colour: GOLD,
-    alpha: 0.5,
-  });
-
+  drawPlateMark(canvas);
   return encodePng(width, height, canvas.data);
 }
 
