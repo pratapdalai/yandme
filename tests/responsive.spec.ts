@@ -27,13 +27,20 @@ const WIDTHS = [
   { w: 390, h: 844, name: '390-iphone-14' },
   { w: 412, h: 915, name: '412-pixel' },
   { w: 430, h: 932, name: '430-iphone-max' },
+  /* 500 and 1040 are in the brief for a reason: 500 is the widest
+   * phone-ish width before the tablet layout, and 1040 sits inside
+   * the 1024-1180 band where the header used to wrap. */
+  { w: 500, h: 900, name: '500-wide-phone' },
   { w: 600, h: 960, name: '600-small-tablet' },
   { w: 768, h: 1024, name: '768-ipad' },
   { w: 820, h: 1180, name: '820-ipad-air' },
   { w: 1024, h: 768, name: '1024-landscape-tablet' },
+  { w: 1040, h: 800, name: '1040-small-laptop' },
   { w: 1280, h: 800, name: '1280-laptop' },
   { w: 1366, h: 768, name: '1366-laptop' },
   { w: 1536, h: 960, name: '1536-desktop' },
+  { w: 1440, h: 900, name: '1440-desktop' },
+  { w: 1920, h: 1080, name: '1920-wide' },
   { w: 844, h: 390, name: '844x390-phone-landscape' },
 ];
 

@@ -77,24 +77,40 @@ function FilterSection({
   );
 }
 
-/** Square chips - sizes and price bands are short labels, not prose. */
+/**
+ * Chips for short labels: size codes and price bands.
+ *
+ * `square` keeps the 44px tap target and lets the button grow sideways
+ * for whatever is written on it. It used to be a fixed four-column
+ * grid of full-width cells, which is fine for "XS" and breaks for
+ * "Free Size" - a quarter of a 200px sidebar cannot hold nine
+ * characters, so it wrapped to two lines inside a fixed 44px height.
+ *
+ * `rows` is one full-width row per option, left-aligned, for the price
+ * bands. Those were flex-wrapped, so "Under Rs 3,000" and
+ * "Rs 6,000 - Rs 10,000" came out different widths on different lines
+ * and read as a ransom note rather than a list of choices.
+ */
 function ChipGroup({
   options,
   selected,
   onToggle,
   square = false,
+  rows = false,
   columns,
 }: {
   options: { id: string; label: string }[];
   selected: string[];
   onToggle: (id: string) => void;
-  /** Fixed 36px squares, for size codes. */
+  /** 44px tall, as wide as its label needs. */
   square?: boolean;
+  /** One full-width, left-aligned row per option. */
+  rows?: boolean;
   columns?: number;
 }) {
   return (
     <ul
-      className={columns ? 'grid gap-2' : 'flex flex-wrap gap-2'}
+      className={rows || columns ? 'grid gap-2' : 'flex flex-wrap gap-2'}
       style={columns ? { gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` } : undefined}
     >
       {options.map((option) => {
@@ -107,8 +123,10 @@ function ChipGroup({
               aria-pressed={checked}
               className={`${
                 square
-                  ? 'h-11 w-full min-w-11 text-[0.8125rem]'
-                  : 'min-h-11 px-3.5 text-[0.8125rem]'
+                  ? 'h-11 min-w-11 whitespace-nowrap px-3 text-[0.8125rem]'
+                  : rows
+                    ? 'min-h-11 w-full px-3.5 text-left text-[0.8125rem]'
+                    : 'min-h-11 px-3.5 text-[0.8125rem]'
               } border transition-colors duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sienna ${
                 checked
                   ? 'border-ink bg-ink text-porcelain'
@@ -466,7 +484,6 @@ export function ShopBrowser({
       <FilterSection legend="Size">
         <ChipGroup
           square
-          columns={4}
           options={availableSizes
             .filter((size) => countForSize(size) > 0)
             .map((size) => ({ id: size, label: size }))}
@@ -481,6 +498,7 @@ export function ShopBrowser({
 
       <FilterSection legend="Price">
         <ChipGroup
+          rows
           options={PRICE_BANDS.map((band) => ({
             id: band.id,
             label: band.label,

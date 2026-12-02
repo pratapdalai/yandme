@@ -217,7 +217,7 @@ export function Header({
             </button>
 
             <nav aria-label="Primary" className="hidden lg:block">
-              <ul className="flex items-center gap-9">
+              <ul className="flex items-center gap-6 min-[1180px]:gap-9">
                 {primaryNav.map((item) => (
                   <li key={item.href}>
                     <Link
@@ -237,8 +237,12 @@ export function Header({
             </nav>
           </div>
 
-          {/* Centre: wordmark */}
-          <div className="flex items-center justify-center">
+          {/* Centre: wordmark.
+              lg:px-8 is the 32px of clear space each side. Without it
+              the nav and the actions close in on the logo between
+              1024 and 1180, where all three columns are at their
+              widest relative to the viewport. */}
+          <div className="flex items-center justify-center lg:px-8">
             <Logo name={settings.brandName} />
           </div>
 
@@ -301,14 +305,22 @@ export function Header({
               )}
             </Link>
 
+            {/* whitespace-nowrap because the label wrapped onto two lines
+                between 1024 and 1180 and took the header height with it.
+                Below 1180 only the glyph shows, so there is nothing left
+                to wrap - the aria-label carries the name for anyone who
+                cannot see it. */}
             <a
               href={whatsapp}
               target="_blank"
               rel="noopener noreferrer"
-              className="eyebrow tap ml-1 hidden items-center gap-2 border border-gold/50 px-5 text-gold transition-colors duration-500 hover:bg-gold hover:text-emerald-deep lg:inline-flex"
+              aria-label="Order on WhatsApp"
+              className="eyebrow tap ml-1 hidden items-center gap-2 whitespace-nowrap border border-gold/50 px-3 text-gold transition-colors duration-500 hover:bg-gold hover:text-emerald-deep lg:inline-flex min-[1180px]:px-5"
             >
               <WhatsAppIcon className="h-3.5 w-3.5" />
-              Order on WhatsApp
+              <span className="hidden min-[1180px]:inline">
+                Order on WhatsApp
+              </span>
             </a>
           </div>
         </div>

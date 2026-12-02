@@ -48,11 +48,21 @@ const LAST_FEW_THRESHOLD = 3;
  * the shop grid, which is the exact trap the palette rules exist for.
  * A gold *fill* is safe on both, so Bestseller keeps it. */
 const BADGE_STYLE: Record<string, string> = {
-  Bestseller: 'bg-gold text-emerald-deep',
+  Bestseller: 'surface-accent border border-current',
   New: 'surface-accent border border-current',
   Limited: 'surface-accent border border-current',
   'Last few': 'surface-accent border border-current',
 };
+
+/* Quieter than the eyebrow label these used to borrow: 11px against
+ * 13px, with tighter tracking. A badge is an aside, and at eyebrow
+ * size several of them shouted over the garment they describe.
+ *
+ * Bestseller lost its gold fill. Outlined is the rule for the
+ * editorial badges; a solid fill is kept for the two that state a
+ * fact rather than an opinion - a discount, and being unbuyable. */
+const BADGE_BASE =
+  'px-2 py-1 text-[0.6875rem] uppercase leading-none tracking-[0.12em]';
 
 export function ProductCard({
   product,
@@ -87,9 +97,31 @@ export function ProductCard({
   // later without touching this component.
   const swatches = colourSwatches([product.colour]);
 
-  const badgeStyle = product.badge
-    ? (BADGE_STYLE[product.badge] ?? 'surface-accent border border-current')
-    : '';
+  /* At most two. A discounted bestseller down to its last three used
+   * to stack three labels down the corner of the image, which is more
+   * furniture than information. Ordered by what a shopper acts on
+   * soonest, then cut. */
+  const badges = [
+    off > 0 && product.inStock
+      ? { label: `${off}% off`, style: 'bg-maroon text-white' }
+      : null,
+    product.badge && product.inStock
+      ? {
+          label: product.badge,
+          style:
+            BADGE_STYLE[product.badge] ??
+            'surface-accent border border-current',
+        }
+      : null,
+    lastFew && product.badge !== 'Last few'
+      ? {
+          label: `Last ${unitsLeft}`,
+          style: 'surface-accent border border-current',
+        }
+      : null,
+  ]
+    .filter((b): b is { label: string; style: string } => b !== null)
+    .slice(0, 2);
 
   return (
     <article className="group relative">
@@ -140,25 +172,17 @@ export function ProductCard({
         {/* Badges. Every one a product qualifies for renders, stacked -
             a discounted bestseller is both of those things. */}
         <div className="pointer-events-none absolute left-0 top-0 z-[2] flex flex-col items-start gap-1 p-2.5">
-          {off > 0 && product.inStock && (
-            <span className="eyebrow bg-maroon px-2 py-1 text-[0.8125rem] text-white">
-              {off}% off
+          {badges.map((badge) => (
+            <span key={badge.label} className={`${BADGE_BASE} ${badge.style}`}>
+              {badge.label}
             </span>
-          )}
-          {product.badge && product.inStock && (
-            <span className={`eyebrow px-2 py-1 text-[0.8125rem] ${badgeStyle}`}>
-              {product.badge}
-            </span>
-          )}
-          {lastFew && product.badge !== 'Last few' && (
-            <span className="eyebrow surface-accent border border-current px-2 py-1 text-[0.8125rem]">
-              Last {unitsLeft}
-            </span>
-          )}
+          ))}
         </div>
 
         {!product.inStock && (
-          <span className="eyebrow surface-muted absolute bottom-2.5 left-2.5 z-[2] border border-current px-2 py-1 text-[0.8125rem]">
+          <span
+            className={`${BADGE_BASE} absolute bottom-2.5 left-2.5 z-[2] bg-graphite text-porcelain`}
+          >
             Sold out
           </span>
         )}
@@ -171,7 +195,7 @@ export function ProductCard({
       </div>
 
       <div className="pt-3.5">
-        <h3 className="font-display text-[1.0625rem] font-normal leading-snug">
+        <h3 className="font-display text-[1.1875rem] font-normal leading-snug">
           <Link href={`/product/${product.slug}`} className="card-name">
             {product.name}
           </Link>
@@ -204,7 +228,7 @@ export function ProductCard({
                 aria-hidden="true"
                 title={swatch.name}
                 style={{ backgroundColor: swatch.hex }}
-                className="surface-line block h-[10px] w-[10px] rounded-full border-[0.5px]"
+                className="surface-line block h-[10px] w-[10px] rounded-full border"
               />
             ))}
           </p>
