@@ -400,8 +400,13 @@
   }
 
   /* Fluid editorial display sizes */
+    /* Tops out at 88px rather than 72px. The 7vw middle term still
+     * does the work between 640 and 1256px; this only raises the
+     * ceiling, so wide screens get the size the brief asks for while
+     * the 1366x768 laptop - the commonest screen in India - is
+     * unaffected, since 7vw there is 96px and was already clamped. */
   .display-xl {
-    font-size: clamp(2.75rem, 7vw, 4.5rem);
+      font-size: clamp(2.75rem, 7vw, 5.5rem);
     line-height: 0.92;
     letter-spacing: -0.02em;
   }

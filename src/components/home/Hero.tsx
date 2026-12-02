@@ -27,7 +27,7 @@ export function Hero() {
       {/* Edge label, desktop only. sage rather than sage-deep - the
           colour the brief asked for is 3.29:1 here, under AA at 11px. */}
       <span
-        className="edge-label absolute left-4 top-1/2 hidden -translate-y-1/2 xl:block"
+        className="edge-label absolute left-7 top-1/2 hidden -translate-y-1/2 xl:block"
         aria-hidden="true"
       >
         Vol. II &mdash; Wedding Season 2026
@@ -39,9 +39,9 @@ export function Hero() {
           seal was invisible and the gold marquee sat 227px below the
           fold. Nobody scrolls to find out a shop has a marquee. */}
       <div className="shell py-10 lg:py-12">
-        <div className="flex flex-col gap-10 lg:grid lg:grid-cols-[1.05fr_1fr] lg:items-center lg:gap-16">
+        <div className="flex flex-col gap-10 lg:grid lg:grid-cols-[5fr_7fr] lg:items-center lg:gap-10">
           {/* Arch - first on a phone, second on a desktop */}
-          <div className="order-1 flex justify-center lg:order-2 lg:justify-end">
+          <div className="order-1 flex justify-center lg:order-2 lg:justify-center">
             {/* This wrapper is the arch's own box, so the seal and the
                 look number hang off the ARCH rather than off the whole
                 column. Anchored to the column they drifted into the
