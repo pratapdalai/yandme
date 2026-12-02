@@ -97,7 +97,12 @@ export function QuickAdd({
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
         aria-label={`Quick add ${productName}`}
-        className="quick-add-chip absolute bottom-1.5 right-1.5 z-10 inline-flex h-11 w-11 items-center justify-center rounded-full bg-porcelain text-ink"
+        /* No `inline-flex` here on purpose. .quick-add-chip is what
+           decides whether this exists at all, and a display utility
+           would come from a layer that beats it - which is why the
+           chip was showing on desktop beside the hover bar it is the
+           alternative to. The chip's own rule sets display both ways. */
+        className="quick-add-chip absolute bottom-1.5 right-1.5 z-10 h-11 w-11 items-center justify-center rounded-full bg-porcelain text-ink"
       >
         <PlusIcon
           className={`h-4 w-4 transition-transform duration-300 ${

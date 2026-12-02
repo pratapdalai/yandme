@@ -134,18 +134,27 @@ export function ProductCard({
 
   return (
     <article className="group relative">
-      <div className="card-media surface-panel relative aspect-[3/4] w-full overflow-hidden">
-        {/* Makes the whole image clickable for a mouse. Hidden from
-            assistive tech and the tab order on purpose: the name below
-            is the real link, and two links to one product makes the
-            page twice as long to tab through. */}
-        <Link
-          href={`/product/${product.slug}`}
-          className="absolute inset-0 z-[1]"
-          aria-hidden="true"
-          tabIndex={-1}
-        />
+      {/* Makes the WHOLE card clickable for a mouse - image, name,
+          price and swatches - rather than only the image. It covered
+          the image alone, so the half of the card below it looked
+          exactly as clickable and was not, and a cursor landing on the
+          price did nothing.
 
+          Hidden from assistive tech and the tab order on purpose: the
+          name below is the real link, and two links to one product
+          makes the page twice as long to tab through.
+
+          z-[1] puts it over the imagery and under the controls. The
+          heart sits at z-[3] and the quick-add row at z-10, so both
+          still take their own clicks. */}
+      <Link
+        href={`/product/${product.slug}`}
+        className="absolute inset-0 z-[1]"
+        aria-hidden="true"
+        tabIndex={-1}
+      />
+
+      <div className="card-media surface-panel relative aspect-[3/4] w-full overflow-hidden">
         {front && (
           <Image
             src={front.src}
@@ -160,9 +169,13 @@ export function ProductCard({
              * are what `priority` was standing in for anyway. */
             loading={priority ? 'eager' : 'lazy'}
             fetchPriority={priority ? 'high' : undefined}
-            className={`object-cover transition-opacity duration-300 ease-[var(--ease-luxe)] ${
-              back ? 'group-hover:opacity-0' : ''
-            } ${!product.inStock ? 'opacity-75' : ''}`}
+            /* No transition utility: .card-media img owns both the
+             * fade and the hover scale, and a `transition-opacity`
+             * class here would narrow transition-property to opacity
+             * from a layer that wins, leaving the scale to snap. */
+            className={`object-cover ${back ? 'group-hover:opacity-0' : ''} ${
+              !product.inStock ? 'opacity-75' : ''
+            }`}
           />
         )}
 
@@ -174,7 +187,7 @@ export function ProductCard({
             fill
             sizes={sizes}
             loading="lazy"
-            className="object-cover opacity-0 transition-opacity duration-300 ease-[var(--ease-luxe)] group-hover:opacity-100"
+            className="object-cover opacity-0 group-hover:opacity-100"
           />
         )}
 
@@ -220,7 +233,10 @@ export function ProductCard({
               a two-line one puts their prices on different rows, which
               is the thing a grid is for. */}
           <h3 className="font-display line-clamp-2 min-h-[3.3rem] text-[1.1875rem] font-normal leading-snug">
-          <Link href={`/product/${product.slug}`} className="card-name">
+          <Link
+            href={`/product/${product.slug}`}
+            className="card-name relative z-[2]"
+          >
             {product.name}
           </Link>
         </h3>
