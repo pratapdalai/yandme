@@ -234,6 +234,27 @@
   :root {
     /* Header height - the hero uses it to slide up underneath. */
     --header-h: 4rem;
+
+    /* How wide the page is allowed to get, gutters included.
+     *
+     * 91.5rem is 1464px, and the gutter at this size is 4.5rem each
+     * side, so the content measure settles at 1320px and stops. That
+     * is the number the brief asks for, and it is reached from two
+     * directions: a 1440px screen gives 1328px of content without the
+     * cap doing anything, and everything above 1464px keeps the same
+     * 1320px with the extra width turned into margin.
+     *
+     * The old 102rem (1632px) gave a 1488px measure on a 1920 screen,
+     * which is wide enough that a line of body copy ran past what the
+     * eye tracks comfortably and the shop grid's cards grew to fill it
+     * rather than the grid gaining a column. Capping is what makes
+     * "four larger cards" the outcome instead of "four stretched ones".
+     *
+     * A variable rather than a literal because three sections on the
+     * home page set their own width to match .shell - a rail cannot
+     * BE a .shell, since it has to run its items under the gutter -
+     * and a number repeated in four files is a number that drifts. */
+    --shell-max: 91.5rem;
   }
   @media (min-width: 1024px) {
     :root {
@@ -352,7 +373,7 @@
   .shell {
     width: 100%;
     margin-inline: auto;
-    max-width: 102rem;
+    max-width: var(--shell-max);
     padding-left: max(1.25rem, env(safe-area-inset-left));
     padding-right: max(1.25rem, env(safe-area-inset-right));
   }

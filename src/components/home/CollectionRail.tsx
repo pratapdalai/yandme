@@ -50,7 +50,7 @@ export async function CollectionRail() {
         />
       </div>
 
-      <Reveal className="mx-auto mt-10 w-full max-w-[102rem] lg:mt-14">
+      <Reveal className="mx-auto mt-10 w-full max-w-[var(--shell-max)] lg:mt-14">
         <ul className="rail gap-4 lg:grid lg:grid-cols-5 lg:overflow-visible">
           {categories.map((category) => {
             const from = cheapestIn.get(category.id);

@@ -33,7 +33,7 @@ export async function FeaturedCollection() {
         />
       </div>
 
-      <Reveal className="mx-auto mt-10 w-full max-w-[102rem] lg:mt-14">
+      <Reveal className="mx-auto mt-10 w-full max-w-[var(--shell-max)] lg:mt-14">
         <ul
           id={RAIL_ID}
           className="rail gap-4 pb-2 lg:gap-6"
