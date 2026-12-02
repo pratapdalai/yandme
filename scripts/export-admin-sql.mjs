@@ -4,7 +4,10 @@
  *    npm run db:admin-sql -- you@example.com "Your Name"
  *    npm run db:admin-sql -- them@example.com "Their Name" --role staff
  *
- *  Prints one INSERT to paste into phpMyAdmin, and the password once.
+ *  Prints two statements to paste into phpMyAdmin - an upsert of the
+ *  account, then a delete of its sessions - and the password once.
+ *  Run BOTH: the second is what signs the account out everywhere, so
+ *  a reset actually takes away the access it was meant to.
  *
  *  Defaults to owner, because the first account this script ever makes
  *  has to be able to do everything - there is nobody else to grant it.
@@ -158,14 +161,36 @@ console.log(
 );
 console.log(
   roleGiven
-    ? `-- and sets its role to ${role}.\n`
-    : '-- and leaves its role alone (pass --role to change that).\n',
+    ? `-- and sets its role to ${role},`
+    : '-- and leaves its role alone (pass --role to change that),',
 );
+console.log('-- then signs that account out everywhere.\n');
 console.log(
   `INSERT INTO \`admin_users\` (\`email\`, \`name\`, \`password_hash\`, \`role\`, \`created_at\`, \`updated_at\`)
 VALUES (${q(email)}, ${q(name)}, ${q(hash)}, ${q(role)}, UTC_TIMESTAMP(), UTC_TIMESTAMP())
 ON DUPLICATE KEY UPDATE
   ${updates.join(',\n  ')};`,
+);
+
+/* A password reset has to end every session that account already has.
+ *
+ * Both other ways into this - scripts/create-admin.mts and the Team
+ * page's reset - delete them, and say in a comment why: whoever
+ * prompted the reset keeps the access it was meant to take away. This
+ * script skipped it, which mattered more once its header started
+ * offering it as the way back in when nobody can sign in. Changing the
+ * password while the intruder's cookie stays valid for up to its
+ * seven-day life is not a recovery.
+ *
+ * Runs second so the row is certainly there for the subquery to find.
+ * On a brand new account it matches nothing, which is the correct
+ * no-op rather than a condition worth branching on. Note this reads
+ * admin_users while deleting from admin_sessions - two different
+ * tables, so MySQL's "can't specify target table" rule does not
+ * apply. */
+console.log(
+  `\nDELETE FROM \`admin_sessions\`
+WHERE \`user_id\` = (SELECT \`id\` FROM \`admin_users\` WHERE \`email\` = ${q(email)});`,
 );
 
 /* Everything after the statement is a comment too.

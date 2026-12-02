@@ -527,12 +527,18 @@ Then load the catalogue and create your login, also through phpMyAdmin:
 
 ```bash
 npm run db:seed-sql                                   # exports/seed.sql
-npm run db:admin-sql -- you@example.com "Your Name"   # prints one INSERT
+npm run db:admin-sql -- you@example.com "Your Name"   # prints two statements
 ```
 
 Run `seed.sql` after `schema.sql`. It uses `REPLACE`, so running it twice
 cannot duplicate anything. The admin command prints a password **once** and
 puts only the hash in the SQL.
+
+**Paste both statements `db:admin-sql` prints.** The first creates or updates
+the account; the second deletes that account's sessions, which is what signs it
+out everywhere. Skip it on a reset and the old password stops working while
+anyone already holding a session cookie keeps their access for up to another
+seven days — so a reset meant to lock someone out would not.
 
 `db:admin-sql` makes an **owner** unless told otherwise, because the first
 account has nobody to grant it anything. Everyone after that should be staff
@@ -542,10 +548,11 @@ unless they genuinely need prices, order cancellation and customer erasure:
 npm run db:admin-sql -- them@example.com "Their Name" --role staff
 ```
 
-Run it on an address that already exists and it resets that password and
-leaves the role alone — so recovering a locked-out colleague cannot promote
-them, and cannot demote your last owner. Only an explicit `--role` changes a
-role, and an unrecognised value stops the script rather than picking one.
+Run it on an address that already exists and it resets that password, signs that
+account out everywhere and leaves the role alone — so recovering a locked-out
+colleague cannot promote them, and cannot demote your last owner. Only an
+explicit `--role` changes a role, and an unrecognised value stops the script
+rather than picking one.
 Once one owner can sign in, **/admin/team** is the better tool: it shows the
 password on screen and writes an audit entry.
 
