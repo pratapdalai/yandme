@@ -79,6 +79,19 @@ scripts write to `exports/` for pasting into phpMyAdmin when the host gives no s
 prints its statement to stdout and the one-time password to stderr instead, deliberately writing
 nothing to a file.
 
+**Migrations apply on every deploy**, because `db:migrate` is the `prebuild` script and npm runs
+that before `build`. A failed migration exits non-zero and so fails the build, and nothing is
+published over a database that did not migrate. `build:turbo` has no such hook, so a local
+Turbopack build does not migrate.
+
+**A schema change and its migration are one change, and the migration lands first.** Adding a
+column to `src/db/schema/` puts it in *every* SELECT against that table immediately —
+`src/db/queries/catalogue.ts` selects the table object, which expands to all of its columns — so
+code deployed ahead of its migration fails the build with `Unknown column`, as happened with a
+`products.note` column in `e332eb0`. `prebuild` now prevents that on deploy; it does not help if
+you add a column and query it locally against an unmigrated database. Anything **destructive**
+still goes by hand: it would otherwise apply unattended with no export taken.
+
 ## Architecture
 
 ### The database is the source of truth; files are seeds and defaults

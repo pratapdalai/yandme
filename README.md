@@ -304,13 +304,37 @@ plain selects joined in JavaScript instead. If you add queries, do the same.
 `db:migrate` is deliberately plain JavaScript using only runtime dependencies, so it
 also runs on the production server where `drizzle-kit` is not installed.
 
+### Migrations run themselves on deploy
+
+`db:migrate` is wired in as the **`prebuild`** script, which npm runs before `build`
+without being asked. So every deploy migrates the database and then builds, and
+Hostinger's build command stays plain `npm run build`.
+
+The order is the point. A column added to `src/db/schema/` appears in **every** SELECT
+against that table at once — `src/db/queries/catalogue.ts` selects the table object,
+which expands to all of its columns — so pushing a schema change whose migration has
+not been applied fails the build with `Unknown column`. That has happened. Migrating
+first makes it impossible rather than merely unlikely.
+
+A failed migration exits non-zero, which fails the build, which means nothing is
+published over a database that did not migrate. Re-running is free: drizzle records
+what it has applied in `__drizzle_migrations`.
+
+> **What this does not protect you from.** A migration that **removes or rewrites**
+> data — a `DROP COLUMN`, a narrowed type — now applies on its own, with no export
+> taken and nobody looking at it. If the build then fails, the database is ahead of
+> the code still serving the site. Additive migrations are safe in either order;
+> anything destructive should be kept out of `/drizzle` until you have taken an
+> export from hPanel, applied it by hand, and watched it work.
+
 **Local development** uses a MariaDB on `127.0.0.1:3306`. **Production** uses the
 database you create in hPanel → Databases → MySQL; put its connection string in
 hPanel → Environment variables as `DATABASE_URL`, and add `DATABASE_SSL=true` if the
 connection is made over the network.
 
-> **Back up before migrating.** Take an export from hPanel before running
-> `db:migrate` against production.
+> **Take an export before deploying a migration.** Deploying is what applies it
+> now, so the moment to back up is before the push, not before a command you run
+> by hand. hPanel → Databases → phpMyAdmin → Export.
 
 ---
 
@@ -510,9 +534,16 @@ then every push to `main` rebuilds the site.
 
 ### Getting the schema into the production database
 
-Shared hosting may not give you a shell, so there are two routes.
+**The first deploy does this for you.** Migrations run as `prebuild`, so pushing
+to an empty database creates all 27 tables before the build touches them. You do
+not have to do anything here.
 
-**Via phpMyAdmin (no shell needed):**
+What you still do by hand is the **catalogue and your login** — skip to the block
+below. The rest of this section is the fallback for when the build container
+cannot reach the database and the deploy fails before it builds.
+
+<details>
+<summary>Loading the schema by hand (fallback)</summary>
 
 ```bash
 npm run db:sql        # writes exports/schema.sql
@@ -520,8 +551,10 @@ npm run db:sql        # writes exports/schema.sql
 
 Open hPanel → Databases → phpMyAdmin, select your database, and run that file
 **once**, on an empty database. It creates all 27 tables and records the
-migrations as applied, so a later `npm run db:migrate` continues from there
-instead of trying to create everything again.
+migrations as applied, so a later `npm run db:migrate` — or the next deploy —
+continues from there instead of trying to create everything again.
+
+</details>
 
 Then load the catalogue and create your login, also through phpMyAdmin:
 
