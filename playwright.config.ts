@@ -22,7 +22,17 @@ export default defineConfig({
    * a real intermittent failure. */
   retries: 0,
   workers: process.env.CI ? 2 : 4,
-  timeout: 45_000,
+  /* 75s, not 45s.
+   *
+   * Every route here renders on demand - the CSP nonce in the root
+   * layout opts the whole site out of static HTML - so a navigation is
+   * a full server render with database queries behind it. Four workers
+   * asking for that at once, on a laptop also running the build output,
+   * put a cold route a little over 45s often enough to lose about one
+   * test per full run. The pool was already raised for the same reason;
+   * this is the other half of it. Nothing here is slow on purpose, so a
+   * test that needs more than 75s is a real finding. */
+  timeout: 75_000,
   expect: { timeout: 7_000 },
 
   reporter: [
