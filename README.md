@@ -416,6 +416,36 @@ resized, and filenames are random rather than taken from the upload.
 > product photographs weeks after they were taken is a worse failure than
 > refusing one today. Example: `/home/u123456/domains/yandm.in/uploads`
 
+#### Illustrating a whole catalogue at once
+
+Eighteen pieces at five photographs each is ninety trips through that form. So
+there is a second way in, meant for exactly that job and nothing else:
+
+```bash
+curl -X POST https://yandm.in/api/import/photo   -H "Authorization: Bearer $IMPORT_SECRET"   -F "handle=lucia-slip-dress"   -F "alt=A black silk slip dress, photographed from the front"   -F "file=@/path/to/photo.jpg"
+```
+
+It does exactly what the form does — same resize, same re-encode, same EXIF
+stripping, same append-to-the-end position — and answers with the stored path
+and the position it took.
+
+> **Turn it off when you are done.** Without `IMPORT_SECRET` the endpoint
+> answers 503 and does nothing, which is how it should normally sit. While the
+> variable is set, anyone holding that string can add photographs to your
+> products; a bearer secret cannot be revoked for one caller, never expires,
+> and leaves the same audit entry whoever sends it. Set it, run the import,
+> **clear it**. The variable is read on every request, so clearing it closes
+> the door immediately with no deploy. The startup log reminds you every time
+> it boots while the variable is still there.
+>
+> It is deliberately narrow: it can only *add* imagery to a product that
+> already exists. It cannot create or delete a product, change a price, or
+> reorder or delete a photograph. The worst a stolen secret achieves is
+> unwanted pictures, which you can see at once and remove in the admin.
+>
+> Needs at least 24 characters or it refuses to open. Generate one with
+> `node -e "console.log(require('crypto').randomBytes(24).toString('hex'))"`.
+
 ---
 
 ### How it is secured

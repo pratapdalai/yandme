@@ -146,4 +146,10 @@ export const LIMITS = {
   newsletter: { limit: 5, windowSeconds: 10 * 60 },
   /** Typing in the search box fires one of these every 180ms. */
   search: { limit: 60, windowSeconds: 60 },
+  /* Photograph import. Sized for the job - a catalogue of eighteen
+   * pieces with five photographs each is ninety requests, and being
+   * refused at request thirty with half a shop illustrated is worse
+   * than no limit at all. Still bounded, because the endpoint writes
+   * files to disk and a leaked secret should not be able to fill it. */
+  photoImport: { limit: 150, windowSeconds: 10 * 60 },
 } as const;

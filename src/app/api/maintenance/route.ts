@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server';
 
+import { secretMatches } from '@/lib/secret-compare';
+
 import { runMaintenance } from '@/lib/maintenance';
 
 export const runtime = 'nodejs';
@@ -25,15 +27,6 @@ export const dynamic = 'force-dynamic';
  *  open endpoint that writes to the database is not something to leave
  *  lying around.
  * ================================================================== */
-
-function secretMatches(given: string, expected: string): boolean {
-  if (given.length !== expected.length) return false;
-  let diff = 0;
-  for (let i = 0; i < given.length; i += 1) {
-    diff |= given.charCodeAt(i) ^ expected.charCodeAt(i);
-  }
-  return diff === 0;
-}
 
 export async function POST(request: Request) {
   const expected =

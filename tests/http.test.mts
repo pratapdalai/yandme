@@ -248,6 +248,70 @@ expect(
 );
 
 /* ==================================================================
+ *  5b. The photograph import endpoint
+ * ------------------------------------------------------------------
+ *  It attaches imagery to the live catalogue on the strength of one
+ *  static string, so the assertion that matters is the negative one:
+ *  no request without the right secret ever succeeds. These hold
+ *  whether or not the server under test has IMPORT_SECRET set - when
+ *  it is unset the answer is 503, when it is set the answer is 401,
+ *  and the thing being proved is that it is never 200.
+ * ================================================================== */
+
+const importUrl = `${BASE}/api/import/photo`;
+
+const importGet = await fetch(importUrl);
+expect('the import endpoint is POST only', importGet.status, 405);
+expect(
+  'and says so in Allow',
+  importGet.headers.get('allow'),
+  'POST',
+);
+
+async function importAttempt(headers: Record<string, string>) {
+  const body = new FormData();
+  body.set('handle', 'fiorella-wrap-dress');
+  /* A real JPEG header, so a refusal cannot be blamed on the file. */
+  body.set(
+    'file',
+    new File([new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10])], 'a.jpg', {
+      type: 'image/jpeg',
+    }),
+  );
+  const response = await fetch(importUrl, { method: 'POST', headers, body });
+  return response.status;
+}
+
+const noAuth = await importAttempt({ 'x-forwarded-for': ip() });
+expect(
+  'an unauthenticated import never succeeds',
+  noAuth === 503 || noAuth === 401,
+  true,
+);
+
+const wrongSecret = await importAttempt({
+  'x-forwarded-for': ip(),
+  authorization: `Bearer ${'z'.repeat(40)}`,
+});
+expect(
+  'a wrong secret never succeeds',
+  wrongSecret === 503 || wrongSecret === 401,
+  true,
+);
+
+/* A secret of the right shape but wrong value must not be
+ * distinguishable from a malformed one by status code. */
+expect(
+  'a wrong secret looks the same as none',
+  wrongSecret === noAuth || (wrongSecret === 401 && noAuth === 401),
+  true,
+);
+
+if (noAuth === 503) {
+  console.log('      (IMPORT_SECRET is unset on this server - the door is shut)');
+}
+
+/* ==================================================================
  *  6. The QR endpoint is not an open generator
  * ================================================================== */
 

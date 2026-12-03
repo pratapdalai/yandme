@@ -190,6 +190,30 @@ back through `src/app/uploads/[...path]/route.ts`, which calls `resolveUploadPat
 try/catch — so a missing directory is a 500 rather than a 404, which is what makes the setting
 externally observable.
 
+### Bulk photograph import
+
+`POST /api/import/photo` attaches imagery to an existing product over HTTP, so a catalogue can be
+illustrated by script rather than one form submission at a time. Multipart: `file`, `handle`, optional
+`alt`. Authorised by `IMPORT_SECRET` as a bearer token, compared with `secretMatches()` from
+`src/lib/secret-compare.ts` — which `/api/revalidate` and `/api/maintenance` now share rather than
+keeping a copy each.
+
+**It is off unless `IMPORT_SECRET` is set, and is meant to be switched back off.** Unset, it answers 503;
+set but under 24 characters, it also refuses. The variable is read per request, so clearing it closes the
+door with no deploy. Boot warns while it is *set* rather than while it is missing, because an open door is
+the thing nobody remembers. A bearer secret grants most of the admin's `product:images` permission to
+whoever holds it, cannot be revoked per caller and never expires — hence the narrow blast radius: it can
+only *add* imagery to products that already exist, and cannot create or delete a product, change a price,
+or reorder or delete an existing photograph.
+
+The write itself is `attachProductImages()` in `src/lib/product-images.ts`, shared with the admin action
+in `products/image-actions.ts`. That sharing is the point: two implementations of "where does this
+photograph sit" is two chances to disagree, and the symptom of disagreeing is duplicate `position` values
+and an undefined shop-card image — a bug this shop has already had. Positions **append** at
+`MAX(position)+1`, so an import never displaces the existing card image. Imports audit as
+`images_imported` with a null actor, so they stay distinguishable from a person's upload.
+`tests/product-images.test.mts` covers it against the real database, writing real files through sharp.
+
 ### Housekeeping
 
 `src/lib/maintenance.ts` releases stock held by unpaid orders, deletes abandoned carts and purges expired

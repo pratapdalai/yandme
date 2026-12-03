@@ -165,6 +165,31 @@ if (isProduction && uploadRoot.source === 'unresolved') {
   );
 }
 
+/* ---- photograph import ------------------------------------------- */
+
+/* The notable state is the secret being SET, not missing.
+ *
+ * /api/import/photo is shut unless IMPORT_SECRET exists, and it is
+ * meant to be opened for one import and closed again. A door left open
+ * is exactly the thing nobody remembers, so boot says so every time
+ * rather than only when something is absent. */
+const importSecret = read('IMPORT_SECRET');
+if (importSecret) {
+  if (importSecret.length < 24) {
+    warnings.push(
+      'IMPORT_SECRET is set but shorter than 24 characters, so ' +
+        '/api/import/photo will refuse to open. Use a long random string.',
+    );
+  } else {
+    warnings.push(
+      'IMPORT_SECRET is set, so POST /api/import/photo will attach ' +
+        'photographs to any existing product for whoever holds it. That is ' +
+        'intended only while importing a catalogue - clear the variable ' +
+        'when the import is finished.',
+    );
+  }
+}
+
 /* ---- razorpay ---------------------------------------------------- */
 
 const razorpayId = read('RAZORPAY_KEY_ID');

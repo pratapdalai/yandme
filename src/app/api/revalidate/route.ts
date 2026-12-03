@@ -1,6 +1,8 @@
 import { revalidatePath } from 'next/cache';
 import { NextResponse } from 'next/server';
 
+import { secretMatches } from '@/lib/secret-compare';
+
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
@@ -19,16 +21,6 @@ export const dynamic = 'force-dynamic';
  *  revalidation endpoint is a free way for anyone to make your server
  *  rebuild pages all day.
  * ================================================================== */
-
-/** Compare in constant time so the secret cannot be guessed by timing. */
-function secretMatches(given: string, expected: string): boolean {
-  if (given.length !== expected.length) return false;
-  let diff = 0;
-  for (let i = 0; i < given.length; i += 1) {
-    diff |= given.charCodeAt(i) ^ expected.charCodeAt(i);
-  }
-  return diff === 0;
-}
 
 const ALWAYS = ['/', '/shop', '/sitemap.xml'];
 
