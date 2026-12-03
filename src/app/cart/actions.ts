@@ -1,11 +1,13 @@
 'use server';
 
-import { and, eq } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
 
-import { db } from '@/db/client';
-import { cartItems, productVariants, products } from '@/db/schema';
 import { ensureCart, getCart } from '@/lib/cart';
+import {
+  addVariantToCart,
+  removeCartLine,
+  setCartLineQuantity,
+} from '@/lib/cart-mutations';
 
 /** One row of the bag, as the mini bag draws it. */
 export type MiniBagLine = {
@@ -57,70 +59,34 @@ export type CartActionState = {
   freeShippingShortfallPaise?: number;
 };
 
-const MAX_PER_LINE = 10;
-
 /** Add a variant to the cart, or bump its quantity if already there. */
 export async function addToCart(
   _previous: CartActionState,
   formData: FormData,
 ): Promise<CartActionState> {
-  const variantId = Number(formData.get('variantId'));
-  const quantity = Math.max(
-    1,
-    Math.min(MAX_PER_LINE, Number(formData.get('quantity') ?? 1)),
+  /* The form's concerns, which are this file's: pull the fields out
+   * and turn a refusal into a sentence someone can read. What may go
+   * in a bag is decided in src/lib/cart-mutations.ts, so the app will
+   * get the same answer through its own route rather than a second
+   * copy of the rule. */
+  const added = await addVariantToCart(
+    Number(formData.get('variantId')),
+    Number(formData.get('quantity') ?? 1),
+    /* Resolved only if the variant turns out to be real - this is the
+     * call that mints a cart and sets the cookie. */
+    ensureCart,
   );
 
-  if (!Number.isInteger(variantId) || variantId <= 0) {
-    return { error: 'Please choose a size first.' };
+  if (!added.ok) {
+    return {
+      error:
+        added.reason === 'invalid_variant'
+          ? 'Please choose a size first.'
+          : 'That piece is no longer available.',
+    };
   }
 
-  /* The price comes from the database, never from the form. A hidden
-   * input is a suggestion from the browser, not a fact. */
-  const rows = await db
-    .select({
-      id: productVariants.id,
-      pricePaise: productVariants.pricePaise,
-      isActive: productVariants.isActive,
-      title: productVariants.title,
-      productName: products.title,
-      status: products.status,
-    })
-    .from(productVariants)
-    .innerJoin(products, eq(products.id, productVariants.productId))
-    .where(eq(productVariants.id, variantId))
-    .limit(1);
-
-  const variant = rows[0];
-  if (!variant || !variant.isActive || variant.status !== 'active') {
-    return { error: 'That piece is no longer available.' };
-  }
-
-  const cartId = await ensureCart();
-
-  const existing = await db
-    .select({ id: cartItems.id, quantity: cartItems.quantity })
-    .from(cartItems)
-    .where(and(eq(cartItems.cartId, cartId), eq(cartItems.variantId, variantId)))
-    .limit(1);
-
-  if (existing[0]) {
-    await db
-      .update(cartItems)
-      .set({
-        quantity: Math.min(MAX_PER_LINE, existing[0].quantity + quantity),
-        updatedAt: new Date(),
-      })
-      .where(eq(cartItems.id, existing[0].id));
-  } else {
-    await db.insert(cartItems).values({
-      cartId,
-      variantId,
-      quantity,
-      unitPricePaise: variant.pricePaise,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    });
-  }
+  const variant = added.variant;
 
   revalidatePath('/cart');
   revalidatePath('/', 'layout');
@@ -129,7 +95,7 @@ export async function addToCart(
    * the number the customer sees the same number the bag page will
    * show them a moment later. */
   const cart = await getCart();
-  const line = cart.lines.find((l) => l.variantId === variantId);
+  const line = cart.lines.find((l) => l.variantId === variant.id);
 
   /* Newest first, and the piece just added first of all.
    *
@@ -144,11 +110,11 @@ export async function addToCart(
   const ordered = line ? [line, ...rest] : rest;
 
   return {
-    added: `${variant.productName} (${variant.title})`,
+    added: `${variant.productName} (${variant.size})`,
     addedAt: Date.now(),
     item: {
       name: variant.productName,
-      size: variant.title,
+      size: variant.size,
       pricePaise: variant.pricePaise,
       image: line?.image ?? null,
     },
@@ -170,26 +136,15 @@ export async function addToCart(
 /** Change a line's quantity, or remove it when set to zero. */
 export async function updateCartItem(formData: FormData): Promise<void> {
   const itemId = Number(formData.get('itemId'));
-  const quantity = Number(formData.get('quantity'));
   if (!Number.isInteger(itemId) || itemId <= 0) return;
 
-  const cartId = await ensureCart();
-
-  if (!Number.isInteger(quantity) || quantity <= 0) {
-    await db
-      .delete(cartItems)
-      .where(and(eq(cartItems.id, itemId), eq(cartItems.cartId, cartId)));
-  } else {
-    await db
-      .update(cartItems)
-      .set({
-        quantity: Math.min(MAX_PER_LINE, quantity),
-        updatedAt: new Date(),
-      })
-      /* Scoped to this cart. An item id belonging to someone else's
-       * cart must not be editable by guessing the number. */
-      .where(and(eq(cartItems.id, itemId), eq(cartItems.cartId, cartId)));
-  }
+  /* Unlike an add, this needs the cart before it can scope the write -
+   * and someone changing a quantity already has one. */
+  await setCartLineQuantity(
+    await ensureCart(),
+    itemId,
+    Number(formData.get('quantity')),
+  );
 
   revalidatePath('/cart');
   revalidatePath('/', 'layout');
@@ -199,10 +154,7 @@ export async function removeCartItem(formData: FormData): Promise<void> {
   const itemId = Number(formData.get('itemId'));
   if (!Number.isInteger(itemId) || itemId <= 0) return;
 
-  const cartId = await ensureCart();
-  await db
-    .delete(cartItems)
-    .where(and(eq(cartItems.id, itemId), eq(cartItems.cartId, cartId)));
+  await removeCartLine(await ensureCart(), itemId);
 
   revalidatePath('/cart');
   revalidatePath('/', 'layout');

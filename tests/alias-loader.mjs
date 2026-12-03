@@ -32,5 +32,32 @@ export function resolve(specifier, context, next) {
     const target = withExtension(path.join(ROOT, specifier.slice(2)));
     return next(pathToFileURL(target).href, context);
   }
+
+  /* Relative imports INSIDE src need the same treatment, and it is
+   * easy to miss because the alias above looks like it covers
+   * everything. It does not: src/db/client.ts imports './schema',
+   * which is a directory, and node's ESM resolver refuses a directory
+   * import outright rather than looking for its index. So anything
+   * reached through the alias would fail the moment it imported a
+   * sibling without an extension - which is most of src.
+   *
+   * Only applied under src, and only when the rewrite finds a real
+   * file, so a bare package specifier or a genuinely missing path
+   * still fails the way it should. */
+  if (specifier.startsWith('.') && context.parentURL?.startsWith('file:')) {
+    const parent = path.dirname(new URL(context.parentURL).pathname);
+    const joined = path.resolve(
+      /* On Windows a file URL pathname starts "/C:/...". */
+      process.platform === 'win32' ? parent.replace(/^[/\\]/, '') : parent,
+      specifier,
+    );
+    if (joined.startsWith(ROOT)) {
+      const target = withExtension(joined);
+      if (target !== joined || fs.existsSync(target)) {
+        return next(pathToFileURL(target).href, context);
+      }
+    }
+  }
+
   return next(specifier, context);
 }
