@@ -13,6 +13,8 @@ import {
   type ReactNode,
 } from 'react';
 
+import type { MiniBagLine } from '@/app/cart/actions';
+import { FreeShippingBar } from '@/components/ui/FreeShippingBar';
 import { ArrowRightIcon, CloseIcon } from '@/components/ui/Icons';
 import { formatPrice } from '@/lib/format';
 import { useOverlay } from '@/lib/use-overlay';
@@ -36,6 +38,24 @@ import { useOverlay } from '@/lib/use-overlay';
  *  It is filled from the add-to-bag action's own return value, so
  *  there is no second request and nothing on the client that can drift
  *  out of step with the server.
+ *
+ *  ------------------------------------------------------------------
+ *  IT SHOWS THE WHOLE BAG, AND IT DID NOT
+ *
+ *  The panel used to be handed the one piece just added, and
+ *  separately a count and a subtotal for everything in the bag. Those
+ *  three facts do not belong on one screen unless they agree: add a
+ *  second piece and the panel read "2 pieces in your bag" above a
+ *  single photograph, with a subtotal that matched neither that
+ *  photograph nor anything else visible. The arithmetic was correct
+ *  and the screen was a contradiction, which is worse than being
+ *  wrong - someone has to decide which of the two numbers to trust
+ *  before they can decide whether to check out.
+ *
+ *  The action already called getCart() to produce the subtotal, so
+ *  every line was in hand and being thrown away. It returns them in
+ *  display order now, newest first, with the one just added hoisted
+ *  to the top.
  * ================================================================== */
 
 export type MiniBagItem = {
@@ -46,9 +66,11 @@ export type MiniBagItem = {
 };
 
 type MiniBagState = {
-  item: MiniBagItem;
+  lines: MiniBagLine[];
+  justAddedId?: number;
   itemCount: number;
   subtotalPaise: number;
+  shortfallPaise: number;
 };
 
 type MiniBagContextValue = {
@@ -85,8 +107,11 @@ export function useMiniBag(): MiniBagContextValue {
 export function useOpenMiniBagOnAdd(state: {
   addedAt?: number;
   item?: MiniBagItem;
+  lines?: MiniBagLine[];
+  justAddedId?: number;
   itemCount?: number;
   subtotalPaise?: number;
+  freeShippingShortfallPaise?: number;
 }) {
   const { open } = useMiniBag();
   const lastSeen = useRef<number | undefined>(undefined);
@@ -95,12 +120,42 @@ export function useOpenMiniBagOnAdd(state: {
     if (!state.addedAt || state.addedAt === lastSeen.current) return;
     if (!state.item) return;
     lastSeen.current = state.addedAt;
+
+    /* `lines` is what the panel draws. `item` is the fallback for the
+     * one case it can be missing - an add whose line the cart read
+     * back did not contain, which should not happen and would
+     * otherwise open an empty panel over a successful add. */
+    const lines: MiniBagLine[] =
+      state.lines && state.lines.length > 0
+        ? state.lines
+        : [
+            {
+              id: -1,
+              name: state.item.name,
+              size: state.item.size,
+              quantity: 1,
+              lineTotalPaise: state.item.pricePaise,
+              image: state.item.image,
+            },
+          ];
+
     open({
-      item: state.item,
+      lines,
+      justAddedId: state.justAddedId,
       itemCount: state.itemCount ?? 1,
       subtotalPaise: state.subtotalPaise ?? state.item.pricePaise,
+      shortfallPaise: state.freeShippingShortfallPaise ?? 0,
     });
-  }, [state.addedAt, state.item, state.itemCount, state.subtotalPaise, open]);
+  }, [
+    state.addedAt,
+    state.item,
+    state.lines,
+    state.justAddedId,
+    state.itemCount,
+    state.subtotalPaise,
+    state.freeShippingShortfallPaise,
+    open,
+  ]);
 }
 
 export function MiniBagProvider({ children }: { children: ReactNode }) {
@@ -202,7 +257,8 @@ function MiniBagPanel({
     };
   }, [onClose]);
 
-  const { item, itemCount, subtotalPaise } = state;
+  const { lines, justAddedId, itemCount, subtotalPaise, shortfallPaise } =
+    state;
 
   return (
     <div
@@ -242,35 +298,58 @@ function MiniBagPanel({
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-6">
-          <div className="flex gap-4">
-            <div className="surface-panel relative aspect-[3/4] w-[5.5rem] shrink-0 overflow-hidden">
-              {item.image && (
-                <Image
-                  src={item.image}
-                  alt=""
-                  aria-hidden="true"
-                  fill
-                  sizes="88px"
-                  className="object-cover"
-                />
-              )}
-            </div>
-            <div className="min-w-0">
-              <p className="font-display text-[1.0625rem] leading-snug">
-                {item.name}
-              </p>
-              <p className="surface-muted mt-1.5 text-[0.8125rem]">
-                Size {item.size}
-              </p>
-              <p className="surface-accent mt-2 text-[0.9375rem]">
-                {formatPrice(item.pricePaise)}
-              </p>
-            </div>
-          </div>
-        </div>
+        {/* Scrolls, and only this part does: the heading above and the
+            totals below stay put, so a bag of nine does not push
+            Checkout off the bottom of a phone. */}
+        <ul className="flex-1 divide-y divide-emerald-line/50 overflow-y-auto px-6">
+          {lines.map((line) => (
+            <li key={line.id} className="flex gap-4 py-5">
+              <div className="surface-panel relative aspect-[3/4] w-[4.5rem] shrink-0 overflow-hidden">
+                {line.image && (
+                  <Image
+                    src={line.image}
+                    alt=""
+                    aria-hidden="true"
+                    fill
+                    sizes="72px"
+                    className="object-cover"
+                  />
+                )}
+              </div>
+              <div className="min-w-0 flex-1">
+                {/* Only on the piece this add put there, and only
+                    while the panel is open - it is a note about what
+                    just happened, not a property of the line. */}
+                {line.id === justAddedId && (
+                  <p className="eyebrow surface-accent mb-1.5 text-[0.8125rem]">
+                    Just added
+                  </p>
+                )}
+                <p className="font-display text-[1.0625rem] leading-snug">
+                  {line.name}
+                </p>
+                <p className="surface-muted mt-1.5 text-[0.8125rem]">
+                  Size {line.size}
+                  {line.quantity > 1 ? ` · ${line.quantity}` : ''}
+                </p>
+                <p className="surface-accent mt-2 text-[0.9375rem]">
+                  {formatPrice(line.lineTotalPaise)}
+                </p>
+              </div>
+            </li>
+          ))}
+        </ul>
 
         <div className="border-t border-emerald-line/70 p-6">
+          {/* Above the subtotal, because it is about the subtotal: the
+              number it names is the gap between what the bag comes to
+              and what it would have to come to. */}
+          <FreeShippingBar
+            className="mb-5"
+            subtotalPaise={subtotalPaise}
+            shortfallPaise={shortfallPaise}
+          />
+
           <p className="flex items-baseline justify-between">
             <span className="eyebrow surface-muted">Subtotal</span>
             <span className="font-display text-[1.25rem]">

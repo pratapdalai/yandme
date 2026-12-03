@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { ProductCard } from '@/components/shop/ProductCard';
 import { ArrowRightIcon } from '@/components/ui/Icons';
 import { EditorialHeading } from '@/components/ui/EditorialHeading';
+import { FreeShippingBar } from '@/components/ui/FreeShippingBar';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Section } from '@/components/ui/Section';
 import { getFeaturedProducts } from '@/db/queries/catalogue';
@@ -36,12 +37,6 @@ export default async function CartPage() {
   const { lines, totals, adjustments } = cart;
   const suggestions = await getFeaturedProducts(4);
 
-  const threshold =
-    totals.subtotalPaise + totals.freeShippingShortfallPaise;
-  const progress =
-    threshold > 0
-      ? Math.min(100, Math.round((totals.subtotalPaise / threshold) * 100))
-      : 100;
 
   return (
       <>
@@ -95,41 +90,20 @@ export default async function CartPage() {
               <div>
               {/* Free shipping progress, at the top where it can still
                   change what someone does next.
- 
+
                   Inside the items column rather than above the grid.
                   It was max-w-xl, which on a wide screen stopped about
                   halfway across the column it was measuring - a
                   progress bar that does not reach the end of its own
-                  row reads as stuck. The track is faint, so the filled
-                  part is the part you see. */}
-              <div className="mb-8" aria-live="polite">
-                <p className="text-[0.8125rem] text-graphite">
-                  {totals.freeShippingShortfallPaise > 0 ? (
-                    <>
-                      Add{' '}
-                      <strong className="font-normal text-sienna">
-                        {formatPrice(totals.freeShippingShortfallPaise)}
-                      </strong>{' '}
-                      more for free shipping.
-                    </>
-                  ) : (
-                    'You have free shipping.'
-                  )}
-                </p>
-                <div
-                  className="mt-2.5 h-[3px] w-full bg-line/50"
-                  role="progressbar"
-                  aria-valuenow={progress}
-                  aria-valuemin={0}
-                  aria-valuemax={100}
-                  aria-label="Progress towards free shipping"
-                >
-                  <div
-                    className="h-full bg-sienna transition-[width] duration-500 ease-[var(--ease-luxe)]"
-                    style={{ width: `${progress}%` }}
-                  />
-                </div>
-              </div>
+                  row reads as stuck.
+
+                  The markup itself moved into FreeShippingBar when
+                  the mini bag needed the same thing on emerald. */}
+              <FreeShippingBar
+                className="mb-8"
+                subtotalPaise={totals.subtotalPaise}
+                shortfallPaise={totals.freeShippingShortfallPaise}
+              />
 
               <ul className="divide-y divide-line/60 border-y border-line/60">
                 {lines.map((line) => (

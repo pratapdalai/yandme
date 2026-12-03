@@ -12,6 +12,7 @@ import {
 import { ArchFrame } from '@/components/ui/ArchFrame';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Reveal } from '@/components/ui/Reveal';
+import { Section } from '@/components/ui/Section';
 import { site } from '@/config/site';
 import { breadcrumbJsonLd } from '@/lib/seo';
 import { generalEnquiryLink } from '@/lib/whatsapp';
@@ -176,25 +177,36 @@ export default function ContactPage() {
       </section>
 
       {/* FAQ - the footer links straight here, so it needs an anchor
-          that clears the sticky header. */}
-      <section id="faq" className="shell scroll-mt-28 pb-16">
-        <div className="mx-auto max-w-3xl">
-          <Reveal>
-            <p className="eyebrow text-sienna">Before you ask</p>
-            <h2 className="display-sm font-display mt-4">
-              The questions we get most
-            </h2>
-          </Reveal>
+          that clears the sticky header.
 
-          <div className="mt-10 border-t border-line/70">
-            {FAQS.map((faq) => (
-              <Accordion key={faq.q} title={faq.q} plain>
-                <p>{faq.a}</p>
-              </Accordion>
-            ))}
+          A band of its own, with the heading and the column centred.
+          It used to be a max-w-3xl column inside the same run of
+          ivory as the form, starting 60px below it - so it read as a
+          fourth thing inside the form's section rather than as the
+          next part of the page, and its left edge landed in the
+          middle of the form's first column instead of lining up with
+          anything. A tint and the normal section padding are what
+          every other band on the site uses to say "new subject". */}
+      <Section tone="light" as="div" className="border-t border-line/70 bg-bone/40">
+        <section id="faq" className="shell scroll-mt-28 py-14 lg:py-20">
+          <div className="mx-auto max-w-[760px]">
+            <Reveal className="text-center">
+              <p className="eyebrow text-sienna">Before you ask</p>
+              <h2 className="display-sm font-display mt-4">
+                The questions we get most
+              </h2>
+            </Reveal>
+
+            <div className="mt-10 border-t border-line/70">
+              {FAQS.map((faq) => (
+                <Accordion key={faq.q} title={faq.q} plain>
+                  <p>{faq.a}</p>
+                </Accordion>
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </Section>
 
       <JsonLd data={breadcrumbJsonLd([{ name: 'Contact', path: '/contact' }])} />
       <JsonLd

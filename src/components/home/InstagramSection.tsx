@@ -7,9 +7,21 @@ import { Reveal } from '@/components/ui/Reveal';
 import { site } from '@/config/site';
 import { instagramPosts } from '@/data/lookbook';
 
+/* Cream, not emerald.
+ *
+ * The lookbook teaser above this is dark, so the page ended on two
+ * emerald bands back to back and the join between them was invisible -
+ * one long dark run with a grid of photographs somewhere in it. The
+ * section alternates now, which is also what every other pair on the
+ * page does.
+ *
+ * Nothing else here changed: the heading, the link and the hairlines
+ * all read --surface-* from the Section rather than naming a colour,
+ * so the gold that was right on emerald becomes sienna on cream by
+ * itself. That is the whole reason those variables exist. */
 export function InstagramSection() {
   return (
-    <Section tone="dark" className="py-14 lg:py-20">
+    <Section tone="light" className="py-14 lg:py-20">
       <div className="shell">
         <EditorialHeading
           eyebrow="Instagram"

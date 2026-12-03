@@ -59,31 +59,47 @@ export default async function SearchPage({
           <label htmlFor="q" className="sr-only">
             What are you looking for?
           </label>
-            <div className="relative flex items-end gap-3">
-            <input
-              id="q"
-              name="q"
-              type="search"
-              defaultValue={query}
-              placeholder="What are you looking for?"
-              autoComplete="off"
-                className="field font-display flex-1 border-emerald-line pr-12 text-[1.375rem] placeholder:text-sage focus:border-gold sm:text-[1.75rem]"
-            />
+          <div className="flex items-end gap-3">
+            {/* The field and its clear button are one unit, so the
+                button can be positioned against the FIELD.
+
+                It was positioned against this row instead, at
+                right-[6.25rem] - a hand-measured guess at the width of
+                the Search button beside it. The button is px-7 around
+                its own label, so it is nearer 118px plus a 12px gap:
+                the cross was being drawn 30px inside it. A wrapper is
+                the fix rather than a better guess, because the next
+                change to the button's padding would move the cross
+                again. */}
+            <div className="relative flex-1">
+              <input
+                id="q"
+                name="q"
+                type="search"
+                defaultValue={query}
+                placeholder="What are you looking for?"
+                autoComplete="off"
+                className="field font-display w-full border-emerald-line pr-12 text-[1.375rem] placeholder:text-sage focus:border-gold sm:text-[1.75rem]"
+              />
               {/* Our own clear button. globals.css strips WebKit's,
                   which is a blue-grey circled cross belonging to no
                   palette here. A link rather than a button so it
                   works with no JavaScript: /search with no query is
                   the empty state. Only rendered when there is
-                  something to clear. */}
+                  something to clear.
+
+                  Inside the pr-12 the field already reserves, with
+                  the full 44px tap area centred on the text. */}
               {query && (
                 <Link
                   href="/search"
                   aria-label="Clear search"
-                  className="tap absolute bottom-0 right-[6.25rem] inline-flex items-center justify-center text-sage transition-colors duration-300 hover:text-gold focus-visible:text-gold"
+                  className="tap absolute bottom-0 right-0 inline-flex items-center justify-center text-sage transition-colors duration-300 hover:text-gold focus-visible:text-gold"
                 >
                   <CloseIcon className="h-4 w-4" />
                 </Link>
               )}
+            </div>
             <button type="submit" className="btn-primary tap px-7">
               Search
             </button>
@@ -126,8 +142,16 @@ export default async function SearchPage({
           </div>
         )}
 
+        {/* Fewer than four matches stay in a three-column grid, so
+            the cards are bigger and there is no empty fourth column
+            at the end of the row. The "You may also like" row below
+            already covers the same case. */}
         {results.length > 0 && (
-          <div className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 lg:gap-x-6 xl:grid-cols-4">
+          <div
+            className={`grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 lg:gap-x-6 ${
+              results.length < 4 ? '' : 'xl:grid-cols-4'
+            }`}
+          >
             {results.map((product, index) => (
               <ProductCard
                 key={product.slug}

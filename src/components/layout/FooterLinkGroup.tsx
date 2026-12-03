@@ -42,7 +42,12 @@ export function FooterLinkGroup({
           onClick={() => setOpen((value) => !value)}
           aria-expanded={open}
           aria-controls={panelId}
-          className="eyebrow flex min-h-12 w-full items-center justify-between gap-4 text-left text-gold"
+          /* 56px. It was 48, which on a phone is a row of four
+             accordions reading as a dense list rather than as four
+             things you can open - and 56 is what the brief asks for.
+             items-center keeps the label on the row's optical centre,
+             which .eyebrow's line-height: 1 makes exact. */
+          className="eyebrow flex min-h-14 w-full items-center justify-between gap-4 text-left text-gold"
         >
           {heading}
           <PlusMinus open={open} />

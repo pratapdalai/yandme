@@ -105,7 +105,12 @@ export function SizeTable({ rows }: { rows: SizeRow[] }) {
               >
                 <th
                   scope="row"
-                    className="font-display py-4 pr-4 text-[1.0625rem] font-medium text-ink"
+                  /* The size is what someone is looking FOR in this
+                     table - the three numbers beside it are what they
+                     read once they have found the row. It was the
+                     same weight and a lighter green than the figures
+                     it labels. 12.4:1 on porcelain. */
+                  className="font-display py-4 pr-4 text-[1.0625rem] font-semibold text-emerald-deep"
                 >
                   {row.size}
                 </th>

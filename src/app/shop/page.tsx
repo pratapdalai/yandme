@@ -7,6 +7,7 @@ import { ShopBrowser } from '@/components/shop/ShopBrowser';
 import { PageHeader } from '@/components/ui/PageHeader';
 import {
   getAvailableSizes,
+  getFeaturedProducts,
   getCategories,
   getProducts,
 } from '@/db/queries/catalogue';
@@ -30,10 +31,11 @@ export const metadata: Metadata = {
 export const revalidate = 300;
 
 export default async function ShopPage() {
-  const [products, categories, availableSizes] = await Promise.all([
+  const [products, categories, availableSizes, featured] = await Promise.all([
     getProducts(),
     getCategories(),
     getAvailableSizes(),
+    getFeaturedProducts(8),
   ]);
 
   return (
@@ -54,6 +56,7 @@ export default async function ShopPage() {
           products={products}
           categories={categories}
           availableSizes={availableSizes}
+          alsoLike={featured}
         />
       </Suspense>
 

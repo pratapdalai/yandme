@@ -25,7 +25,13 @@ export function TrustStrip({ className = '' }: { className?: string }) {
       className={`border-y border-line/70 bg-bone/40 ${className}`}
     >
       <div className="shell">
-        <ul className="grid grid-cols-2 gap-x-6 gap-y-6 py-7 lg:grid-cols-4">
+        {/* One per row below 420px.
+         *
+         * Two columns on a 360px phone leaves about 150px for a title
+         * and a line of body copy, and every one of the four wrapped
+         * into three or four ragged lines. A single column there is
+         * taller and reads in one pass. */}
+        <ul className="grid grid-cols-1 gap-x-6 gap-y-6 py-7 min-[420px]:grid-cols-2 lg:grid-cols-4">
           {site.trustPoints.map((point) => {
             const Icon = ICONS[point.icon as keyof typeof ICONS] ?? ShieldIcon;
             return (

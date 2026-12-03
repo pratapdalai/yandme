@@ -237,6 +237,19 @@ type ShopBrowserProps = {
    *  the catalogue now lives in the database. */
   categories: CategoryView[];
   availableSizes: Size[];
+  /**
+   * Pieces for the "You may also like" row under a thin grid.
+   *
+   * Passed in rather than taken from `products`, because on
+   * /collections/<id> `products` IS the collection - Festive has
+   * three pieces, all three are in the grid, and a row drawn from
+   * what is left over is empty. The server hands over featured
+   * pieces from the whole catalogue; this component only has to
+   * subtract what is already on screen. getProducts() is cached per
+   * request and both pages already call it, so this costs no extra
+   * query.
+   */
+  alsoLike?: ProductView[];
   /** Set on /collections/<id> - hides the category filter. */
   lockedCategory?: string;
 };
@@ -249,6 +262,7 @@ export function ShopBrowser({
   products,
   categories,
   availableSizes,
+  alsoLike: alsoLikePool,
   lockedCategory,
 }: ShopBrowserProps) {
   const router = useRouter();
@@ -443,6 +457,20 @@ export function ShopBrowser({
     [products],
   );
 
+  /* The companion row under a thin grid, minus anything already in
+   * it - a "you may also like" that repeats a result shown six inches
+   * above it is worse than no row at all.
+   *
+   * Falls back to `suggestions` when no pool is passed, so a
+   * ShopBrowser rendered without the prop still behaves. */
+  const alsoLike = useMemo(() => {
+    const shown = new Set(visible.map((p) => p.slug));
+    const pool = alsoLikePool && alsoLikePool.length > 0
+      ? alsoLikePool.filter((p) => p.inStock)
+      : suggestions;
+    return pool.filter((p) => !shown.has(p.slug)).slice(0, 4);
+  }, [alsoLikePool, suggestions, visible]);
+
   /* One chip per applied filter, each able to remove only itself.
    * Built from the same three lists the grid filters on, so a chip can
    * never describe a filter that is not actually in effect. */
@@ -540,6 +568,21 @@ export function ShopBrowser({
     scoped.filter((p) => p.variants.some((v) => v.size === size && v.inStock))
       .length;
 
+  /* Price bands are filtered the same way sizes already were.
+   *
+   * Every band was rendered on every page, so Festive - where nothing
+   * is under 14,900 - offered "Under 3,000" and "3,000 - 6,000" as
+   * live choices, and picking either emptied the grid. A filter that
+   * can only ever return nothing is not a filter, it is a trap. The
+   * bands cover 0 to Infinity with no gaps, so every piece falls in
+   * exactly one and this can never hide them all. */
+  const countForBand = (band: PriceBand) =>
+    scoped.filter(
+      (p) => p.pricePaise >= band.min && p.pricePaise <= band.max,
+    ).length;
+
+  const bandsWithStock = PRICE_BANDS.filter((band) => countForBand(band) > 0);
+
   const filterGroups = (
     <div>
       {!lockedCategory && (
@@ -581,7 +624,7 @@ export function ShopBrowser({
       <FilterSection legend="Price">
         <ChipGroup
           rows
-          options={PRICE_BANDS.map((band) => ({
+          options={bandsWithStock.map((band) => ({
             id: band.id,
             label: band.label,
           }))}
@@ -625,8 +668,19 @@ export function ShopBrowser({
         {/* Each filter removable on its own. A count alone tells you
             something is filtered but not what, which leaves "why is
             this empty?" as the only way to find out. */}
+        {/* On a desktop these sit immediately after the count, where
+            the count has just said how many survived them. They had
+            lg:flex-1 lg:justify-center, which with the row's
+            justify-between parked them in the middle of the toolbar -
+            equidistant from the number they explain and the sort
+            control they have nothing to do with. The sort group takes
+            lg:ml-auto now, so the free space is all on one side and
+            the left-hand group reads as one sentence.
+
+            Below lg they still take a line of their own: on a phone
+            the count and "Filter & sort" fill the first row. */}
         {activeChips.length > 0 && (
-          <ul className="order-last flex w-full flex-wrap items-center gap-2 lg:order-none lg:w-auto lg:flex-1 lg:justify-center">
+          <ul className="order-last flex w-full flex-wrap items-center gap-2 lg:order-none lg:w-auto">
             {activeChips.map((chip) => (
               <li key={`${chip.kind}-${chip.id}`}>
                 <button
@@ -648,7 +702,7 @@ export function ShopBrowser({
           </ul>
         )}
 
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-4 lg:ml-auto">
           <button
             type="button"
             onClick={() => setDrawerOpen(true)}
@@ -749,7 +803,19 @@ export function ShopBrowser({
               )}
             </div>
           ) : (
-            <div className="grid grid-cols-2 gap-x-3 gap-y-10 md:grid-cols-3 md:gap-x-4 lg:gap-x-6 xl:grid-cols-4">
+            <>
+            {/* Three columns when there are fewer than four pieces.
+                At xl:grid-cols-4 a collection with three left the
+                fourth cell empty, which on a 1440px screen is 300px
+                of nothing at the end of the row - the grid reads as
+                having failed to load its last card rather than as
+                being three long. Three wider cards is the same row
+                with no hole in it. */}
+            <div
+              className={`grid grid-cols-2 gap-x-3 gap-y-10 md:grid-cols-3 md:gap-x-4 lg:gap-x-6 ${
+                visible.length < 4 ? '' : 'xl:grid-cols-4'
+              }`}
+            >
               {visible.map((product, index) => (
                 <Fragment key={product.slug}>
                   <ProductCard
@@ -789,7 +855,14 @@ export function ShopBrowser({
                           />
                         </div>
                         <div className="surface-panel flex flex-col justify-center gap-3 p-7 lg:p-9">
-                          <p className="eyebrow surface-accent">
+                          {/* .eyebrow sets line-height: 1, which is
+                              right for the single-line labels it was
+                              written for and wrong here: in a
+                              half-tile column "SEEN IN THE LOOKBOOK"
+                              takes two lines and they touch, with the
+                              ascenders of the second row sitting in
+                              the descenders of the first. */}
+                          <p className="eyebrow surface-accent leading-[1.4]">
                             Seen in the lookbook
                           </p>
                           <p className="font-display surface-heading text-[1.5rem] leading-snug">
@@ -808,6 +881,30 @@ export function ShopBrowser({
                 </Fragment>
               ))}
             </div>
+
+            {/* A short result is a dead end dressed as a result:
+                there is nothing else on the page to do. Underneath
+                rather than mixed in, so nobody reads these as
+                matches. */}
+            {visible.length < 4 && alsoLike.length > 0 && (
+              <div className="mt-16">
+                <p className="eyebrow text-stone">Most asked for</p>
+                <h2 className="display-sm font-display mt-3">
+                  You may also <em className="italic text-sienna">like</em>
+                </h2>
+                <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-4 lg:gap-x-6">
+                  {alsoLike.map((product) => (
+                    <ProductCard
+                      key={product.slug}
+                      product={product}
+                      quickAdd={false}
+                      sizes="(min-width: 768px) 22vw, 50vw"
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
+            </>
           )}
         </div>
       </div>
@@ -876,41 +973,63 @@ export function ShopBrowser({
             </button>
           </div>
 
-            <div className="no-scrollbar flex-1 overflow-y-auto px-5 py-6">
+            <div className="no-scrollbar flex-1 overflow-y-auto px-5 pb-6 pt-5">
               {/* Sort lives in the sheet on a phone, because the select
-                  that used to carry it is desktop-only now. Full-width
-                  rows rather than a native select: the sheet is already
-                  a list of choices, and one of them behaving like a
-                  system dropdown would be the odd one out.
+                  that used to carry it is desktop-only now.
 
-                  Single-select, so these are aria-pressed buttons in a
-                  group rather than toggles - only one sort can be true
-                  at a time. */}
-              <FilterSection legend="Sort">
-                <ul className="grid gap-2">
+                  A radio list, not four filled buttons. They were
+                  full-width bordered boxes, one of them inverted: 44px
+                  of chrome each, so the first thing in the sheet was
+                  four slabs filling most of the first screen and the
+                  filters it was opened for started below the fold. A
+                  radio is also the honest control - aria-pressed
+                  describes a toggle, and these are one-of-four.
+
+                  Each row keeps its 44px, because the suite measures
+                  the element and a thumb does not care that the box is
+                  gone. What went is the weight, not the target.
+
+                  No FilterSection here, so no border-top: the title
+                  row above already draws a divider, and the two
+                  together put two rules 20px apart under the sheet
+                  heading. */}
+              <fieldset>
+                <legend className="eyebrow text-stone">Sort</legend>
+                <ul
+                  className="mt-2"
+                  role="radiogroup"
+                  aria-label="Sort products"
+                >
                   {SORTS.map((option) => (
                     <li key={option.id}>
                       <button
                         type="button"
-                        aria-pressed={sort === option.id}
+                        role="radio"
+                        aria-checked={sort === option.id}
                         onClick={() => {
                           setSort(option.id);
                           pushState({ sort: option.id });
                         }}
-                        className={`min-h-11 w-full border px-3.5 text-left text-[0.8125rem] transition-colors duration-300 ${
-                          sort === option.id
-                            ? 'border-ink bg-ink text-porcelain'
-                            : 'border-line text-graphite hover:border-ink'
-                        }`}
+                        className="flex min-h-11 w-full items-center gap-3 text-left text-[0.875rem] text-graphite"
                       >
+                        <span
+                          aria-hidden="true"
+                          className={`inline-flex h-[1.05rem] w-[1.05rem] shrink-0 items-center justify-center rounded-full border transition-colors duration-300 ${
+                            sort === option.id ? 'border-ink' : 'border-line'
+                          }`}
+                        >
+                          {sort === option.id && (
+                            <span className="block h-2 w-2 rounded-full bg-ink" />
+                          )}
+                        </span>
                         {option.label}
                       </button>
                     </li>
                   ))}
                 </ul>
-              </FilterSection>
+              </fieldset>
 
-              {filterGroups}
+              <div className="mt-5">{filterGroups}</div>
             </div>
 
           {/* Sticky footer: what you would undo on the left, what you

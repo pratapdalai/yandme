@@ -9,6 +9,7 @@ import { ShopBrowser } from '@/components/shop/ShopBrowser';
 import { PageHeader } from '@/components/ui/PageHeader';
 import {
   getAvailableSizes,
+  getFeaturedProducts,
   getCategories,
   getCategory,
   getCategorySlugs,
@@ -62,12 +63,16 @@ export default async function CollectionPage({
   const category = await getCategory(slug);
   if (!category) notFound();
 
-  const [items, categories, availableSizes, settings] = await Promise.all([
-    getProductsByCategory(category.id),
-    getCategories(),
-    getAvailableSizes(),
-    getSettings(),
-  ]);
+  const [items, categories, availableSizes, settings, featured] =
+    await Promise.all([
+      getProductsByCategory(category.id),
+      getCategories(),
+      getAvailableSizes(),
+      getSettings(),
+      /* Backed by the same cached getProducts() the line above uses,
+       * so this is a filter over data already in hand. */
+      getFeaturedProducts(8),
+    ]);
   const path = `/collections/${category.id}`;
 
   return (
@@ -104,6 +109,10 @@ export default async function CollectionPage({
             products={items}
             categories={categories}
             availableSizes={availableSizes}
+            /* From the whole catalogue, not from `items`: a
+               three-piece collection has nothing left over to
+               suggest. */
+            alsoLike={featured}
             lockedCategory={category.id}
           />
         </Suspense>
