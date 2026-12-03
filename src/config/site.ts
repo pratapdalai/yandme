@@ -310,6 +310,63 @@ export const site = {
     storyLinkLabel: 'Read our story',
     storyLinkHref: '/about',
   },
+
+  /* ---------------------------------------------------------------- */
+  /*  THE CONTACT PAGE - editable at /admin/settings/contact           */
+  /* ---------------------------------------------------------------- */
+
+  /* The WhatsApp number, Instagram handle, email and location are NOT
+   * here: they are already editable above, and the four cards read
+   * them from there. What is here is the wording around them. */
+  contact: {
+    eyebrow: 'Contact',
+    title: 'Talk to',
+    titleAccent: 'us',
+    lede: 'WhatsApp is fastest — it is where we take orders, advise on sizing and send fabric photographs. Email and the form below work just as well.',
+    metaDescription:
+      'Talk to us on WhatsApp, Instagram or email. Sizing, custom pieces, existing orders and wholesale — we reply within one working day.',
+
+    /** The small line under each of the four contact cards. */
+    whatsappNote: 'Usually within an hour',
+    instagramNote: 'New pieces first',
+    emailNote: 'Within one working day',
+    studioNote: 'Visits by appointment',
+
+    formHeading: 'Send us a message',
+    formNote:
+      'Tell us what you are after and we will come back with options, sizing and a timeline.',
+
+    studioImageSrc: '/images/editorial/contact-studio.png',
+    studioImageAlt: 'The You & Me studio, with rails of finished pieces',
+
+    faqEyebrow: 'Before you ask',
+    faqTitle: 'The questions we get most',
+    /* These are also published as FAQPage structured data, so they
+     * are what Google may show directly under the search result.
+     * Worth writing as answers rather than as notes to self. */
+    faqs: [
+      {
+        question: 'How do I actually order?',
+        answer:
+          'Tap "Order on WhatsApp" on any piece. It opens a chat with the name, style code, size and price already written out. We confirm availability, take payment there, and send you a tracking link once it ships.',
+      },
+      {
+        question: 'What if I am between sizes?',
+        answer:
+          'Message us with your bust, waist and hip measurements and we will tell you which size to take — or cut it to your measurements if the piece is made to order.',
+      },
+      {
+        question: 'Do you ship outside India?',
+        answer:
+          'Yes, but it is quoted per order because rates vary a lot. Send us your city and we will come back with a price and a timeline.',
+      },
+      {
+        question: 'Can you make something custom?',
+        answer:
+          'Often, yes — a different length, a sleeve change, or an existing style in another fabric from our library. Ask us and we will tell you what is possible and what it costs.',
+      },
+    ],
+  },
 } as const;
 
 /* ------------------------------------------------------------------ */

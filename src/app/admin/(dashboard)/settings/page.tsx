@@ -28,6 +28,16 @@ const EDITABLE_PAGES = [
     title: 'The lookbook',
     note: 'Plates, captions, and the Instagram strip',
   },
+  {
+    href: '/admin/settings/contact',
+    title: 'The contact page',
+    note: 'Wording, the studio photograph and the questions',
+  },
+  {
+    href: '/admin/settings/policies',
+    title: 'Policies',
+    note: 'Shipping and returns, privacy, terms of use',
+  },
 ] as const;
 
 export default async function AdminSettings() {

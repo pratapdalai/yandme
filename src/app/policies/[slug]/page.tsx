@@ -5,9 +5,8 @@ import { notFound } from 'next/navigation';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Reveal } from '@/components/ui/Reveal';
-import { site } from '@/config/site';
-import { getPolicy, policies } from '@/data/policies';
 import { breadcrumbJsonLd } from '@/lib/seo';
+import { getSettings } from '@/lib/settings';
 
 type Params = { slug: string };
 
@@ -18,7 +17,8 @@ const headingId = (heading: string) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
 
-export function generateStaticParams(): Params[] {
+export async function generateStaticParams(): Promise<Params[]> {
+  const { policies } = await getSettings();
   return policies.map((policy) => ({ slug: policy.slug }));
 }
 
@@ -28,7 +28,8 @@ export async function generateMetadata({
   params: Promise<Params>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const policy = getPolicy(slug);
+  const { policies, brandName } = await getSettings();
+  const policy = policies.find((item) => item.slug === slug);
   if (!policy) return {};
 
   return {
@@ -36,7 +37,7 @@ export async function generateMetadata({
     description: policy.summary,
     alternates: { canonical: `/policies/${policy.slug}` },
     openGraph: {
-      title: `${policy.title} — ${site.name}`,
+      title: `${policy.title} — ${brandName}`,
       description: policy.summary,
       url: `/policies/${policy.slug}`,
     },
@@ -49,7 +50,8 @@ export default async function PolicyPage({
   params: Promise<Params>;
 }) {
   const { slug } = await params;
-  const policy = getPolicy(slug);
+  const { policies } = await getSettings();
+  const policy = policies.find((item) => item.slug === slug);
   if (!policy) notFound();
 
   return (
@@ -68,7 +70,7 @@ export default async function PolicyPage({
         <div className="max-w-[68ch] lg:order-1">
           <div className="space-y-12">
             {policy.blocks.map((block, index) => (
-              <Reveal key={block.heading} delay={Math.min(index, 4) * 60}>
+              <Reveal key={`${block.heading}-${index}`} delay={Math.min(index, 4) * 60}>
                 <span
                   aria-hidden="true"
                   className="block h-px w-10 bg-sienna"
@@ -79,16 +81,21 @@ export default async function PolicyPage({
                 >
                   {block.heading}
                 </h2>
-                {'body' in block ? (
+                {/* Paragraphs first, then bullets. A section may now
+                    have both, which the old either/or shape could
+                    not express - and an empty list simply renders
+                    nothing. */}
+                {block.body.length > 0 && (
                   <div className="mt-4 space-y-4 text-[1.0625rem] leading-relaxed text-graphite">
-                    {block.body.map((paragraph) => (
-                      <p key={paragraph}>{paragraph}</p>
+                    {block.body.map((paragraph, i) => (
+                      <p key={i}>{paragraph}</p>
                     ))}
                   </div>
-                ) : (
+                )}
+                {block.list.length > 0 && (
                   <ul className="mt-4 space-y-2.5 text-[1.0625rem] leading-relaxed text-graphite">
-                    {block.list.map((item) => (
-                      <li key={item} className="flex gap-3">
+                    {block.list.map((item, i) => (
+                      <li key={i} className="flex gap-3">
                         <span
                           aria-hidden="true"
                           className="mt-[0.8rem] h-px w-3 shrink-0 bg-sienna"

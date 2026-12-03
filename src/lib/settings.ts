@@ -10,6 +10,7 @@ import {
   lookbookIntro,
   looks as defaultLooks,
 } from '@/data/lookbook';
+import { policies as defaultPolicies } from '@/data/policies';
 import { reconcile } from '@/lib/config-shape';
 
 /* ==================================================================
@@ -117,6 +118,64 @@ export type LookbookContent = {
   instagram: InstagramTile[];
 };
 
+export type ContactFaq = { question: string; answer: string };
+
+export type ContactContent = {
+  eyebrow: string;
+  title: string;
+  titleAccent: string;
+  lede: string;
+  metaDescription: string;
+  whatsappNote: string;
+  instagramNote: string;
+  emailNote: string;
+  studioNote: string;
+  formHeading: string;
+  formNote: string;
+  studioImageSrc: string;
+  studioImageAlt: string;
+  faqEyebrow: string;
+  faqTitle: string;
+  /** Also published as FAQPage structured data. */
+  faqs: ContactFaq[];
+};
+
+/**
+ * One section of a policy.
+ *
+ * `body` is paragraphs, `list` is bullets, and a section may have
+ * both - paragraphs first, then the list. The shipped data had these
+ * as a union, one or the other, which cannot survive being stored:
+ * every item in a list is reconciled against the same shape, so a
+ * section carrying `list` would be read as one carrying `body` and
+ * lose its bullets. Carrying both fields with one usually empty is
+ * the honest version of the same thing, and it also lets a section
+ * introduce its bullets, which the union could not.
+ */
+export type PolicyBlock = {
+  heading: string;
+  body: string[];
+  list: string[];
+};
+
+/**
+ * One policy page.
+ *
+ * `slug` is NOT editable. /policies/shipping-returns is linked from
+ * the footer, cited on the invoice and named in the breach runbook;
+ * a slug someone could retype is a set of dead links and a reference
+ * that no longer resolves. The three pages are fixed, their wording
+ * is not.
+ */
+export type PolicyContent = {
+  slug: string;
+  title: string;
+  summary: string;
+  /** Shown as "Last updated". Free text, so "November 2025" works. */
+  updated: string;
+  blocks: PolicyBlock[];
+};
+
 export type AboutContent = {
   eyebrow: string;
   title: string;
@@ -157,6 +216,8 @@ export type SiteSettings = {
   about: AboutContent;
   home: HomeContent;
   lookbook: LookbookContent;
+  contact: ContactContent;
+  policies: PolicyContent[];
 };
 
 /** Used whenever the database has nothing to say. */
@@ -204,6 +265,24 @@ export const DEFAULT_SETTINGS: SiteSettings = {
       href: post.href ?? '',
     })),
   },
+  contact: {
+    ...site.contact,
+    faqs: site.contact.faqs.map((item) => ({ ...item })),
+  },
+  /* From src/data/policies.ts, flattened: the shipped shape is a
+   * union of "paragraphs" or "bullets", and a stored list cannot
+   * carry a union - see PolicyBlock. */
+  policies: defaultPolicies.map((policy) => ({
+    slug: policy.slug,
+    title: policy.title,
+    summary: policy.summary,
+    updated: policy.updated,
+    blocks: policy.blocks.map((block) => ({
+      heading: block.heading,
+      body: 'body' in block ? [...block.body] : [],
+      list: 'list' in block ? [...block.list] : [],
+    })),
+  })),
 };
 
 const KEYS = Object.keys(DEFAULT_SETTINGS) as (keyof SiteSettings)[];

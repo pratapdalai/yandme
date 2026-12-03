@@ -15,49 +15,36 @@ import { Reveal } from '@/components/ui/Reveal';
 import { Section } from '@/components/ui/Section';
 import { site } from '@/config/site';
 import { breadcrumbJsonLd } from '@/lib/seo';
+import { getSettings } from '@/lib/settings';
 import { generalEnquiryLink } from '@/lib/whatsapp';
 
-export const metadata: Metadata = {
-  title: 'Contact',
-  description: `Talk to ${site.name} on WhatsApp, Instagram or email. Sizing, custom pieces, existing orders and wholesale — we reply within one working day.`,
-  alternates: { canonical: '/contact' },
-  openGraph: {
-    title: `Contact — ${site.name}`,
-    description:
-      'WhatsApp, Instagram or email. We reply within one working day.',
-    url: '/contact',
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { contact, brandName } = await getSettings();
 
-const FAQS = [
-  {
-    q: 'How do I actually order?',
-    a: 'Tap "Order on WhatsApp" on any piece. It opens a chat with the name, style code, size and price already written out. We confirm availability, take payment there, and send you a tracking link once it ships.',
-  },
-  {
-    q: 'What if I am between sizes?',
-    a: 'Message us with your bust, waist and hip measurements and we will tell you which size to take — or cut it to your measurements if the piece is made to order.',
-  },
-  {
-    q: 'Do you ship outside India?',
-    a: 'Yes, but it is quoted per order because rates vary a lot. Send us your city and we will come back with a price and a timeline.',
-  },
-  {
-    q: 'Can you make something custom?',
-    a: 'Often, yes — a different length, a sleeve change, or an existing style in another fabric from our library. Ask us and we will tell you what is possible and what it costs.',
-  },
-];
+  return {
+    title: contact.eyebrow,
+    description: contact.metaDescription,
+    alternates: { canonical: '/contact' },
+    openGraph: {
+      title: `${contact.eyebrow} — ${brandName}`,
+      description: contact.metaDescription,
+      url: '/contact',
+    },
+  };
+}
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const { contact } = await getSettings();
+
   return (
     <>
       <PageHeader
         compact
-        eyebrow="Contact"
-        title="Talk to"
-        accent="us"
-        lede="WhatsApp is fastest — it is where we take orders, advise on sizing and send fabric photographs. Email and the form below work just as well."
-        crumbs={[{ name: 'Contact', path: '/contact' }]}
+        eyebrow={contact.eyebrow}
+        title={contact.title}
+        accent={contact.titleAccent}
+        lede={contact.lede}
+        crumbs={[{ name: contact.eyebrow, path: '/contact' }]}
       />
 
       {/* Channels */}
@@ -77,7 +64,7 @@ export default function ContactPage() {
                   {site.whatsapp.display}
                 </span>
                 <span className="mt-1 block text-[0.8125rem] text-stone">
-                  Usually within an hour
+                  {contact.whatsappNote}
                 </span>
               </span>
             </a>
@@ -97,7 +84,7 @@ export default function ContactPage() {
                   @{site.instagram.handle}
                 </span>
                 <span className="mt-1 block text-[0.8125rem] text-stone">
-                  New pieces first
+                  {contact.instagramNote}
                 </span>
               </span>
             </a>
@@ -115,7 +102,7 @@ export default function ContactPage() {
                   {site.email}
                 </span>
                 <span className="mt-1 block text-[0.8125rem] text-stone">
-                  Within one working day
+                  {contact.emailNote}
                 </span>
               </span>
             </a>
@@ -143,7 +130,7 @@ export default function ContactPage() {
                   {site.location}
                 </span>
                 <span className="mt-1 block text-[0.8125rem] text-stone">
-                  Visits by appointment
+                  {contact.studioNote}
                 </span>
               </span>
               </a>
@@ -155,10 +142,9 @@ export default function ContactPage() {
       <section className="shell py-14 lg:py-14">
         <div className="grid gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-20">
           <Reveal>
-            <h2 className="display-sm font-display">Send us a message</h2>
+            <h2 className="display-sm font-display">{contact.formHeading}</h2>
             <p className="mt-3 max-w-md text-[0.875rem] leading-relaxed text-stone">
-              Tell us what you are after and we will come back with options,
-              sizing and a timeline.
+              {contact.formNote}
             </p>
             <div className="mt-10">
               <ContactForm />
@@ -167,8 +153,8 @@ export default function ContactPage() {
 
           <Reveal delay={120} className="hidden lg:block">
             <ArchFrame
-              src="/images/editorial/contact-studio.png"
-              alt="The You & Me studio, with rails of finished pieces"
+              src={contact.studioImageSrc}
+              alt={contact.studioImageAlt}
               ratio="4 / 5"
               sizes="40vw"
             />
@@ -191,16 +177,20 @@ export default function ContactPage() {
         <section id="faq" className="shell scroll-mt-28 py-14 lg:py-20">
           <div className="mx-auto max-w-[760px]">
             <Reveal className="text-center">
-              <p className="eyebrow text-sienna">Before you ask</p>
+              <p className="eyebrow text-sienna">{contact.faqEyebrow}</p>
               <h2 className="display-sm font-display mt-4">
-                The questions we get most
+                {contact.faqTitle}
               </h2>
             </Reveal>
 
             <div className="mt-10 border-t border-line/70">
-              {FAQS.map((faq) => (
-                <Accordion key={faq.q} title={faq.q} plain>
-                  <p>{faq.a}</p>
+              {contact.faqs.map((faq, index) => (
+                <Accordion
+                  key={`${faq.question}-${index}`}
+                  title={faq.question}
+                  plain
+                >
+                  <p>{faq.answer}</p>
                 </Accordion>
               ))}
             </div>
@@ -208,15 +198,17 @@ export default function ContactPage() {
         </section>
       </Section>
 
-      <JsonLd data={breadcrumbJsonLd([{ name: 'Contact', path: '/contact' }])} />
+      <JsonLd
+        data={breadcrumbJsonLd([{ name: contact.eyebrow, path: '/contact' }])}
+      />
       <JsonLd
         data={{
           '@context': 'https://schema.org',
           '@type': 'FAQPage',
-          mainEntity: FAQS.map((faq) => ({
+          mainEntity: contact.faqs.map((faq) => ({
             '@type': 'Question',
-            name: faq.q,
-            acceptedAnswer: { '@type': 'Answer', text: faq.a },
+            name: faq.question,
+            acceptedAnswer: { '@type': 'Answer', text: faq.answer },
           })),
         }}
       />
