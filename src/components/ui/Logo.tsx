@@ -11,6 +11,43 @@ import { site } from '@/config/site';
  * hard-coded so a brand renamed in the admin panel still renders, with
  * or without an "&".
  *
+ * THE AMPERSAND IS THE MARK. Cormorant Garamond's italic "&" is a
+ * calligraphic Et-ligature with a swept tail, and at the same size as
+ * the capitals it reads as a gap rather than as a glyph. At 1.55em it
+ * becomes the thing you remember, which is the whole job of a wordmark
+ * built from a typeface everyone else can also licence.
+ *
+ * It gets its presence from SIZE, not weight, and that is a constraint
+ * rather than a preference: the roman face is variable (300-600, one
+ * file) but the italic is a single static 400. Ask for italic 600 and
+ * the browser synthesises it by shearing and smearing the 400, which on
+ * a face with this much thick-thin contrast looks like a printing
+ * fault. So the capitals drop to 350 - free, same variable file - and
+ * the contrast comes from the weight difference rather than from
+ * bolding anything.
+ *
+ * The negative space is hand-balanced. letter-spacing applies AFTER
+ * each character, so the inherited tracking would hang a full 0.32em
+ * off the ampersand's tail and push the M away; tracking-[0em] takes
+ * that back, and the small left margin replaces it with a gap matched
+ * by eye to the italic's own right side bearing.
+ *
+ * BELOW 380px THE AMPERSAND IS SMALLER AND THE TRACKING TIGHTER, and
+ * that pairing is load-bearing rather than taste. The mark was already
+ * filling every pixel it had on a 320px screen - measured, 92px of
+ * mark against 92px of room, nothing spare - so the hero ampersand at
+ * full size pushed the account icon 7px past the edge and gave the
+ * whole page a horizontal scrollbar. Width has to come from somewhere,
+ * and tracking is the right donor: a larger ampersand reads as more
+ * generous spacing anyway, so 0.06em there looks intentional in a way
+ * that a shrunken wordmark would not. 1.3em at 0.06em measures 91px,
+ * one better than the mark this replaced. From 380px up there is room
+ * for the full 1.55em.
+ *
+ * So: if you touch the size, the tracking or the ampersand, re-measure
+ * at 320px and check document.scrollWidth, not just that it looks
+ * right. It looked right at 7px of overflow too.
+ *
  * The capitals come from `uppercase`, not from the stored name, so the
  * mark reads YOU & ME while every sentence on the site reads You & Me.
  * They were the same string until the rename, when "Y & ME" was both
@@ -44,12 +81,14 @@ export function Logo({
 
   const mark = (
     <span
-      className={`font-display whitespace-nowrap text-[1.0625rem] uppercase leading-none tracking-[0.1em] min-[380px]:text-[1.1875rem] min-[380px]:tracking-[0.16em] sm:text-[1.375rem] sm:tracking-[0.24em] lg:text-[1.65rem] lg:tracking-[0.32em] ${className}`}
+      className={`font-display whitespace-nowrap text-[1.0625rem] uppercase leading-none tracking-[0.06em] [font-weight:350] min-[380px]:text-[1.1875rem] min-[380px]:tracking-[0.16em] sm:text-[1.375rem] sm:tracking-[0.24em] lg:text-[1.65rem] lg:tracking-[0.32em] ${className}`}
     >
       {parts.map((part, index) => (
         <span key={index}>
           {index > 0 && (
-            <em className="surface-accent italic">&amp;</em>
+            <em className="surface-accent ml-[0.05em] mr-[0.01em] text-[1.3em] italic min-[380px]:text-[1.55em] tracking-[0em] [font-weight:400] [vertical-align:-0.1em]">
+              &amp;
+            </em>
           )}
           {part}
         </span>
