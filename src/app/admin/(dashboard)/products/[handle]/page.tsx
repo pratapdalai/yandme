@@ -13,6 +13,7 @@ import {
 } from '@/db/schema';
 import { getSessionUser } from '@/lib/admin-session';
 import { can } from '@/lib/permissions';
+import { MAX_UPLOAD_BYTES } from '@/lib/uploads';
 import { ImageManager } from './ImageManager';
 import { ProductEditor } from './ProductEditor';
 
@@ -109,6 +110,9 @@ export default async function AdminProductPage({
       <div className="mt-12 border-t border-line/70 pt-10">
         <ImageManager
           handle={row.product.handle}
+          /* Passed down because src/lib/uploads.ts is server-only, and
+           * a second copy of the number in the browser would drift. */
+          maxBytes={MAX_UPLOAD_BYTES}
           images={imageRows.map((image) => ({
             id: image.id,
             path: image.path,

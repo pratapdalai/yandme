@@ -43,6 +43,21 @@ const nextConfig = {
      * Only the hosts this site is actually served on belong here. */
     serverActions: {
       allowedOrigins: ['yandm.in', 'www.yandm.in'],
+
+      /* Photographs are uploaded through a server action, and Next
+       * caps an action's body at 1MB unless told otherwise. That cap
+       * fires inside the framework, before any of our code runs, so
+       * uploads.ts's own friendly "that file is 14.2 MB" message was
+       * unreachable and a perfectly ordinary phone photo failed with
+       * a generic error.
+       *
+       * KEEP THIS IN STEP WITH MAX_UPLOAD_BYTES in src/lib/uploads.ts.
+       * This number has to be the larger of the two - it covers the
+       * whole request, file plus form fields - or the smaller one can
+       * never be reached and its error message never shown. The admin
+       * sends one photograph per request precisely so this is a
+       * per-photo ceiling rather than a total. */
+      bodySizeLimit: '30mb',
     },
   },
 

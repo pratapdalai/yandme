@@ -25,7 +25,33 @@ import sharp from 'sharp';
  *  parser downstream never reaches anyone.
  * ================================================================== */
 
-export const MAX_UPLOAD_BYTES = 12 * 1024 * 1024;
+/**
+ * The largest photograph that may be sent, per request.
+ *
+ * Generous on purpose: a phone photograph is 3-8MB and a camera JPEG
+ * straight off a card can be 20MB+, and being told to go and shrink it
+ * first is not something a shopkeeper should have to do. Whatever
+ * arrives is re-encoded below to at most 2000px, so the file that ends
+ * up stored is a few hundred kilobytes regardless of what came in.
+ *
+ * It cannot be unbounded. The file is read into a Buffer to be
+ * re-encoded, so its size is memory on a shared host, and a number
+ * here is the difference between refusing one upload and taking the
+ * whole site down. The admin sends one photograph per request, so this
+ * is a per-photo limit, not a budget for the batch.
+ *
+ * MUST STAY BELOW serverActions.bodySizeLimit in next.config.mjs. That
+ * cap is enforced by the framework before this code runs, so if it is
+ * the smaller of the two, none of the messages below can ever appear.
+ */
+export const MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
+
+/**
+ * The longest edge kept, in pixels.
+ *
+ * Big enough for the product page's lightbox on a retina screen,
+ * small enough that a page of them still loads on a phone.
+ */
 const MAX_EDGE = 2000;
 const JPEG_QUALITY = 82;
 
