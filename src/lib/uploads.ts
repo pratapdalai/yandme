@@ -45,9 +45,14 @@ import {
  * whole site down. The admin sends one photograph per request, so this
  * is a per-photo limit, not a budget for the batch.
  *
- * MUST STAY BELOW serverActions.bodySizeLimit in next.config.mjs. That
- * cap is enforced by the framework before this code runs, so if it is
- * the smaller of the two, none of the messages below can ever appear.
+ * MUST STAY BELOW BOTH framework caps in next.config.mjs:
+ * serverActions.bodySizeLimit and experimental.proxyClientMaxBodySize.
+ * Both are enforced before this code runs, so whichever is smallest
+ * wins and none of the messages below can appear beneath it.
+ *
+ * The second one is easy to miss and was: it defaults to 10MB, applies
+ * because src/proxy.ts runs on these routes, and silently truncated
+ * every photograph above it - which for a 30MP camera is most of them.
  */
 export const MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
 

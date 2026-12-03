@@ -59,6 +59,30 @@ const nextConfig = {
        * per-photo ceiling rather than a total. */
       bodySizeLimit: '30mb',
     },
+
+    /* THE THIRD CEILING, and the one that actually fired.
+     *
+     * src/proxy.ts runs on these routes, and Next buffers the request
+     * body so a proxy *could* read it - ours never does, but the
+     * buffering happens anyway, capped at 10MB by default. That cap is
+     * applied before both the limit above and MAX_UPLOAD_BYTES, so the
+     * smallest of the three silently won and every photograph over
+     * 10MB was truncated on the way in. The server then saw a half
+     * file, failed to parse the multipart body, and reported something
+     * unhelpful about the format.
+     *
+     * It bit a real catalogue import - three of thirteen photographs,
+     * all of them the large full-length shots, which is to say exactly
+     * the ones worth having. A 30MP camera file is 11-17MB, so this
+     * was not an edge case for this shop; it was most of the shoot.
+     *
+     * Named proxyClientMaxBodySize rather than the
+     * middlewareClientMaxBodySize the warning still prints: that name
+     * is deprecated in Next 16, which renamed the whole convention
+     * from middleware to proxy.
+     *
+     * KEEP ALL THREE IN STEP. This one must be the largest. */
+    proxyClientMaxBodySize: '30mb',
   },
 
   async headers() {
