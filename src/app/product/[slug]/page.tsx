@@ -134,7 +134,11 @@ export default async function ProductPage({
           {category && (
             <Link
               href={`/collections/${category.id}`}
-              className="eyebrow link-sweep inline-flex min-h-11 items-center text-sienna"
+              /* link-sweep-tap rather than the three utilities it
+                 replaces: this box was already 44px, and that was
+                 exactly what put its underline 12.5px below the
+                 word. */
+              className="eyebrow link-sweep link-sweep-tap text-sienna"
             >
               {category.label}
             </Link>

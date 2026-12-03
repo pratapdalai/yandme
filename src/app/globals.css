@@ -715,6 +715,36 @@
     transform: scaleX(1);
   }
 
+  /* A link-sweep that has to be a 44px tap target on its own line.
+   *
+   * .link-sweep draws its rule at the bottom of its own box. That is
+   * right while the box hugs the line of text - a breadcrumb measures
+   * 23px around 13px of type and the rule lands 2.8px under the
+   * letters, which is what an underline is. It stops being right the
+   * moment the box is 44px tall around 15px of text, because then the
+   * bottom of the box is nowhere near the bottom of the words:
+   * measured on a product page's category link, a 44px box put the
+   * rule 12.5px below the ink.
+   *
+   * That is the same defect 3.2 fixed in .text-link, and it survived
+   * here because .link-sweep was not one of the classes 3.2 named. So
+   * the arithmetic is .text-link's: the text is centred in the box, so
+   * half the box plus a descender plus 6px is the baseline plus 6px.
+   *
+   * It is a second class rather than a change to .link-sweep because
+   * the two cases want opposite things, and the inline one is the
+   * common one. Carry both: .link-sweep for the sweep, this for the
+   * box. */
+  .link-sweep-tap {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .link-sweep-tap::after {
+    bottom: auto;
+    top: calc(50% + 0.52em + 6px);
+  }
+
   /* The rule under the page you are on is drawn, not animated: it is
    * already true when the page arrives, and a line that sweeps itself
    * in on load says something happened.

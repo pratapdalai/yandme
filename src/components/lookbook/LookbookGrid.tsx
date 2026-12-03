@@ -232,7 +232,14 @@ export function LookbookGrid({ looks }: { looks: Look[] }) {
                   {look.productSlug && (
                     <Link
                       href={`/product/${look.productSlug}`}
-                      className="eyebrow link-sweep surface-accent mt-3 inline-block text-[0.8125rem]"
+                      /* 44px, not 15. This is a standalone call to
+                         action on its own line under the standfirst,
+                         not a link inside a sentence, so none of the
+                         tap-target exemptions cover it - and there are
+                         nine of them down a page meant to be read on a
+                         phone. link-sweep-tap carries the height and
+                         keeps the rule under the words. */
+                      className="eyebrow link-sweep link-sweep-tap surface-accent mt-3 text-[0.8125rem]"
                     >
                       Shop this look
                     </Link>
