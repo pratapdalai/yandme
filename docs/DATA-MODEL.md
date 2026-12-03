@@ -1,6 +1,6 @@
 # Data model & storage plan
 
-The database behind Y & ME: catalogue, customers, carts, orders, payments,
+The database behind You & Me: catalogue, customers, carts, orders, payments,
 fulfilment and returns.
 
 **Status: specification. Nothing is built yet.**
@@ -31,7 +31,7 @@ Worth stating plainly, because these are the expensive kind of mistakes:
    optional — you need a GST breakdown on every invoice.
 2. **Size was hard-coded as the variant axis.** All three platforms model options
    generically: `Product → ProductOption → ProductOptionValue → ProductVariant`. The
-   moment Y & ME sells one piece in two colourways, a `size` column is a migration.
+   moment You & Me sells one piece in two colourways, a `size` column is a migration.
 3. **One `status` column was too few.** Shopify splits `displayFinancialStatus`
    (paid, partially_refunded, refunded, voided…) from `displayFulfillmentStatus`
    (unfulfilled, partial, fulfilled) from `returnStatus`. A single enum cannot express
@@ -50,7 +50,7 @@ Worth stating plainly, because these are the expensive kind of mistakes:
 `DECIMAL`. `₹5,890` is `589000`.
 
 > *Deliberate divergence:* Shopify wraps every order amount in a `MoneyBag` holding
-> both shop and presentment currency. That exists for multi-currency merchants. Y & ME
+> both shop and presentment currency. That exists for multi-currency merchants. You & Me
 > sells in INR only, so we keep one integer column and a `currency_code CHAR(3)` for
 > the day that changes.
 

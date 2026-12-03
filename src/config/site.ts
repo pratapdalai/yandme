@@ -11,8 +11,15 @@
 export const site = {
   /** Brand name, shown in the logo, page titles and WhatsApp messages. */
   name: 'You & Me',
-  /** Used where the full legal/also-known-as name reads better. */
-  legalName: 'Y & ME Clothing',
+  /** Used where the full legal/also-known-as name reads better.
+   *
+   *  This is the registered entity, confirmed by the owner, so it is
+   *  the brand name and not a leftover: the registration carries the
+   *  new name too. Title case rather than caps for the same reason the
+   *  wordmark takes its capitals from `uppercase` instead of the stored
+   *  string - this one renders inside a paragraph in the footer, beside
+   *  the registered address and the GSTIN, where caps would shout. */
+  legalName: 'You & Me Clothing',
 
   /* ----------------------------------------------------------------
    *  Statutory details for the footer
