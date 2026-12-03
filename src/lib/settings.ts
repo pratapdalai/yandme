@@ -5,6 +5,7 @@ import { cache } from 'react';
 import { db } from '@/db/client';
 import { settings as settingsTable } from '@/db/schema';
 import { PLACEHOLDER_WHATSAPP_NUMBER, site } from '@/config/site';
+import { reconcile } from '@/lib/config-shape';
 
 /* ==================================================================
  *  Editable settings
@@ -26,6 +27,39 @@ export type TrustPoint = {
   body: string;
 };
 
+export type AboutPrinciple = { title: string; body: string };
+export type AboutMilestone = { year: string; text: string };
+
+/**
+ * Every word and photograph on /about.
+ *
+ * Wording and imagery only. The arch frame, the alternating timeline
+ * spine and the reveal timings stay in the page, so the copy can be
+ * rewritten entirely without the layout being reachable from a
+ * textarea.
+ */
+export type AboutContent = {
+  eyebrow: string;
+  title: string;
+  titleAccent: string;
+  lede: string;
+  metaDescription: string;
+  portraitSrc: string;
+  portraitAlt: string;
+  quote: string;
+  paragraphs: string[];
+  principlesEyebrow: string;
+  principlesTitle: string;
+  principlesAccent: string;
+  principles: AboutPrinciple[];
+  detailSrc: string;
+  detailAlt: string;
+  timelineEyebrow: string;
+  timelineTitle: string;
+  timelineAccent: string;
+  timeline: AboutMilestone[];
+};
+
 export type SiteSettings = {
   brandName: string;
   tagline: string;
@@ -41,6 +75,7 @@ export type SiteSettings = {
   shippingFlatPaise: number;
   sellerState: string;
   gstin: string;
+  about: AboutContent;
 };
 
 /** Used whenever the database has nothing to say. */
@@ -59,46 +94,18 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   shippingFlatPaise: site.commerce.shippingFlatPaise,
   sellerState: site.commerce.sellerState,
   gstin: site.commerce.gstin,
+  /* site.ts is `as const`, so everything in it is readonly. Copied
+   * out rather than referenced, or the defaults would be the same
+   * objects the resolved settings hand to components. */
+  about: {
+    ...site.about,
+    paragraphs: [...site.about.paragraphs],
+    principles: site.about.principles.map((item) => ({ ...item })),
+    timeline: site.about.timeline.map((item) => ({ ...item })),
+  },
 };
 
 const KEYS = Object.keys(DEFAULT_SETTINGS) as (keyof SiteSettings)[];
-
-/** A stored value is only used if it still looks like the right shape. */
-function coerce<K extends keyof SiteSettings>(
-  key: K,
-  value: unknown,
-): SiteSettings[K] | null {
-  const fallback = DEFAULT_SETTINGS[key];
-
-  if (typeof fallback === 'string') {
-    return typeof value === 'string' && value.trim()
-      ? (value as SiteSettings[K])
-      : null;
-  }
-  if (typeof fallback === 'number') {
-    return typeof value === 'number' && Number.isFinite(value) && value >= 0
-      ? (value as SiteSettings[K])
-      : null;
-  }
-  if (key === 'announcements') {
-    return Array.isArray(value) &&
-      value.every((item) => typeof item === 'string')
-      ? (value as SiteSettings[K])
-      : null;
-  }
-  if (key === 'trustPoints') {
-    return Array.isArray(value) &&
-      value.every(
-        (item) =>
-          item &&
-          typeof item === 'object' &&
-          typeof (item as TrustPoint).title === 'string',
-      )
-      ? (value as SiteSettings[K])
-      : null;
-  }
-  return null;
-}
 
 /**
  * The live settings.
@@ -118,10 +125,10 @@ export const getSettings = cache(async (): Promise<SiteSettings> => {
     for (const row of rows) {
       const key = row.key as keyof SiteSettings;
       if (!KEYS.includes(key)) continue;
-      const value = coerce(key, row.value);
-      if (value !== null) {
-        (resolved[key] as SiteSettings[typeof key]) = value;
-      }
+      (resolved[key] as SiteSettings[typeof key]) = reconcile(
+        DEFAULT_SETTINGS[key],
+        row.value,
+      );
     }
     return resolved;
   } catch (error) {

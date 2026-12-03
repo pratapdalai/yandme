@@ -182,6 +182,87 @@ export const site = {
       body: 'Sizing questions, fabric swatches, custom lengths — message us and we will help.',
     },
   ],
+
+  /* ---------------------------------------------------------------- */
+  /*  THE STORY PAGE - all of it editable at /admin/settings/about     */
+  /* ---------------------------------------------------------------- */
+
+  /* These are DEFAULTS, not the live wording. Rows in the settings
+   * table override them, field by field - see src/lib/settings.ts.
+   * They are the copy the site shipped with, so an empty settings
+   * table still renders a finished page rather than a skeleton.
+   *
+   * What is here is wording and photographs. What is NOT here is the
+   * shape of the page: the arch frame, the alternating timeline spine,
+   * the reveal timings. That line is deliberate - a shopkeeper should
+   * be able to rewrite every word without being able to break the
+   * layout from a textarea. */
+  about: {
+    eyebrow: 'Our story',
+    title: 'Two sisters, one',
+    /** Set in italic accent beside the title. */
+    titleAccent: 'cutting table',
+    lede: 'We started You & Me because we could not find the clothes we wanted at a price we could justify. So we learned to make them.',
+    metaDescription:
+      'You & Me is a small Indian womenswear label run by two sisters — clothes cut in small batches, finished by hand, and priced for people who work for a living.',
+
+    portraitSrc: '/images/editorial/about-portrait.png',
+    portraitAlt: 'The founders of You & Me at work in the studio',
+
+    quote: 'We wanted clothes that felt like Milan and were made like India.',
+    paragraphs: [
+      'One of us had spent a decade in and out of fabric markets; the other had spent it watching her sister come home with cloth and no idea what to do with it. In 2021 we made three dresses on a dining table in Bhubaneswar. People asked where they could buy them. We said we would get back to them, and then we had to work out how.',
+      'The brief has not changed since. Fluid, unfussy shapes that hold their line. Fabric you want to keep touching. Finishing you only notice when it is missing. And no part of the process where someone is being squeezed so the price can drop.',
+      'Everything you see here was cut in our studio, checked by one of us, and folded into its bag by hand. If a piece does not sit right, it does not leave.',
+    ],
+
+    principlesEyebrow: 'How we work',
+    principlesTitle: 'Four things we will',
+    principlesAccent: 'not trade away',
+    principles: [
+      {
+        title: 'Small batches, on purpose',
+        body: 'Nothing is made in hundreds. We cut twenty or thirty of a style, see how they wear, and change what needs changing before we cut again. It means less waste and better clothes.',
+      },
+      {
+        title: 'Fabric before everything',
+        body: 'European flax, handloom cotton, chanderi, mulberry silk. We buy from mills and weavers we have met, and we would rather make fewer pieces than drop to a cheaper cloth.',
+      },
+      {
+        title: 'Finished by hand',
+        body: 'Hems, linings, closures, the inside of a seam. The parts nobody photographs are the parts that decide whether a piece lasts two seasons or ten.',
+      },
+      {
+        title: 'Honest prices',
+        body: 'We sell directly, over WhatsApp, with no store in between. That is the only reason a hand-finished linen dress can sit where it does on our price list.',
+      },
+    ],
+
+    detailSrc: '/images/editorial/about-detail.png',
+    detailAlt: 'Hand finishing a hem at the You & Me studio',
+
+    timelineEyebrow: 'So far',
+    timelineTitle: 'A short',
+    timelineAccent: 'history',
+    timeline: [
+      {
+        year: '2021',
+        text: 'Three dresses, cut on a dining table, sold to friends who asked where they could get one.',
+      },
+      {
+        year: '2023',
+        text: 'The studio in Bhubaneswar. Two tailors, a fabric library, and our first proper collection.',
+      },
+      {
+        year: '2024',
+        text: 'Hand block printing with a family workshop in Rajasthan, and chikankari from Lucknow.',
+      },
+      {
+        year: 'Now',
+        text: 'Shipping across India, made to order in your measurements when you need it.',
+      },
+    ],
+  },
 } as const;
 
 /* ------------------------------------------------------------------ */

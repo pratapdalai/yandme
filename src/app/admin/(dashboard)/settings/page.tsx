@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
 import { getSessionUser } from '@/lib/admin-session';
@@ -34,6 +35,28 @@ export default async function AdminSettings() {
           replaced.
         </p>
       )}
+
+      {/* Pages whose wording lives in the settings rather than in the
+       * code. Each is long enough to deserve its own screen instead of
+       * another section on this one. */}
+      <nav aria-label="Editable pages" className="mt-8">
+        <Link
+          href="/admin/settings/about"
+          className="flex min-h-11 flex-wrap items-center justify-between gap-3 border border-line/70 bg-porcelain px-4 py-3 hover:bg-bone/50"
+        >
+          <span>
+            <span className="block text-[0.9375rem] text-graphite">
+              The story page
+            </span>
+            <span className="block text-[0.75rem] text-stone">
+              Every word and both photographs on /about
+            </span>
+          </span>
+          <span aria-hidden="true" className="eyebrow text-sienna">
+            Edit
+          </span>
+        </Link>
+      </nav>
 
       <SettingsForm settings={settings} states={[...INDIAN_STATES]} />
 

@@ -8,78 +8,59 @@ import { ArrowRightIcon } from '@/components/ui/Icons';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Section } from '@/components/ui/Section';
 import { Reveal } from '@/components/ui/Reveal';
-import { site } from '@/config/site';
 import { breadcrumbJsonLd } from '@/lib/seo';
+import { getSettings } from '@/lib/settings';
 
-export const metadata: Metadata = {
-  title: 'Our story',
-  description:
-    'You & Me is a small Indian womenswear label run by two sisters — clothes cut in small batches, finished by hand, and priced for people who work for a living.',
-  alternates: { canonical: '/about' },
-  openGraph: {
-    title: `Our story — ${site.name}`,
-    description:
-      'A small Indian womenswear label run by two sisters. Cut in small batches, finished by hand.',
-    url: '/about',
-    images: [
-      {
-        url: '/images/editorial/about-portrait.png',
-        width: 1200,
-        height: 1600,
-        alt: 'The founders of You & Me in the studio',
-      },
-    ],
-  },
-};
+/* ==================================================================
+ *  Our story
+ *  ------------------------------------------------------------------
+ *  Every word and both photographs come from the settings, edited at
+ *  /admin/settings/about. src/config/site.ts holds the defaults, so an
+ *  empty settings table still renders the page the site shipped with
+ *  rather than a page of blanks.
+ *
+ *  The SHAPE stays here: the arch frame, the alternating timeline
+ *  spine, the reveal timings, the pairing of a heading with its
+ *  italic accent. That split is the point - the wording is a
+ *  shopkeeper's to change, the layout is not, and nothing typed into
+ *  a textarea can break the page.
+ * ================================================================== */
 
-const PRINCIPLES = [
-  {
-    title: 'Small batches, on purpose',
-    body: 'Nothing is made in hundreds. We cut twenty or thirty of a style, see how they wear, and change what needs changing before we cut again. It means less waste and better clothes.',
-  },
-  {
-    title: 'Fabric before everything',
-    body: 'European flax, handloom cotton, chanderi, mulberry silk. We buy from mills and weavers we have met, and we would rather make fewer pieces than drop to a cheaper cloth.',
-  },
-  {
-    title: 'Finished by hand',
-    body: 'Hems, linings, closures, the inside of a seam. The parts nobody photographs are the parts that decide whether a piece lasts two seasons or ten.',
-  },
-  {
-    title: 'Honest prices',
-    body: 'We sell directly, over WhatsApp, with no store in between. That is the only reason a hand-finished linen dress can sit where it does on our price list.',
-  },
-];
+export async function generateMetadata(): Promise<Metadata> {
+  const { about, brandName } = await getSettings();
 
-const TIMELINE = [
-  {
-    year: '2021',
-    text: 'Three dresses, cut on a dining table, sold to friends who asked where they could get one.',
-  },
-  {
-    year: '2023',
-    text: 'The studio in Bhubaneswar. Two tailors, a fabric library, and our first proper collection.',
-  },
-  {
-    year: '2024',
-    text: 'Hand block printing with a family workshop in Rajasthan, and chikankari from Lucknow.',
-  },
-  {
-    year: 'Now',
-    text: 'Shipping across India, made to order in your measurements when you need it.',
-  },
-];
+  return {
+    title: about.eyebrow,
+    description: about.metaDescription,
+    alternates: { canonical: '/about' },
+    openGraph: {
+      title: `${about.eyebrow} — ${brandName}`,
+      description: about.metaDescription,
+      url: '/about',
+      images: [
+        {
+          url: about.portraitSrc,
+          width: 1200,
+          height: 1600,
+          alt: about.portraitAlt,
+        },
+      ],
+    },
+  };
+}
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const { about } = await getSettings();
+
   return (
     <>
       <PageHeader
         compact
-        eyebrow="Our story"
-        title="Two sisters, one"
-        accent="cutting table"
-        lede="We started You & Me because we could not find the clothes we wanted at a price we could justify. So we learned to make them."
-        crumbs={[{ name: 'Our story', path: '/about' }]}
+        eyebrow={about.eyebrow}
+        title={about.title}
+        accent={about.titleAccent}
+        lede={about.lede}
+        crumbs={[{ name: about.eyebrow, path: '/about' }]}
       />
 
       {/* Opening spread */}
@@ -90,8 +71,8 @@ export default function AboutPage() {
                 the height. */}
           <ArchFrame
               className="mx-auto w-full max-w-[37.5svh] sm:max-w-none"
-            src="/images/editorial/about-portrait.png"
-            alt="The founders of You & Me at work in the studio"
+            src={about.portraitSrc}
+            alt={about.portraitAlt}
             ratio="3 / 4"
             sizes="(min-width: 1024px) 45vw, 100vw"
             priority
@@ -101,29 +82,12 @@ export default function AboutPage() {
             <div className="max-w-[68ch] space-y-5 text-[1.0625rem] leading-relaxed text-graphite">
               <blockquote className="border-l-2 border-sienna pl-6">
                 <p className="font-display text-[1.625rem] italic leading-[1.3] text-ink lg:text-[1.875rem]">
-                  We wanted clothes that felt like Milan and were made like
-                  India.
+                  {about.quote}
                 </p>
               </blockquote>
-              <p>
-                One of us had spent a decade in and out of fabric markets; the
-                other had spent it watching her sister come home with cloth and
-                no idea what to do with it. In 2021 we made three dresses on a
-                dining table in Bhubaneswar. People asked where they could buy
-                them. We said we would get back to them, and then we had to work
-                out how.
-              </p>
-              <p>
-                The brief has not changed since. Fluid, unfussy shapes that hold
-                their line. Fabric you want to keep touching. Finishing you only
-                notice when it is missing. And no part of the process where
-                someone is being squeezed so the price can drop.
-              </p>
-              <p>
-                Everything you see here was cut in our studio, checked by one of
-                us, and folded into its bag by hand. If a piece does not sit
-                right, it does not leave.
-              </p>
+              {about.paragraphs.map((paragraph, index) => (
+                <p key={index}>{paragraph}</p>
+              ))}
             </div>
 
             {/* The pair that used to sit here is gone. It was
@@ -138,18 +102,20 @@ export default function AboutPage() {
       <Section tone="dark" className="py-14 lg:py-20">
         <div className="shell">
           <Reveal>
-            <p className="eyebrow surface-accent">How we work</p>
+            <p className="eyebrow surface-accent">{about.principlesEyebrow}</p>
             <h2 className="display-md font-display mt-5 max-w-xl">
-              Four things we will{' '}
-              <em className="surface-accent italic">not trade away</em>
+              {about.principlesTitle}{' '}
+              <em className="surface-accent italic">
+                {about.principlesAccent}
+              </em>
             </h2>
           </Reveal>
 
           <ul className="mt-12 grid gap-10 sm:grid-cols-2 lg:gap-x-16 lg:gap-y-14">
-            {PRINCIPLES.map((principle, index) => (
+            {about.principles.map((principle, index) => (
               <Reveal
                 as="li"
-                key={principle.title}
+                key={`${principle.title}-${index}`}
                 delay={(index % 2) * 90}
                 className="flex gap-6"
               >
@@ -173,8 +139,8 @@ export default function AboutPage() {
       {/* Full-bleed detail */}
       <Reveal className="relative h-[46svh] min-h-[320px] w-full overflow-hidden lg:h-[62svh]">
         <Image
-          src="/images/editorial/about-detail.png"
-          alt="Hand finishing a hem at the You & Me studio"
+          src={about.detailSrc}
+          alt={about.detailAlt}
           fill
           sizes="100vw"
           loading="lazy"
@@ -185,9 +151,10 @@ export default function AboutPage() {
       {/* Timeline */}
       <section className="shell py-14 lg:py-14">
         <Reveal>
-          <p className="eyebrow text-sienna">So far</p>
+          <p className="eyebrow text-sienna">{about.timelineEyebrow}</p>
           <h2 className="display-md font-display mt-5">
-            A short <em className="surface-accent italic">history</em>
+            {about.timelineTitle}{' '}
+            <em className="surface-accent italic">{about.timelineAccent}</em>
           </h2>
         </Reveal>
 
@@ -208,12 +175,12 @@ export default function AboutPage() {
               aria-hidden="true"
               className="absolute bottom-2 left-[6px] top-2 w-px bg-sienna/40 lg:left-1/2 lg:-translate-x-1/2"
             />
-            {TIMELINE.map((entry, index) => {
+            {about.timeline.map((entry, index) => {
               const leftSide = index % 2 === 0;
               return (
                 <Reveal
                   as="li"
-                  key={entry.year}
+                  key={`${entry.year}-${index}`}
                   delay={index * 70}
                   className={`relative pb-10 pl-8 last:pb-0 lg:w-1/2 lg:pb-12 ${
                     leftSide
@@ -249,7 +216,9 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <JsonLd data={breadcrumbJsonLd([{ name: 'Our story', path: '/about' }])} />
+      <JsonLd
+        data={breadcrumbJsonLd([{ name: about.eyebrow, path: '/about' }])}
+      />
     </>
   );
 }
