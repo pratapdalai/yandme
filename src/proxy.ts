@@ -65,12 +65,32 @@ export default function proxy(request: NextRequest) {
 
   /* ---- admin gate ------------------------------------------------ */
 
+  /* The login page is never redirected away from here.
+   *
+   * It used to bounce to /admin whenever a session cookie existed,
+   * which deadlocked the moment a session expired. A session lasts 8
+   * idle hours; the cookie lasts 7 days and is not removed when the
+   * row behind it is. So anyone returning the next morning had a
+   * cookie that no longer resolved, and:
+   *
+   *   /admin        - proxy sees a cookie, lets it through
+   *                 - the layout asks MySQL, gets nobody, sends them
+   *                   to /admin/login
+   *   /admin/login  - proxy sees the same cookie, sends them back
+   *
+   * round and round until the browser gave up with
+   * ERR_TOO_MANY_REDIRECTS, locking the admin out of their own shop
+   * until they knew to clear cookies. The two gates disagreed: this
+   * one can only see whether a cookie EXISTS, because the edge
+   * runtime cannot reach the database, while the layout sees whether
+   * it is VALID. Those answers match right up until a session
+   * expires, and then they deadlock.
+   *
+   * So the "you are already signed in" redirect moved into the login
+   * page itself, which runs in Node, can resolve the token properly,
+   * and is therefore capable of telling a live session from a stale
+   * cookie. */
   if (pathname === '/admin/login') {
-    if (request.cookies.get(SESSION_COOKIE)?.value) {
-      return withHeaders(
-        NextResponse.redirect(new URL('/admin', request.url)),
-      );
-    }
     return withHeaders(
       NextResponse.next({ request: { headers: requestHeaders } }),
     );

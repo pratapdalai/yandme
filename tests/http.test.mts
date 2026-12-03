@@ -194,6 +194,59 @@ expect('the sitemap does not list /admin', sitemap.includes('/admin'), false);
 const loginHtml = await fetch(`${BASE}/admin/login`).then((r) => r.text());
 expect('the login page is noindex', /noindex/.test(loginHtml), true);
 
+/* ------------------------------------------------------------------
+ *  A cookie that no longer resolves must not deadlock
+ * ------------------------------------------------------------------
+ *  A session lasts 8 idle hours; the cookie carrying it lasts 7 days
+ *  and nothing removes it when the row behind it goes. So the normal
+ *  state of an admin who comes back the next morning is exactly this:
+ *  a cookie that resolves to nobody.
+ *
+ *  That used to be a lockout. The proxy could only see that a cookie
+ *  EXISTED - the edge runtime cannot reach MySQL - so it sent
+ *  /admin/login back to /admin, while the dashboard layout, which
+ *  CAN see that the session is dead, sent /admin to /admin/login.
+ *  Round and round to ERR_TOO_MANY_REDIRECTS, and the only way out
+ *  was knowing to clear your cookies.
+ *
+ *  An invented token is indistinguishable from an expired one, which
+ *  is what makes this testable without waiting eight hours.
+ * ------------------------------------------------------------------ */
+
+const staleCookie = `${'a'.repeat(43)}`;
+
+const staleDashboard = await fetch(`${BASE}/admin`, {
+  redirect: 'manual',
+  headers: { cookie: `yandme_admin=${staleCookie}` },
+});
+expect(
+  'a stale cookie does not get past /admin',
+  staleDashboard.status === 307 &&
+    (staleDashboard.headers.get('location') ?? '').includes('/admin/login'),
+  true,
+);
+
+const staleLogin = await fetch(`${BASE}/admin/login`, {
+  redirect: 'manual',
+  headers: { cookie: `yandme_admin=${staleCookie}` },
+});
+/* The assertion that matters. Anything in the 300s here is the loop. */
+expect(
+  'and the login page then renders rather than bouncing back',
+  staleLogin.status,
+  200,
+);
+
+/* Proved by following it: a browser gives up at twenty. */
+const staleFollowed = await fetch(`${BASE}/admin`, {
+  headers: { cookie: `yandme_admin=${staleCookie}` },
+});
+expect(
+  'so following the redirect from /admin terminates',
+  staleFollowed.ok && staleFollowed.url.includes('/admin/login'),
+  true,
+);
+
 /* ==================================================================
  *  6. The QR endpoint is not an open generator
  * ================================================================== */
