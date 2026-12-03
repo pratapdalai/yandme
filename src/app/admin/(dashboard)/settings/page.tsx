@@ -11,6 +11,20 @@ import { SettingsForm } from './SettingsForm';
 
 export const metadata = { title: 'Settings' };
 
+/** The pages whose content is edited rather than deployed. */
+const EDITABLE_PAGES = [
+  {
+    href: '/admin/settings/home',
+    title: 'The home page',
+    note: 'The hero at the top and the story block below it',
+  },
+  {
+    href: '/admin/settings/about',
+    title: 'The story page',
+    note: 'Every word and both photographs on /about',
+  },
+] as const;
+
 export default async function AdminSettings() {
   const user = await getSessionUser();
   // The nav hides this from staff; typing the URL must not get past it.
@@ -36,26 +50,29 @@ export default async function AdminSettings() {
         </p>
       )}
 
-      {/* Pages whose wording lives in the settings rather than in the
-       * code. Each is long enough to deserve its own screen instead of
-       * another section on this one. */}
-      <nav aria-label="Editable pages" className="mt-8">
-        <Link
-          href="/admin/settings/about"
-          className="flex min-h-11 flex-wrap items-center justify-between gap-3 border border-line/70 bg-porcelain px-4 py-3 hover:bg-bone/50"
-        >
-          <span>
-            <span className="block text-[0.9375rem] text-graphite">
-              The story page
+      {/* Pages whose wording and imagery live in the settings rather
+       * than in the code. Each is long enough to deserve its own
+       * screen instead of another section on this one. */}
+      <nav aria-label="Editable pages" className="mt-8 space-y-2">
+        {EDITABLE_PAGES.map((page) => (
+          <Link
+            key={page.href}
+            href={page.href}
+            className="flex min-h-11 flex-wrap items-center justify-between gap-3 border border-line/70 bg-porcelain px-4 py-3 hover:bg-bone/50"
+          >
+            <span>
+              <span className="block text-[0.9375rem] text-graphite">
+                {page.title}
+              </span>
+              <span className="block text-[0.75rem] text-stone">
+                {page.note}
+              </span>
             </span>
-            <span className="block text-[0.75rem] text-stone">
-              Every word and both photographs on /about
+            <span aria-hidden="true" className="eyebrow text-sienna">
+              Edit
             </span>
-          </span>
-          <span aria-hidden="true" className="eyebrow text-sienna">
-            Edit
-          </span>
-        </Link>
+          </Link>
+        ))}
       </nav>
 
       <SettingsForm settings={settings} states={[...INDIAN_STATES]} />

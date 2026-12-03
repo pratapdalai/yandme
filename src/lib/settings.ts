@@ -38,6 +38,40 @@ export type AboutMilestone = { year: string; text: string };
  * rewritten entirely without the layout being reachable from a
  * textarea.
  */
+/**
+ * The home page's wording and imagery.
+ *
+ * The hero's proportions, the arch, the turning seal and the order
+ * the columns take on a phone stay in the components - those carry
+ * measurements and the reasons behind them, and none of it is a
+ * shopkeeper's decision.
+ */
+export type HomeContent = {
+  heroEdgeLabel: string;
+  heroEyebrow: string;
+  heroLineOne: string;
+  heroLineOneAccent: string;
+  heroLineTwo: string;
+  heroLineTwoAccent: string;
+  heroLede: string;
+  heroImageSrc: string;
+  heroImageAlt: string;
+  heroLookNumber: string;
+  heroSealText: string;
+  heroPrimaryLabel: string;
+  heroPrimaryHref: string;
+  heroSecondaryLabel: string;
+  heroSecondaryHref: string;
+  storyEyebrow: string;
+  storyTitle: string;
+  storyTitleAccent: string;
+  storyImageSrc: string;
+  storyImageAlt: string;
+  storyParagraphs: string[];
+  storyLinkLabel: string;
+  storyLinkHref: string;
+};
+
 export type AboutContent = {
   eyebrow: string;
   title: string;
@@ -76,6 +110,7 @@ export type SiteSettings = {
   sellerState: string;
   gstin: string;
   about: AboutContent;
+  home: HomeContent;
 };
 
 /** Used whenever the database has nothing to say. */
@@ -102,6 +137,10 @@ export const DEFAULT_SETTINGS: SiteSettings = {
     paragraphs: [...site.about.paragraphs],
     principles: site.about.principles.map((item) => ({ ...item })),
     timeline: site.about.timeline.map((item) => ({ ...item })),
+  },
+  home: {
+    ...site.home,
+    storyParagraphs: [...site.home.storyParagraphs],
   },
 };
 

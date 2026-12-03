@@ -4,6 +4,7 @@ import { ArrowRightIcon } from '@/components/ui/Icons';
 import { ArchFrame } from '@/components/ui/ArchFrame';
 import { Seal } from '@/components/ui/Seal';
 import { Section } from '@/components/ui/Section';
+import { getSettings } from '@/lib/settings';
 
 /* ==================================================================
  *  Editorial hero
@@ -19,9 +20,17 @@ import { Section } from '@/components/ui/Section';
  *
  *  Nothing here is wrapped in Reveal: it is above the fold, and
  *  content above the fold should never start invisible.
+ *
+ *  Every word and the photograph come from the settings, edited at
+ *  /admin/settings/home. The measurements below do not: they are the
+ *  result of looking at real screens, and the comments explaining
+ *  them are the reason they must stay here rather than becoming a
+ *  number in a form.
  * ================================================================== */
 
-export function Hero() {
+export async function Hero() {
+  const { home } = await getSettings();
+
   return (
     <Section tone="dark" className="relative overflow-hidden">
       {/* Edge label, 1536px and up only.
@@ -44,7 +53,7 @@ export function Hero() {
         className="edge-label absolute left-7 top-1/2 hidden -translate-y-1/2 2xl:block"
         aria-hidden="true"
       >
-        Vol. II &mdash; Wedding Season 2026
+        {home.heroEdgeLabel}
       </span>
 
       {/* Shorter than it was. With the arch deriving its height from a
@@ -68,8 +77,8 @@ export function Hero() {
                 empty gap beside it and read as floating debris. */}
             <div className="relative">
               <ArchFrame
-                src="/images/hero/hero-primary.png"
-                alt="A model in a gold-bordered silk organza drape, photographed in morning light"
+                src={home.heroImageSrc}
+                alt={home.heroImageAlt}
                 /* Sized so the eyebrow, headline, standfirst AND the
                  * button all fit above the fold on a 390x844 phone,
                  * which they did not: the button finished 39px past it
@@ -98,7 +107,7 @@ export function Hero() {
                   than 12px outside it. Outside is now outside the
                   content column too, since the arch sits on that edge. */}
               <p className="font-display absolute -top-7 right-0 text-[0.9375rem] italic text-gold">
-                no. 07
+                {home.heroLookNumber}
               </p>
 
               {/* Overlapping the arch's lower-left corner, half on the
@@ -111,17 +120,14 @@ export function Hero() {
                   arch's corner. At -left-7 it finished about 1px from the
                   screen edge. */}
               <div className="absolute -bottom-7 -left-2 sm:-left-7">
-                <Seal
-                  text="Hand-finished · Bhubaneswar · Since 2021 · "
-                  size={84}
-                />
+                <Seal text={home.heroSealText} size={84} />
               </div>
             </div>
           </div>
 
           {/* Type */}
           <div className="order-2 lg:order-1">
-            <p className="eyebrow surface-accent">The festive edit</p>
+            <p className="eyebrow surface-accent">{home.heroEyebrow}</p>
 
             {/* Two spans, not a <br>. The break was already explicit;
                 what was not was that each half had to stay on its own
@@ -130,28 +136,33 @@ export function Hero() {
                 white-space: nowrap. */}
             <h1 className="display-hero font-display mt-6">
               <span>
-                Woven in <em className="surface-accent italic">gold.</em>
+                {home.heroLineOne}{' '}
+                <em className="surface-accent italic">
+                  {home.heroLineOneAccent}
+                </em>
               </span>
               <span>
-                Worn by <em className="surface-accent italic">you.</em>
+                {home.heroLineTwo}{' '}
+                <em className="surface-accent italic">
+                  {home.heroLineTwoAccent}
+                </em>
               </span>
             </h1>
 
             <p className="mt-7 max-w-md text-[1rem] leading-relaxed text-sage">
-              Kanchi temple borders, silk organza and hand-set zari, cut in
-              small batches at our studio and finished by hand.
+              {home.heroLede}
             </p>
 
             <div className="mt-9 flex flex-col items-start gap-5 sm:flex-row sm:items-center sm:gap-7">
               <Link
-                href="/collections/occasion"
+                href={home.heroPrimaryHref}
                 className="btn-primary tap w-full sm:w-auto"
               >
-                Shop the edit
+                {home.heroPrimaryLabel}
                 <ArrowRightIcon className="btn-arrow h-3.5 w-3.5" />
               </Link>
-              <Link href="/lookbook" className="text-link">
-                View lookbook
+              <Link href={home.heroSecondaryHref} className="text-link">
+                {home.heroSecondaryLabel}
               </Link>
             </div>
           </div>

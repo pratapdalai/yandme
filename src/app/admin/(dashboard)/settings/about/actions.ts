@@ -10,8 +10,8 @@ import {
   type AboutMilestone,
   type AboutPrinciple,
 } from '@/lib/settings';
-import { storeImage } from '@/lib/uploads';
 
+import { IMAGE_PATH_NOTE, isAllowedImagePath } from '@/lib/editable-paths';
 import { MAX_MILESTONES, MAX_PARAGRAPHS, MAX_PRINCIPLES } from './limits';
 
 /* ==================================================================
@@ -83,12 +83,7 @@ export async function saveAboutContent(
   const portraitSrc = text(formData, 'portraitSrc', 255);
   const detailSrc = text(formData, 'detailSrc', 255);
   for (const path of [portraitSrc, detailSrc]) {
-    if (path && !/^\/(images|uploads)\//.test(path)) {
-      return {
-        error:
-          'A photograph has to be one uploaded here, or a path under /images/.',
-      };
-    }
+    if (!isAllowedImagePath(path)) return { error: IMAGE_PATH_NOTE };
   }
 
   const about: AboutContent = {
@@ -124,46 +119,4 @@ export async function saveAboutContent(
   revalidatePath('/admin/settings/about');
 
   return { ok: 'Saved. The story page is updated.' };
-}
-
-export type AboutImageState = { error?: string; url?: string; slot?: string };
-
-/**
- * Store one photograph for the story page and hand back its path.
- *
- * The same pipeline product photographs go through: decoded and
- * re-encoded by sharp, which proves it is an image, strips the EXIF a
- * phone writes - including where the photograph was taken - and
- * resizes it. The form drops the returned path into the field it
- * belongs to; nothing is saved until the page itself is saved.
- */
-export async function uploadAboutImage(
-  _previous: AboutImageState,
-  formData: FormData,
-): Promise<AboutImageState> {
-  const user = await getSessionUser();
-  if (!user) return { error: 'Your session has expired. Sign in again.' };
-  if (!can(user, 'team:manage')) {
-    return { error: 'Only an owner can change the story page.' };
-  }
-
-  const slot = text(formData, 'slot', 20);
-  const file = formData.get('image');
-  if (!(file instanceof File) || file.size === 0) {
-    return { error: 'Choose an image first.', slot };
-  }
-
-  try {
-    const stored = await storeImage(file);
-    return { url: stored.url, slot };
-  } catch (error) {
-    console.error('[settings] story image upload failed', error);
-    return {
-      error:
-        error instanceof Error
-          ? error.message
-          : 'That file could not be read as an image.',
-      slot,
-    };
-  }
 }

@@ -263,6 +263,53 @@ export const site = {
       },
     ],
   },
+
+  /* ---------------------------------------------------------------- */
+  /*  THE HOME PAGE - editable at /admin/settings/home                 */
+  /* ---------------------------------------------------------------- */
+
+  /* Defaults, not live values. The hero's proportions, the arch, the
+   * turning seal, the order the columns take on a phone - all of that
+   * stays in the components, where the measurements behind it are
+   * written down. What is here is what it says. */
+  home: {
+    /** The vertical label beside the hero, 1536px and up. */
+    heroEdgeLabel: 'Vol. II — Wedding Season 2026',
+    heroEyebrow: 'The festive edit',
+    /* Two lines, each with an italic ending. They are separate fields
+     * rather than one string because each half must stay on its own
+     * line, which is a thing the markup does and wording cannot. */
+    heroLineOne: 'Woven in',
+    heroLineOneAccent: 'gold.',
+    heroLineTwo: 'Worn by',
+    heroLineTwoAccent: 'you.',
+    heroLede:
+      'Kanchi temple borders, silk organza and hand-set zari, cut in small batches at our studio and finished by hand.',
+    heroImageSrc: '/images/hero/hero-primary.png',
+    heroImageAlt:
+      'A model in a gold-bordered silk organza drape, photographed in morning light',
+    /** Small italic note above the arch's right edge. */
+    heroLookNumber: 'no. 07',
+    /** Text around the turning seal. Keep the trailing separator. */
+    heroSealText: 'Hand-finished · Bhubaneswar · Since 2021 · ',
+    heroPrimaryLabel: 'Shop the edit',
+    heroPrimaryHref: '/collections/occasion',
+    heroSecondaryLabel: 'View lookbook',
+    heroSecondaryHref: '/lookbook',
+
+    storyEyebrow: 'Our story',
+    storyTitle: 'Two sisters, one',
+    storyTitleAccent: 'cutting table',
+    storyImageSrc: '/images/editorial/story-atelier.png',
+    storyImageAlt:
+      'The You & Me atelier, with cut pieces laid out on a work table',
+    storyParagraphs: [
+      'You & Me began with a wardrobe problem. We wanted clothes that felt like the ones we saw in Milan and Florence - unhurried, beautifully cut, quiet - made from the fabrics we grew up around, and priced for people who actually work for a living.',
+      'So we started making them. Everything is cut in small batches at our studio, finished by hand, and checked by one of us before it is packed. If a piece does not sit right, it does not leave.',
+    ],
+    storyLinkLabel: 'Read our story',
+    storyLinkHref: '/about',
+  },
 } as const;
 
 /* ------------------------------------------------------------------ */

@@ -1,16 +1,12 @@
 'use client';
 
-import Image from 'next/image';
-import { useActionState, useRef, useState } from 'react';
+import { useActionState } from 'react';
 import { useFormStatus } from 'react-dom';
 
 import type { AboutContent } from '@/lib/settings';
 
-import {
-  saveAboutContent,
-  uploadAboutImage,
-  type AboutState,
-} from './actions';
+import { ImageField } from '../_shared/ImageField';
+import { saveAboutContent, type AboutState } from './actions';
 import { MAX_MILESTONES, MAX_PRINCIPLES } from './limits';
 
 function SaveButton() {
@@ -19,121 +15,6 @@ function SaveButton() {
     <button type="submit" disabled={pending} className="btn btn-solid">
       {pending ? 'Saving…' : 'Save the story page'}
     </button>
-  );
-}
-
-/**
- * One photograph: what is there now, and a way to replace it.
- *
- * The upload is its own request, separate from saving the page, so a
- * large photograph never has to travel alongside every word on the
- * page - and a failed upload does not lose the text being edited
- * beside it. The path it returns sits in a field until the page is
- * saved, which is also what makes it possible to change your mind.
- */
-function ImageField({
-  slot,
-  label,
-  note,
-  initialSrc,
-  maxBytes,
-}: {
-  slot: string;
-  label: string;
-  note: string;
-  initialSrc: string;
-  maxBytes: number;
-}) {
-  const [src, setSrc] = useState(initialSrc);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const fileRef = useRef<HTMLInputElement>(null);
-
-  async function replace() {
-    const file = fileRef.current?.files?.[0];
-    if (!file) return;
-
-    if (file.size > maxBytes) {
-      setError(
-        `${(file.size / 1024 / 1024).toFixed(1)} MB — the limit is ${(
-          maxBytes /
-          1024 /
-          1024
-        ).toFixed(1)} MB.`,
-      );
-      return;
-    }
-
-    setError(null);
-    setBusy(true);
-    const data = new FormData();
-    data.set('slot', slot);
-    data.set('image', file);
-
-    try {
-      const result = await uploadAboutImage({}, data);
-      if (result.error) setError(result.error);
-      else if (result.url) {
-        setSrc(result.url);
-        if (fileRef.current) fileRef.current.value = '';
-      }
-    } catch {
-      setError('That did not reach the server. Try again.');
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <div className="flex flex-wrap items-start gap-5 border border-line/70 bg-porcelain p-4">
-      <div className="media relative aspect-[3/4] w-20 shrink-0 bg-bone">
-        {src && (
-          <Image src={src} alt="" fill sizes="80px" className="object-cover" />
-        )}
-      </div>
-
-      <div className="min-w-0 flex-1 space-y-2">
-        <p className="field-label">{label}</p>
-        <p className="text-[0.6875rem] leading-relaxed text-stone">{note}</p>
-
-        {/* The path the page will actually use. Visible rather than
-            hidden so a photograph already in /images can be typed in
-            and it is obvious what is about to be saved. */}
-        <input
-          name={`${slot}Src`}
-          value={src}
-          onChange={(event) => setSrc(event.target.value)}
-          maxLength={255}
-          spellCheck={false}
-          className="field text-[0.75rem]"
-        />
-
-        <div className="flex flex-wrap items-center gap-3">
-          <input
-            ref={fileRef}
-            type="file"
-            accept="image/jpeg,image/png,image/webp,image/avif,image/tiff"
-            disabled={busy}
-            aria-label={`Choose a new ${label.toLowerCase()}`}
-            className="min-w-0 flex-1 text-[0.75rem] file:mr-3 file:border file:border-ink file:bg-transparent file:px-3 file:py-1.5 file:text-[0.6875rem] file:uppercase file:tracking-[0.18em]"
-          />
-          <button
-            type="button"
-            onClick={replace}
-            disabled={busy}
-            className="eyebrow link-quiet min-h-11 text-stone"
-          >
-            {busy ? 'Uploading…' : 'Upload'}
-          </button>
-        </div>
-
-        {error && (
-          <p role="alert" className="text-[0.75rem] text-maroon">
-            {error}
-          </p>
-        )}
-      </div>
-    </div>
   );
 }
 
