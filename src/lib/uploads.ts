@@ -6,6 +6,11 @@ import path from 'node:path';
 
 import sharp from 'sharp';
 
+import {
+  UNRESOLVED_MESSAGE,
+  currentUploadRoot,
+} from '@/lib/upload-dir';
+
 /* ==================================================================
  *  Uploaded imagery
  *  ------------------------------------------------------------------
@@ -66,29 +71,26 @@ const ACCEPTED = new Set([
 /**
  * Absolute path to the upload directory.
  *
- * In production this MUST be configured. The development fallback sits
- * inside the project, which on Hostinger is the build directory - it
- * is replaced on every deploy, so photographs stored there would
- * disappear the next time anyone pushed, silently and irrecoverably.
- * Refusing to upload is far better than losing someone's product shots
- * a week later.
+ * The decision itself lives in src/lib/upload-dir.ts, which carries no
+ * dependencies so the startup check can reach the same answer. Three
+ * outcomes:
+ *
+ *   configured   UPLOAD_DIR was set, and always wins.
+ *   derived      worked out from the deployment layout. Hostinger puts
+ *                the build under ~/domains/<domain>/hbuilds/..., so the
+ *                per-domain root above it survives a deploy and that is
+ *                where the files go. No panel setting needed.
+ *   development  ./.uploads, inside the project and git-ignored.
+ *
+ * and one refusal: production on a layout the default cannot be worked
+ * out from. That throws, as it always has. The application directory is
+ * replaced on every deploy, so a wrong guess here loses photographs
+ * weeks after they were uploaded - refusing is the kinder failure.
  */
 export function uploadDir(): string {
-  const configured = process.env.UPLOAD_DIR?.trim();
-
-  if (configured) return path.resolve(configured);
-
-  if (process.env.NODE_ENV === 'production') {
-    throw new Error(
-      'UPLOAD_DIR is not set. Point it at a directory OUTSIDE the ' +
-        'application, for example /home/<user>/domains/yandm.in/uploads. ' +
-        'Hostinger replaces the application directory on every deploy, so ' +
-        'anything stored inside it is lost.',
-    );
-  }
-
-  // Development only, and git-ignored.
-  return path.resolve(process.cwd(), '.uploads');
+  const root = currentUploadRoot();
+  if (root.directory === null) throw new Error(UNRESOLVED_MESSAGE);
+  return root.directory;
 }
 
 /**

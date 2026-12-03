@@ -1,5 +1,10 @@
 import 'server-only';
 
+import {
+  UNRESOLVED_MESSAGE,
+  resolveUploadRoot,
+} from '@/lib/upload-dir';
+
 /* ==================================================================
  *  Environment check
  *  ------------------------------------------------------------------
@@ -138,11 +143,25 @@ if (siteUrl) {
 
 /* ---- uploads ----------------------------------------------------- */
 
-if (isProduction && !read('UPLOAD_DIR')) {
+const uploadRoot = resolveUploadRoot({
+  configured: read('UPLOAD_DIR'),
+  isProduction,
+});
+
+if (isProduction && uploadRoot.source === 'unresolved') {
+  warnings.push(UNRESOLVED_MESSAGE);
+} else if (isProduction && uploadRoot.source === 'derived') {
+  /* This names a directory, which the rule at the top of the file would
+   * normally forbid. The rule is there to stop secrets reaching a log,
+   * and a storage path is not a secret - it is the one thing the
+   * deployer must know, because it is what they have to include in a
+   * backup. Saying only "a default was used" would leave someone
+   * hunting the filesystem for their own photographs. */
   warnings.push(
-    'UPLOAD_DIR is not set. Image uploads from the admin panel will be ' +
-      'refused until it points at a writable directory outside the ' +
-      'deployment folder.',
+    'UPLOAD_DIR is not set, so uploads will be stored at ' +
+      `${uploadRoot.directory} - worked out from the deployment layout, ` +
+      'and outside the directory a deploy replaces. Set UPLOAD_DIR ' +
+      'explicitly to override it, and include that directory in backups.',
   );
 }
 

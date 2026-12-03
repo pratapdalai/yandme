@@ -404,11 +404,17 @@ numbers and GPS coordinates — and means a file crafted to attack an image
 parser never reaches a visitor. Anything over 2000px on its longest edge is
 resized, and filenames are random rather than taken from the upload.
 
-> **`UPLOAD_DIR` is required in production**, and must point *outside* the
-> application directory — Hostinger replaces that directory on every deploy,
-> so photographs stored inside it would vanish on the next push. The app
-> refuses to upload rather than lose them silently. Example:
-> `/home/u123456/domains/yandm.in/uploads`
+> **`UPLOAD_DIR` needs no setting on Hostinger.** Left unset, the app reads
+> the deployment path and stores photographs at `~/domains/<domain>/uploads`,
+> outside the directory a deploy replaces. The startup log names the directory
+> it chose — **include it in your backups**, because nothing else does.
+>
+> Set it explicitly to store them elsewhere, or when the host is not one the
+> default recognises: it keys off a `hbuilds` or `domains` directory, so a
+> container or a bare VPS has nothing to go on. There the app **refuses** to
+> upload rather than write somewhere a deploy would silently wipe — losing
+> product photographs weeks after they were taken is a worse failure than
+> refusing one today. Example: `/home/u123456/domains/yandm.in/uploads`
 
 ---
 
@@ -511,10 +517,10 @@ database.
 ```
 NEXT_PUBLIC_SITE_URL=https://yandm.in
 DATABASE_URL=mysql://user:password@localhost:3306/dbname
-UPLOAD_DIR=/home/<your-user>/domains/yandm.in/uploads
 REVALIDATE_SECRET=<long random string>
 SECRETS_KEY=<32 random bytes, base64 — see "How payment secrets are handled">
 CONTACT_WEBHOOK_URL=        # optional, see "The contact form" above
+UPLOAD_DIR=                 # optional on Hostinger, see "Uploads" above
 ```
 
 The database can also be given as the separate `DB_HOST`, `DB_PORT`, `DB_NAME`,

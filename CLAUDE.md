@@ -169,10 +169,26 @@ last four characters.
 
 ### Uploads
 
-`UPLOAD_DIR` must point outside the application directory — Hostinger replaces that directory on every
-deploy. Every uploaded file is decoded and re-encoded through sharp rather than stored as it arrived,
-which proves it is an image, strips EXIF, and defuses parser attacks; filenames are random. Files are
-served back through `src/app/uploads/[...path]/route.ts`.
+Uploads must land outside the application directory — Hostinger replaces that directory on every deploy,
+so a photograph stored inside it disappears on the next push, silently and weeks after anyone would
+connect the two. `src/lib/upload-dir.ts` owns that decision and carries no dependencies, because both
+`src/lib/env.ts` (which runs at boot) and `src/lib/uploads.ts` (which pulls in sharp) need the same
+answer and neither should import the other.
+
+`UPLOAD_DIR` wins when set. Unset, the directory is **derived** from the deployment path: an ancestor
+named `hbuilds`, or one sitting directly inside `domains`, identifies the per-domain root, and uploads go
+to `uploads` beside it. Every candidate is checked with `isInside()` against the application directory and
+discarded if it falls within — a derived path a deploy can reach fails at the one thing it exists to do.
+On an unrecognised layout `deriveUploadDir()` returns null and `uploadDir()` **throws**: there is
+deliberately no home-directory fallback, since `$HOME` is inside the image on a containerised host and
+would reintroduce the silent loss with nothing left to warn anyone. `tests/upload-dir.test.mts` pins all
+of this, including the invariant that no layout derives a path inside the application.
+
+Every uploaded file is decoded and re-encoded through sharp rather than stored as it arrived, which
+proves it is an image, strips EXIF, and defuses parser attacks; filenames are random. Files are served
+back through `src/app/uploads/[...path]/route.ts`, which calls `resolveUploadPath()` *outside* its
+try/catch — so a missing directory is a 500 rather than a 404, which is what makes the setting
+externally observable.
 
 ### Housekeeping
 
