@@ -73,12 +73,13 @@ expect(
 expect('an empty list is kept', reconcile(['a'], []), []);
 expect('a non-list falls back', reconcile(['a', 'b'], 'nope'), ['a', 'b']);
 expect('null falls back', reconcile(['a', 'b'], null), ['a', 'b']);
-/* Each item is checked against the first default item, so one bad
- * entry costs that entry rather than the whole list. */
+/* Each item is checked against the first default's SHAPE with its
+ * content emptied, so one bad entry costs that entry rather than the
+ * whole list - and never borrows another entry's words. */
 expect(
-  'a bad item falls back to the template, others survive',
+  'a bad item is emptied, others survive',
   reconcile(['x'], ['good', 42, 'also good']),
-  ['good', 'x', 'also good'],
+  ['good', '', 'also good'],
 );
 
 /* ------------------------------------------------------------------ */
@@ -118,8 +119,13 @@ expect('null falls back', reconcile(point, null), point);
 console.log('\nA list of objects, which is most page content');
 /* ------------------------------------------------------------------ */
 
+/* The one that matters for a lookbook. An item keeps the SHAPE of
+ * the first default and none of its content: a plate saved with no
+ * product link must not inherit plate one's link and send customers
+ * to the wrong dress, and a plate missing its title must not display
+ * plate one's title. */
 expect(
-  'each item reconciled against the first default',
+  'an item takes the shape of the first default, never its words',
   reconcile(
     [point],
     [
@@ -130,9 +136,20 @@ expect(
   ),
   [
     { icon: 'a', title: 'One', body: 'First' },
-    { icon: 'leaf', title: 'Two', body: 'Default body' },
-    point,
+    { icon: '', title: 'Two', body: '' },
+    { icon: '', title: '', body: '' },
   ],
+);
+
+/* An empty string in a list item is meaningful - "this plate links to
+ * nothing" - and must survive rather than being read as absent. */
+expect(
+  'a deliberately empty field in an item stays empty',
+  reconcile(
+    [{ title: 'Default', link: '/default' }],
+    [{ title: 'Mine', link: '' }],
+  ),
+  [{ title: 'Mine', link: '' }],
 );
 
 /* ------------------------------------------------------------------ */
@@ -159,7 +176,7 @@ expect(
     lede: 'Their wording',
     image: { src: '/images/a.png', alt: 'Their alt' },
     principles: [
-      { title: 'Theirs', body: 'Default body' },
+      { title: 'Theirs', body: '' },
       { title: 'Second', body: 'Second body' },
     ],
     timeline: [{ year: '2021', text: 'Shipped' }],

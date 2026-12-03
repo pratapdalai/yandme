@@ -5,6 +5,11 @@ import { cache } from 'react';
 import { db } from '@/db/client';
 import { settings as settingsTable } from '@/db/schema';
 import { PLACEHOLDER_WHATSAPP_NUMBER, site } from '@/config/site';
+import {
+  instagramPosts,
+  lookbookIntro,
+  looks as defaultLooks,
+} from '@/data/lookbook';
 import { reconcile } from '@/lib/config-shape';
 
 /* ==================================================================
@@ -72,6 +77,46 @@ export type HomeContent = {
   storyLinkHref: string;
 };
 
+/**
+ * One plate in the lookbook.
+ *
+ * width and height are the file's own, and they are what keeps layout
+ * shift at zero - the browser reserves the right box before the image
+ * arrives. They are recorded when a photograph is uploaded rather than
+ * typed, because a number that disagrees with the file is worse than
+ * no number at all.
+ *
+ * productSlug may be empty, meaning the plate links nowhere.
+ */
+export type LookbookPlate = {
+  id: string;
+  title: string;
+  caption: string;
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+  productSlug: string;
+};
+
+/** One tile in the Instagram strip. href empty means it links nowhere. */
+export type InstagramTile = {
+  src: string;
+  alt: string;
+  href: string;
+};
+
+export type LookbookContent = {
+  season: string;
+  title: string;
+  coverSrc: string;
+  coverAlt: string;
+  standfirst: string;
+  credits: string[];
+  looks: LookbookPlate[];
+  instagram: InstagramTile[];
+};
+
 export type AboutContent = {
   eyebrow: string;
   title: string;
@@ -111,6 +156,7 @@ export type SiteSettings = {
   gstin: string;
   about: AboutContent;
   home: HomeContent;
+  lookbook: LookbookContent;
 };
 
 /** Used whenever the database has nothing to say. */
@@ -141,6 +187,22 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   home: {
     ...site.home,
     storyParagraphs: [...site.home.storyParagraphs],
+  },
+  /* Taken from src/data/lookbook.ts rather than copied into
+   * site.ts. That file is to the lookbook what products.ts is to the
+   * catalogue: the starting set, not the live one. */
+  lookbook: {
+    ...lookbookIntro,
+    credits: [...lookbookIntro.credits],
+    looks: defaultLooks.map((look) => ({
+      ...look,
+      productSlug: look.productSlug ?? '',
+    })),
+    instagram: instagramPosts.map((post) => ({
+      src: post.src,
+      alt: post.alt,
+      href: post.href ?? '',
+    })),
   },
 };
 

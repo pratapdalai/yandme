@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { EditorialHeading } from '@/components/ui/EditorialHeading';
 import { Reveal } from '@/components/ui/Reveal';
 import { Section } from '@/components/ui/Section';
-import { looks } from '@/data/lookbook';
+import { getSettings } from '@/lib/settings';
 
 /* ==================================================================
  *  Lookbook teaser
@@ -14,8 +14,9 @@ import { looks } from '@/data/lookbook';
  *  the row reads as a spread rather than a carousel of thumbnails.
  * ================================================================== */
 
-export function LookbookTeaser() {
-  const selection = looks.slice(0, 3);
+export async function LookbookTeaser() {
+  const { lookbook } = await getSettings();
+  const selection = lookbook.looks.slice(0, 3);
   if (selection.length < 3) return null;
 
   return (
@@ -24,8 +25,8 @@ export function LookbookTeaser() {
         <EditorialHeading
           eyebrow="Lookbook"
           eyebrowRules
-          title="Volume I —"
-          accent="Quiet Light"
+          title={`${lookbook.season} —`}
+          accent={lookbook.title}
         />
 
         {/* A swipe row on a phone, the staggered grid from 640px up.

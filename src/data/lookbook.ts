@@ -28,6 +28,8 @@ export type Look = {
 export const lookbookIntro = {
   season: 'Volume I',
   title: 'Quiet Light',
+  coverSrc: '/images/lookbook/cover.png',
+  coverAlt: 'You & Me Volume I, photographed in Bhubaneswar',
   standfirst:
     'Photographed over two mornings in an empty apartment in Bhubaneswar, with nothing but shutters and the sun. Linen, chanderi and silk organza, worn the way they are meant to be worn — unstyled, lived in, a little creased.',
   credits: [

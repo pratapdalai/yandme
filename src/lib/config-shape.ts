@@ -34,6 +34,27 @@
  * the page around it, and adding a field to a shape does not discard
  * what someone already wrote into the fields beside it.
  */
+/**
+ * The same shape, emptied: strings blank, numbers zero, lists empty.
+ *
+ * Used as the template for items in a list, so an item keeps the
+ * shape of the default without inheriting its words.
+ */
+function blankLike<T>(template: T): T {
+  if (typeof template === 'string') return '' as T;
+  if (typeof template === 'number') return 0 as T;
+  if (typeof template === 'boolean') return false as T;
+  if (Array.isArray(template)) return [] as T;
+  if (template !== null && typeof template === 'object') {
+    const out: Record<string, unknown> = {};
+    for (const [key, inner] of Object.entries(template)) {
+      out[key] = blankLike(inner);
+    }
+    return out as T;
+  }
+  return template;
+}
+
 export function reconcile<T>(fallback: T, value: unknown): T {
   if (typeof fallback === 'string') {
     return (typeof value === 'string' && value.trim() ? value : fallback) as T;
@@ -57,7 +78,17 @@ export function reconcile<T>(fallback: T, value: unknown): T {
     /* An empty default gives nothing to check items against, so the
      * stored list is taken as it stands. */
     if (template === undefined) return value as T;
-    return value.map((item) => reconcile(template, item)) as T;
+
+    /* Items are reconciled against the first default's SHAPE, with
+     * its content emptied out. Using the first item's values as the
+     * fallback for every other item is quietly wrong: a lookbook
+     * plate saved with no product link would inherit plate one's
+     * link and send customers to the wrong dress, and a plate missing
+     * its title would display plate one's title. An item in a list
+     * has no business borrowing another item's content - the shape is
+     * all the template is for. */
+    const shape = blankLike(template);
+    return value.map((item) => reconcile(shape, item)) as T;
   }
 
   if (fallback !== null && typeof fallback === 'object') {

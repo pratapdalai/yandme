@@ -24,6 +24,8 @@ export function ImageField({
   maxBytes,
   /** 3/4 for a portrait, 16/9 for a band. Only affects the preview. */
   ratio = '3 / 4',
+  initialWidth,
+  initialHeight,
 }: {
   slot: string;
   label: string;
@@ -31,8 +33,17 @@ export function ImageField({
   initialSrc: string;
   maxBytes: number;
   ratio?: string;
+  /* Supplied where the page reserves the image's box to keep layout
+   * shift at zero. The fields are hidden and rewritten on upload, so
+   * the numbers always describe the file that is actually there. */
+  initialWidth?: number;
+  initialHeight?: number;
 }) {
   const [src, setSrc] = useState(initialSrc);
+  const [size, setSize] = useState({
+    width: initialWidth ?? 0,
+    height: initialHeight ?? 0,
+  });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -72,6 +83,9 @@ export function ImageField({
       if (result.error) setError(result.error);
       else if (result.url) {
         setSrc(result.url);
+        if (result.width && result.height) {
+          setSize({ width: result.width, height: result.height });
+        }
         if (fileRef.current) fileRef.current.value = '';
       }
     } catch {
@@ -106,6 +120,13 @@ export function ImageField({
           aria-label={`${label} image path`}
           className="field text-[0.75rem]"
         />
+
+        {initialWidth !== undefined && (
+          <>
+            <input type="hidden" name={`${slot}Width`} value={size.width} />
+            <input type="hidden" name={`${slot}Height`} value={size.height} />
+          </>
+        )}
 
         {!valid && (
           <p role="alert" className="text-[0.75rem] text-maroon">

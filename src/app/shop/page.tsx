@@ -12,6 +12,7 @@ import {
   getProducts,
 } from '@/db/queries/catalogue';
 import { breadcrumbJsonLd, itemListJsonLd } from '@/lib/seo';
+import { getSettings } from '@/lib/settings';
 
 export const metadata: Metadata = {
   title: 'Shop all pieces',
@@ -31,12 +32,14 @@ export const metadata: Metadata = {
 export const revalidate = 300;
 
 export default async function ShopPage() {
-  const [products, categories, availableSizes, featured] = await Promise.all([
-    getProducts(),
-    getCategories(),
-    getAvailableSizes(),
-    getFeaturedProducts(8),
-  ]);
+  const [products, categories, availableSizes, featured, { lookbook }] =
+    await Promise.all([
+      getProducts(),
+      getCategories(),
+      getAvailableSizes(),
+      getFeaturedProducts(8),
+      getSettings(),
+    ]);
 
   return (
     <>
@@ -57,6 +60,10 @@ export default async function ShopPage() {
           categories={categories}
           availableSizes={availableSizes}
           alsoLike={featured}
+          /* The lookbook is edited in the admin now, and ShopBrowser
+             is a client component, so the plate is handed over
+             rather than imported. */
+          breakLook={lookbook.looks[1] ?? lookbook.looks[0] ?? null}
         />
       </Suspense>
 

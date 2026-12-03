@@ -5,7 +5,7 @@ import { EditorialHeading } from '@/components/ui/EditorialHeading';
 import { Section } from '@/components/ui/Section';
 import { Reveal } from '@/components/ui/Reveal';
 import { site } from '@/config/site';
-import { instagramPosts } from '@/data/lookbook';
+import { getSettings } from '@/lib/settings';
 
 /* Cream, not emerald.
  *
@@ -19,7 +19,9 @@ import { instagramPosts } from '@/data/lookbook';
  * all read --surface-* from the Section rather than naming a colour,
  * so the gold that was right on emerald becomes sienna on cream by
  * itself. That is the whole reason those variables exist. */
-export function InstagramSection() {
+export async function InstagramSection() {
+  const { lookbook } = await getSettings();
+
   return (
     <Section tone="light" className="py-14 lg:py-20">
       <div className="shell">
@@ -45,10 +47,10 @@ export function InstagramSection() {
       {/* Matches .shell's max width and gutters. */}
       <Reveal className="mx-auto mt-10 w-full max-w-[var(--shell-max)] lg:mt-14">
         <ul className="rail gap-2 lg:grid lg:grid-cols-6 lg:gap-3 lg:overflow-visible">
-          {instagramPosts.map((post) => (
+          {lookbook.instagram.map((post) => (
             <li key={post.src} className="w-[42vw] sm:w-[28vw] lg:w-auto">
               <a
-                href={post.href ?? site.instagram.url}
+                href={post.href || site.instagram.url}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="group block"

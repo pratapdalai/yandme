@@ -23,6 +23,11 @@ const EDITABLE_PAGES = [
     title: 'The story page',
     note: 'Every word and both photographs on /about',
   },
+  {
+    href: '/admin/settings/lookbook',
+    title: 'The lookbook',
+    note: 'Plates, captions, and the Instagram strip',
+  },
 ] as const;
 
 export default async function AdminSettings() {

@@ -114,6 +114,7 @@ export default async function CollectionPage({
                suggest. */
             alsoLike={featured}
             lockedCategory={category.id}
+            breakLook={settings.lookbook.looks[1] ?? settings.lookbook.looks[0] ?? null}
           />
         </Suspense>
       )}

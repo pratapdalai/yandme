@@ -8,30 +8,46 @@ import { Reveal } from '@/components/ui/Reveal';
 import { Section } from '@/components/ui/Section';
 import { ArrowRightIcon } from '@/components/ui/Icons';
 import { site } from '@/config/site';
-import { looks, lookbookIntro } from '@/data/lookbook';
 import { breadcrumbJsonLd } from '@/lib/seo';
+import { getSettings } from '@/lib/settings';
 
-export const metadata: Metadata = {
-  title: `Lookbook — ${lookbookIntro.title}`,
-  description: lookbookIntro.standfirst,
-  alternates: { canonical: '/lookbook' },
-  openGraph: {
-    title: `Lookbook: ${lookbookIntro.title} — ${site.name}`,
-    description: lookbookIntro.standfirst,
-    url: '/lookbook',
-    images: [
-      {
-        url: looks[0]?.src ?? '/images/og/og-default.png',
-        width: 2000,
-        height: 1250,
-        alt: looks[0]?.alt ?? lookbookIntro.title,
-      },
-    ],
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { lookbook, brandName } = await getSettings();
+  const first = lookbook.looks[0];
 
-export default function LookbookPage() {
-  const [cover, ...plates] = looks;
+  return {
+    title: `Lookbook — ${lookbook.title}`,
+    description: lookbook.standfirst,
+    alternates: { canonical: '/lookbook' },
+    openGraph: {
+      title: `Lookbook: ${lookbook.title} — ${brandName}`,
+      description: lookbook.standfirst,
+      url: '/lookbook',
+      images: [
+        {
+          url: first?.src ?? '/images/og/og-default.png',
+          width: first?.width ?? 2000,
+          height: first?.height ?? 1250,
+          alt: first?.alt ?? lookbook.title,
+        },
+      ],
+    },
+  };
+}
+
+export default async function LookbookPage() {
+  const { lookbook } = await getSettings();
+  const lookbookIntro = lookbook;
+  /* Every plate, including the first.
+   *
+   * This used to destructure `[cover, ...plates]` and pass only the
+   * rest to the grid, left over from when the page opened on the
+   * first plate. The cover is its own photograph now - coverSrc
+   * above - so the first plate was being dropped and the page showed
+   * nine of ten. Harmless while this list lived in a file only a
+   * developer edited; a trap once someone can add a plate in the
+   * admin, save, and not find it on the page. */
+  const plates = lookbook.looks;
 
   return (
     <>
@@ -49,8 +65,8 @@ export default function LookbookPage() {
         <Section tone="dark" as="div" className="relative">
           <div className="relative h-[58svh] max-h-[560px] min-h-[320px] w-full overflow-hidden">
             <Image
-              src="/images/lookbook/cover.png"
-              alt="You & Me Volume I, photographed in Bhubaneswar"
+              src={lookbook.coverSrc}
+              alt={lookbook.coverAlt}
               fill
               sizes="100vw"
               loading="eager"

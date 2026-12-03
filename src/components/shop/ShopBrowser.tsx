@@ -22,12 +22,12 @@ import {
   FilterIcon,
   PlusMinusIcon,
 } from '@/components/ui/Icons';
-import { looks } from '@/data/lookbook';
 import type {
   CategoryView,
   ProductView,
   Size,
 } from '@/db/queries/catalogue';
+import type { LookbookPlate as Look } from '@/lib/settings';
 
 /* ------------------------------------------------------------------ */
 /*  Price bands - easier to tap than a slider, and clearer to read     */
@@ -51,9 +51,6 @@ const SORTS = [
 ] as const;
 
 type SortId = (typeof SORTS)[number]['id'];
-
-/** The plate used by the mid-grid editorial break. */
-const breakLook = looks[1] ?? looks[0];
 
 /**
  * Where to drop the lookbook tile so it does not break a row.
@@ -252,6 +249,15 @@ type ShopBrowserProps = {
   alsoLike?: ProductView[];
   /** Set on /collections/<id> - hides the category filter. */
   lockedCategory?: string;
+  /**
+   * The plate used by the mid-grid editorial break.
+   *
+   * Passed in for the same reason the categories are: this is a
+   * client component, and the lookbook is now edited in the admin
+   * rather than imported from a file. A page that does not supply one
+   * simply has no break tile.
+   */
+  breakLook?: Look | null;
 };
 
 function parseList(value: string | null): string[] {
@@ -264,6 +270,7 @@ export function ShopBrowser({
   availableSizes,
   alsoLike: alsoLikePool,
   lockedCategory,
+  breakLook,
 }: ShopBrowserProps) {
   const router = useRouter();
   const pathname = usePathname();

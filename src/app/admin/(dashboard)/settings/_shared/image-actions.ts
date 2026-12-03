@@ -24,6 +24,12 @@ export type SettingsImageState = {
   url?: string;
   /** Echoed back so a form with several fields knows which replied. */
   slot?: string;
+  /* The stored file's own dimensions, AFTER the resize. A page that
+   * reserves the right box before an image arrives keeps layout
+   * shift at zero, and it can only do that if the numbers match the
+   * file - which is why they are reported here rather than typed. */
+  width?: number;
+  height?: number;
 };
 
 export async function uploadSettingsImage(
@@ -49,7 +55,12 @@ export async function uploadSettingsImage(
      * EXIF a phone writes - including where it was taken - and
      * resizes it. The filename is random, never the uploader's. */
     const stored = await storeImage(file);
-    return { url: stored.url, slot };
+    return {
+      url: stored.url,
+      slot,
+      width: stored.width,
+      height: stored.height,
+    };
   } catch (error) {
     console.error('[settings] image upload failed', error);
     return {
