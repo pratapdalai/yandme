@@ -1,8 +1,9 @@
 import { NextResponse } from 'next/server';
-import { eq } from 'drizzle-orm';
 
-import { db } from '@/db/client';
-import { orderEvents, orders } from '@/db/schema';
+import {
+  recordPaymentFailure,
+  settleOrderPayment,
+} from '@/lib/order-payment';
 import { getPaymentSecrets } from '@/lib/payments';
 import { verifyWebhookSignature, type RazorpayPayment } from '@/lib/razorpay';
 
@@ -14,13 +15,13 @@ export const dynamic = 'force-dynamic';
  *  ------------------------------------------------------------------
  *  Razorpay telling us what happened to a payment.
  *
- *  THIS IS THE ONE THAT MATTERS. The browser callback after checkout
- *  is a courtesy: a customer who pays and then closes the tab, loses
- *  signal in a lift, or gets a bank page that redirects badly never
- *  sends it. Without this route their money is taken and the order sits
- *  `pending` forever, and the first you hear of it is an angry message.
- *  A webhook arrives server to server and Razorpay retries it, so it is
- *  what actually settles an order.
+ *  THIS IS THE ONE THAT MATTERS. The browser coming back from the
+ *  hosted page is a courtesy: a customer who pays and then closes the
+ *  tab, loses signal in a lift, or gets a bank page that redirects
+ *  badly never returns. Without this route their money is taken and
+ *  the order sits `pending` forever, and the first you hear of it is
+ *  an angry message. A webhook arrives server to server and Razorpay
+ *  retries it, so it is what actually settles an order.
  *
  *  Three properties this route has to have:
  *
@@ -29,29 +30,40 @@ export const dynamic = 'force-dynamic';
  *     or wrongly signed request is refused without touching the
  *     database.
  *
- *  2. IDEMPOTENT. Razorpay retries until it gets a 2xx, and will
- *     happily deliver the same event twice. Marking an already-paid
- *     order paid again must be a no-op, not a second event row or a
- *     doubled total.
+ *  2. IDEMPOTENT. Razorpay retries until it gets a 2xx and will
+ *     happily deliver the same event twice. settleOrderPayment() is
+ *     written for that; this route adds no state of its own.
  *
  *  3. HONEST ABOUT STATUS CODES. A 2xx tells Razorpay to stop
- *     retrying. So a transient failure on our side must NOT return
- *     2xx - we want that retry. But a request we understand and have
- *     decided to ignore must return 2xx, or Razorpay retries it for
- *     days. The two are deliberately different below.
+ *     retrying. A transient failure on our side must NOT return 2xx -
+ *     we want that retry. But an event we understand and have decided
+ *     to ignore must return 2xx, or it is retried for days. The two
+ *     are deliberately different below.
+ *
+ *  Both shapes are handled. `payment_link.paid` is what the redirect
+ *  flow produces; `payment.*` is what the in-page modal would produce
+ *  if the policy is ever opened up for it, and costs four lines to
+ *  support now rather than a rediscovery later.
  * ================================================================== */
 
-/** The events worth acting on. Anything else is acknowledged and dropped. */
-const HANDLED = new Set([
-  'payment.captured',
-  'payment.authorized',
-  'payment.failed',
-]);
+type LinkEntity = {
+  id?: string;
+  reference_id?: string | null;
+  status?: string;
+  amount_paid?: number;
+  amount?: number;
+};
 
 type WebhookBody = {
   event?: string;
-  payload?: { payment?: { entity?: RazorpayPayment } };
+  payload?: {
+    payment?: { entity?: RazorpayPayment };
+    payment_link?: { entity?: LinkEntity };
+  };
 };
+
+const ack = (detail: Record<string, unknown>) =>
+  NextResponse.json({ ok: true, ...detail });
 
 export async function POST(request: Request) {
   const secrets = await getPaymentSecrets();
@@ -62,10 +74,7 @@ export async function POST(request: Request) {
      * keep retrying while it is fixed rather than silently discard
      * real payments. */
     console.error('[razorpay] webhook received but no webhook secret is set');
-    return NextResponse.json(
-      { error: 'webhook not configured' },
-      { status: 503 },
-    );
+    return NextResponse.json({ error: 'webhook not configured' }, { status: 503 });
   }
 
   /* The RAW bytes, before any parsing. The signature is over exactly
@@ -84,112 +93,62 @@ export async function POST(request: Request) {
   try {
     body = JSON.parse(raw) as WebhookBody;
   } catch {
-    /* Signed by us but not JSON. That cannot be retried into working,
-     * so acknowledge it rather than invite days of retries. */
-    return NextResponse.json({ ok: true, ignored: 'unparseable' });
+    /* Signed by us but not JSON. No retry will make that work. */
+    return ack({ ignored: 'unparseable' });
   }
 
   const event = body.event ?? '';
   const payment = body.payload?.payment?.entity;
+  const link = body.payload?.payment_link?.entity;
 
-  if (!HANDLED.has(event) || !payment?.order_id) {
-    /* Understood and deliberately ignored - refunds, settlements,
-     * subscription events. 2xx so Razorpay stops. */
-    return NextResponse.json({ ok: true, ignored: event || 'unknown' });
+  try {
+    /* ---- the redirect flow's success event -------------------- */
+
+    if (event === 'payment_link.paid' && link?.id) {
+      const outcome = await settleOrderPayment({
+        gatewayOrderId: link.id,
+        orderNumber: link.reference_id ?? null,
+        paymentId: payment?.id ?? link.id,
+        amountPaise: link.amount_paid ?? link.amount ?? payment?.amount ?? 0,
+        method: payment?.method ?? null,
+        actor: 'razorpay-webhook',
+      });
+      return ack({ event, outcome: outcome.result });
+    }
+
+    /* ---- the modal flow's events ------------------------------ */
+
+    if (event === 'payment.captured' || event === 'payment.authorized') {
+      if (!payment?.order_id) return ack({ ignored: 'no order id' });
+      const outcome = await settleOrderPayment({
+        gatewayOrderId: payment.order_id,
+        paymentId: payment.id,
+        amountPaise: payment.amount,
+        method: payment.method,
+        authorizedOnly: event === 'payment.authorized',
+        actor: 'razorpay-webhook',
+      });
+      return ack({ event, outcome: outcome.result });
+    }
+
+    if (event === 'payment.failed') {
+      await recordPaymentFailure({
+        gatewayOrderId: payment?.order_id ?? null,
+        orderNumber: link?.reference_id ?? null,
+        paymentId: payment?.id ?? 'unknown',
+        reason: payment?.error_description ?? 'no reason given',
+        actor: 'razorpay-webhook',
+      });
+      return ack({ event, recorded: 'failed' });
+    }
+  } catch (error) {
+    /* A database blip, not a bad request. 500 so Razorpay retries -
+     * returning 2xx here would throw away a real payment. */
+    console.error(`[razorpay] webhook ${event} failed`, error);
+    return NextResponse.json({ error: 'could not process' }, { status: 500 });
   }
 
-  /* ---- find our order ------------------------------------------- */
-
-  const found = await db
-    .select({
-      id: orders.id,
-      orderNumber: orders.orderNumber,
-      financialStatus: orders.financialStatus,
-      totalPaise: orders.totalPaise,
-    })
-    .from(orders)
-    .where(eq(orders.gatewayOrderId, payment.order_id))
-    .limit(1);
-
-  const order = found[0];
-
-  if (!order) {
-    /* Not ours. This happens legitimately while test and live keys
-     * point at the same webhook URL, so it is not an error - but it is
-     * acknowledged, because retrying will never make it ours. */
-    console.warn(
-      `[razorpay] ${event} for unknown gateway order ${payment.order_id}`,
-    );
-    return NextResponse.json({ ok: true, ignored: 'unknown order' });
-  }
-
-  /* ---- failure -------------------------------------------------- */
-
-  if (event === 'payment.failed') {
-    /* Deliberately does NOT touch financialStatus. A failed attempt
-     * leaves the order payable: the customer may well try again with
-     * another card, and marking it failed would strand an order they
-     * are about to pay for. It is recorded so support can see what
-     * happened. */
-    await db.insert(orderEvents).values({
-      orderId: order.id,
-      type: 'payment_failed',
-      toValue: payment.status,
-      message: `Razorpay ${payment.id}: ${payment.error_description ?? 'no reason given'}`,
-      actor: 'razorpay',
-      createdAt: new Date(),
-    });
-    return NextResponse.json({ ok: true, recorded: 'failed' });
-  }
-
-  /* ---- success -------------------------------------------------- */
-
-  /* Idempotency. A repeat delivery of an event we have already acted
-   * on stops here, before any write. */
-  if (order.financialStatus === 'paid') {
-    return NextResponse.json({ ok: true, already: 'paid' });
-  }
-
-  /* Trust the amount Razorpay reports over anything a browser said,
-   * and check it against what we asked for. A short payment is a real
-   * possibility with some methods and must not read as settled. */
-  const expected = order.totalPaise;
-  const received = payment.amount;
-
-  const status =
-    event === 'payment.authorized'
-      ? 'authorized'
-      : received >= expected
-        ? 'paid'
-        : 'partially_paid';
-
-  const now = new Date();
-
-  await db
-    .update(orders)
-    .set({
-      financialStatus: status,
-      paymentGateway: 'razorpay',
-      gatewayPaymentId: payment.id,
-      totalPaidPaise: received,
-      ...(status === 'paid' ? { paidAt: now } : {}),
-      updatedAt: now,
-    })
-    .where(eq(orders.id, order.id));
-
-  await db.insert(orderEvents).values({
-    orderId: order.id,
-    type: 'payment_' + status,
-    fromValue: order.financialStatus,
-    toValue: status,
-    message:
-      `Razorpay ${payment.id} via ${payment.method ?? 'unknown'}` +
-      (received === expected
-        ? ''
-        : ` — expected ${expected} paise, received ${received}`),
-    actor: 'razorpay',
-    createdAt: now,
-  });
-
-  return NextResponse.json({ ok: true, status });
+  /* Understood and deliberately ignored: refunds, settlements,
+   * subscription events. 2xx so Razorpay stops asking. */
+  return ack({ ignored: event || 'unknown' });
 }

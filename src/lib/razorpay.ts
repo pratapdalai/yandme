@@ -138,6 +138,84 @@ export async function createRazorpayOrder(
 }
 
 /* ------------------------------------------------------------------ */
+/*  1b. Create a payment link (the redirect flow)                     */
+/* ------------------------------------------------------------------ */
+
+export type RazorpayPaymentLink = {
+  id: string;
+  short_url: string;
+  status: 'created' | 'partially_paid' | 'expired' | 'cancelled' | 'paid';
+  reference_id: string | null;
+};
+
+/**
+ * A hosted page to send the customer to.
+ *
+ * This is the redirect flow rather than the in-page modal, and the
+ * reason is the Content Security Policy. The modal needs a script from
+ * Razorpay's CDN, an iframe to their domain and cross-origin XHR;
+ * this site's policy allows none of the three, and opening them up
+ * would end the property that makes a strict policy affordable here -
+ * that there is no third-party script on any page. A top-level
+ * navigation needs nothing relaxed.
+ *
+ * `reference_id` is our order number, which is how the webhook finds
+ * the order again without us having to trust anything in a query
+ * string.
+ */
+export async function createRazorpayPaymentLink(
+  credentials: Credentials,
+  input: {
+    amountPaise: number;
+    /** Our order number. Razorpay requires this to be unique. */
+    referenceId: string;
+    description: string;
+    callbackUrl: string;
+    customer?: { name?: string; contact?: string; email?: string };
+  },
+): Promise<RazorpayPaymentLink> {
+  if (!Number.isInteger(input.amountPaise) || input.amountPaise < 100) {
+    throw new Error(
+      `razorpay: amount must be an integer of at least 100 paise, got ${input.amountPaise}`,
+    );
+  }
+
+  const response = await fetch(`${API}/payment_links`, {
+    method: 'POST',
+    headers: {
+      Authorization: authHeader(credentials),
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      amount: input.amountPaise,
+      currency: 'INR',
+      /* A part payment would leave an order neither paid nor unpaid,
+       * and nothing downstream is built to handle that. */
+      accept_partial: false,
+      reference_id: input.referenceId,
+      description: input.description.slice(0, 2048),
+      ...(input.customer ? { customer: input.customer } : {}),
+      /* We message our own customers. Razorpay sending its own SMS
+       * and email about a link would be a surprise from a name they
+       * did not buy from. */
+      notify: { sms: false, email: false },
+      reminder_enable: false,
+      callback_url: input.callbackUrl,
+      callback_method: 'get',
+    }),
+    signal: AbortSignal.timeout(15_000),
+  });
+
+  if (!response.ok) {
+    throw new Error(
+      `razorpay: create payment link failed ${await describeFailure(response)}`,
+    );
+  }
+
+  return (await response.json()) as RazorpayPaymentLink;
+}
+
+/* ------------------------------------------------------------------ */
 /*  2. Verify a checkout callback                                     */
 /* ------------------------------------------------------------------ */
 
@@ -169,6 +247,38 @@ export function verifyPaymentSignature(
   const expected = crypto
     .createHmac('sha256', keySecret)
     .update(`${input.orderId}|${input.paymentId}`)
+    .digest('hex');
+
+  return sameDigest(expected, input.signature);
+}
+
+/**
+ * Prove a payment-link return came from Razorpay.
+ *
+ * A different signed string from the one above, and the difference is
+ * easy to get wrong because both are HMAC-SHA256 under the key secret:
+ * a payment link signs four fields, not two. Using the wrong verifier
+ * fails closed - it just never matches - so this is a correctness bug
+ * rather than a security hole, but it is the kind that looks like
+ * "Razorpay is broken" for an afternoon.
+ */
+export function verifyPaymentLinkSignature(
+  keySecret: string,
+  input: {
+    paymentLinkId: string;
+    referenceId: string;
+    status: string;
+    paymentId: string;
+    signature: string;
+  },
+): boolean {
+  if (!input.paymentLinkId || !input.signature) return false;
+
+  const expected = crypto
+    .createHmac('sha256', keySecret)
+    .update(
+      `${input.paymentLinkId}|${input.referenceId}|${input.status}|${input.paymentId}`,
+    )
     .digest('hex');
 
   return sameDigest(expected, input.signature);

@@ -23,6 +23,8 @@ import { site } from '@/config/site';
 import { RECENT_ORDERS_COOKIE } from '@/lib/order-cookies';
 import { calculateTotals, getCart } from '@/lib/cart';
 import { runMaintenanceQuietly } from '@/lib/maintenance';
+import { getPaymentSecrets } from '@/lib/payments';
+import { createRazorpayPaymentLink } from '@/lib/razorpay';
 import { LIMITS, check, clientIp } from '@/lib/rate-limit';
 import { buildTaxLines, isIntraState } from '@/lib/tax';
 import {
@@ -381,5 +383,66 @@ export async function placeOrder(
     }
   }
 
-  redirect(`/order/${orderNumber}`);
+  /* ---- hand over to the gateway, if there is one ------------------
+   *
+   * Everything above has already happened: the order exists, the
+   * stock is held, the bag is emptied. That ordering is deliberate.
+   * A gateway that is slow, misconfigured or down must not be able to
+   * cost someone their purchase - so if anything below fails we fall
+   * through to the order page, where payment can be arranged over
+   * WhatsApp exactly as it is today.
+   *
+   * With Razorpay disabled, which is how it ships, this block does
+   * nothing at all and checkout behaves byte for byte as it did
+   * before. The `enabled` flag in the admin is the only switch.
+   *
+   * A hosted page rather than an in-page modal: the modal needs a
+   * third-party script, an iframe and cross-origin XHR, and this
+   * site's Content Security Policy allows none of the three. See the
+   * note in src/lib/razorpay.ts. */
+  let payUrl: string | null = null;
+
+  try {
+    const secrets = await getPaymentSecrets();
+
+    if (secrets.enabled && secrets.keyId && secrets.keySecret) {
+      const link = await createRazorpayPaymentLink(
+        { keyId: secrets.keyId, keySecret: secrets.keySecret },
+        {
+          amountPaise: totals.totalPaise,
+          referenceId: orderNumber,
+          description: `Order ${orderNumber} · ${site.name}`,
+          callbackUrl: `${site.url}/api/razorpay/return?order=${encodeURIComponent(orderNumber)}`,
+          /* Prefills the payment page. `notify` is off in the client,
+           * so Razorpay will not message them on our behalf. */
+          customer: {
+            name: fullName,
+            contact: phone,
+            ...(emailRaw ? { email: emailRaw } : {}),
+          },
+        },
+      );
+
+      /* Stored before the redirect, because the webhook may arrive
+       * before the customer's browser comes back - and it finds the
+       * order by this id. */
+      await db
+        .update(orders)
+        .set({
+          paymentGateway: 'razorpay',
+          gatewayOrderId: link.id,
+          updatedAt: new Date(),
+        })
+        .where(eq(orders.orderNumber, orderNumber));
+
+      payUrl = link.short_url;
+    }
+  } catch (error) {
+    /* Logged, not surfaced. The order stands. */
+    console.error('[checkout] could not create a payment link', error);
+  }
+
+  /* Outside the try: redirect() signals by throwing, so calling it in
+   * there would be caught by our own handler and swallowed. */
+  redirect(payUrl ?? `/order/${orderNumber}`);
 }
