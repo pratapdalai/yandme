@@ -225,6 +225,28 @@ export const orders = mysqlTable(
     shippingAddress: json('shipping_address'),
     billingAddress: json('billing_address'),
 
+    /* ---- payment gateway -------------------------------------------
+     *
+     * Null on every order taken over WhatsApp, which is still most of
+     * them: these are set only when a gateway was actually used, so a
+     * null here means "no gateway", not "lost the reference".
+     *
+     * gatewayOrderId is indexed because the reverse lookup is the
+     * whole job of a webhook. Razorpay tells us a payment succeeded
+     * and names its own order id; without an index on that we would be
+     * scanning the orders table on every callback, and the only
+     * alternative - asking Razorpay to hand our receipt back on each
+     * event - is a second network call during the one moment that
+     * must not be slow or flaky.
+     *
+     * Both are varchar rather than int: they are someone else's
+     * identifiers and their format is theirs to change. */
+    paymentGateway: varchar('payment_gateway', { length: 20 }),
+    gatewayOrderId: varchar('gateway_order_id', { length: 64 }),
+    gatewayPaymentId: varchar('gateway_payment_id', { length: 64 }),
+    /** When the money actually arrived, not when the order was cut. */
+    paidAt: datetime('paid_at', { mode: 'date' }),
+
     customerNote: text('customer_note'),
     internalNote: text('internal_note'),
     cancelReason: varchar('cancel_reason', { length: 120 }),
@@ -246,6 +268,9 @@ export const orders = mysqlTable(
     index('orders_financial_idx').on(table.financialStatus),
     index('orders_customer_idx').on(table.customerId),
     index('orders_phone_idx').on(table.phone),
+    /* The webhook's lookup: Razorpay names its own order id and we
+     * have to find ours from it, on every payment event. */
+    index('orders_gateway_order_idx').on(table.gatewayOrderId),
   ],
 );
 
