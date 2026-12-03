@@ -48,6 +48,16 @@ import { site } from '@/config/site';
  * at 320px and check document.scrollWidth, not just that it looks
  * right. It looked right at 7px of overflow too.
  *
+ * THE HAIRLINE RULE sits under the mark at 72% of its width, and the
+ * 0.38em above it is measured rather than chosen. The row is set
+ * leading-none, so its box is one em tall while the ampersand inside it
+ * is 1.55em and hangs well below that box: the rule is pushed down by
+ * the ampersand's descender, not by the letters. Too tight and the
+ * tail rests on the line; too loose and the rule stops belonging to
+ * the wordmark and starts looking like a second header border. 0.38em
+ * clears the tail by 5-6px at every width and still reads as part of
+ * the mark. It is aria-hidden - it says nothing the name does not.
+ *
  * The capitals come from `uppercase`, not from the stored name, so the
  * mark reads YOU & ME while every sentence on the site reads You & Me.
  * They were the same string until the rename, when "Y & ME" was both
@@ -81,18 +91,29 @@ export function Logo({
 
   const mark = (
     <span
-      className={`font-display whitespace-nowrap text-[1.0625rem] uppercase leading-none tracking-[0.06em] [font-weight:350] min-[380px]:text-[1.1875rem] min-[380px]:tracking-[0.16em] sm:text-[1.375rem] sm:tracking-[0.24em] lg:text-[1.65rem] lg:tracking-[0.32em] ${className}`}
+      className={`font-display inline-flex flex-col items-center text-[1.0625rem] uppercase leading-none tracking-[0.06em] [font-weight:350] min-[380px]:text-[1.1875rem] min-[380px]:tracking-[0.16em] sm:text-[1.375rem] sm:tracking-[0.24em] lg:text-[1.65rem] lg:tracking-[0.32em] ${className}`}
     >
-      {parts.map((part, index) => (
-        <span key={index}>
-          {index > 0 && (
-            <em className="surface-accent ml-[0.05em] mr-[0.01em] text-[1.3em] italic min-[380px]:text-[1.55em] tracking-[0em] [font-weight:400] [vertical-align:-0.1em]">
-              &amp;
-            </em>
-          )}
-          {part}
-        </span>
-      ))}
+      {/* The trailing negative margin cancels the letter-space that
+          hangs off the final E. Without it the box is a whole tracking
+          step wider than the ink on the right only, which pushes the
+          mark off-centre in the header and would hang the rule below
+          to the left of the letters it belongs to. */}
+      <span className="-mr-[0.06em] whitespace-nowrap min-[380px]:-mr-[0.16em] sm:-mr-[0.24em] lg:-mr-[0.32em]">
+        {parts.map((part, index) => (
+          <span key={index}>
+            {index > 0 && (
+              <em className="surface-accent ml-[0.05em] mr-[0.01em] text-[1.3em] italic min-[380px]:text-[1.55em] tracking-[0em] [font-weight:400] [vertical-align:-0.1em]">
+                &amp;
+              </em>
+            )}
+            {part}
+          </span>
+        ))}
+      </span>
+      <span
+        aria-hidden="true"
+        className="surface-accent mt-[0.38em] block h-px w-[72%] bg-current opacity-50"
+      />
     </span>
   );
 
