@@ -9,7 +9,9 @@ import {
   productVariants,
   products,
 } from '@/db/schema';
+import { getSessionUser } from '@/lib/admin-session';
 import { formatPrice } from '@/lib/format';
+import { can } from '@/lib/permissions';
 
 export const metadata = { title: 'Products' };
 
@@ -20,6 +22,9 @@ const STATUS_STYLE: Record<string, string> = {
 };
 
 export default async function AdminProducts() {
+  const user = await getSessionUser();
+  const mayCreate = can(user, 'product:create');
+
   const rows = await db
     .select({
       id: products.id,
@@ -62,6 +67,13 @@ export default async function AdminProducts() {
             shop within a few seconds.
           </p>
         </div>
+        {/* Hidden from staff, and refused for them in the action too -
+         * this is the presentation half of that decision. */}
+        {mayCreate && (
+          <Link href="/admin/products/new" className="btn btn-solid">
+            Add a piece
+          </Link>
+        )}
       </div>
 
       <div className="mt-8 overflow-x-auto no-scrollbar">

@@ -16,7 +16,7 @@ import type { SessionUser } from '@/lib/admin-session';
  *             enquiries.
  *    owner  - everything staff can do, plus the decisions that cost
  *             money or change who has access: prices, publishing,
- *             cancelling orders, and the team itself.
+ *             adding pieces, cancelling orders, and the team itself.
  * ================================================================== */
 
 export const PERMISSIONS = [
@@ -25,6 +25,11 @@ export const PERMISSIONS = [
   'product:stock',
   'product:price',
   'product:publish',
+  /* Creating a piece sets its price and its GST rate, and those are
+   * snapshotted onto every order line it ever appears on. That makes
+   * it an owner's decision even though a new piece starts as a draft
+   * nobody can buy. */
+  'product:create',
   'product:images',
   'enquiry:handle',
   'team:manage',
