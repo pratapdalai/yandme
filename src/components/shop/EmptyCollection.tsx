@@ -63,7 +63,7 @@ export function EmptyCollection({
                 <WhatsAppIcon className="h-4 w-4" />
                 Ask about made-to-order
               </a>
-              <Link href="/shop" className="text-link tap">
+              <Link href="/shop" className="text-link">
                 Browse every piece
               </Link>
             </div>

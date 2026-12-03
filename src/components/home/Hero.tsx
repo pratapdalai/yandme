@@ -150,7 +150,7 @@ export function Hero() {
                 Shop the edit
                 <ArrowRightIcon className="btn-arrow h-3.5 w-3.5" />
               </Link>
-              <Link href="/lookbook" className="text-link tap">
+              <Link href="/lookbook" className="text-link">
                 View lookbook
               </Link>
             </div>

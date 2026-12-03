@@ -561,7 +561,7 @@ export function Header({
               </a>
               <Link
                 href="/wishlist"
-                className="text-link tap mt-5 inline-flex items-center gap-2"
+                className="text-link mt-5 gap-2"
               >
                 <HeartIcon className="h-4 w-4" />
                 Saved pieces

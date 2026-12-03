@@ -179,30 +179,59 @@ export function PageHeader({
             arches are `meta`, and the outline was drawn straight
             through them. One flourish per corner.
 
+            Three things were wrong with it, and all three come from
+            the same place: it was positioned against the SECTION
+            rather than against the page's content column, and at a
+            fixed 150px rather than at the height of the band it sits
+            in.
+
+              - `right-10` is 40px from the viewport edge. The shell's
+                gutter is 56px from 1024px up and 72px from 1536px, so
+                the arch hung 16px past the right-hand edge of the
+                content - the one line on the page that is supposed to
+                be straight.
+              - 150px is taller than a compact band (the Section is
+                overflow-hidden), so on Bag and Checkout the rounded
+                top and the bottom were both cut off and what was left
+                was its two straight sides: the "two stray vertical
+                lines".
+              - 0.18 opacity on emerald is 2% of contrast. It read as
+                a smudge rather than as a drawn thing.
+
+            So: an inset wrapper carrying a real .shell, the arch as a
+            flex child inside it rather than an absolutely positioned
+            one - which is what puts it exactly on the content edge,
+            since the shell's own padding then applies to it - and a
+            height taken from the band with the width following from
+            the aspect ratio. It cannot stick out and it cannot be
+            clipped, at any band height.
+
             Purely decorative, so aria-hidden and out of the tab
             order. */}
         {!meta && (
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute right-10 top-1/2 hidden -translate-y-1/2 min-[900px]:block"
+            className="pointer-events-none absolute inset-0 hidden min-[900px]:block"
           >
-            <div
-              className="relative opacity-[0.18]"
-              style={{
-                width: '118px',
-                height: '150px',
-                border: '1px solid var(--surface-accent, var(--color-gold))',
-                borderRadius: '999px 999px 0 0',
-              }}
-            >
-              <span
-                className="absolute left-1/2 top-1/2 block -translate-x-1/2 -translate-y-1/2 rotate-45"
+            <div className="shell flex h-full items-center justify-end py-5">
+              <div
+                className="relative h-full opacity-[0.35]"
                 style={{
-                  width: '9px',
-                  height: '9px',
+                  aspectRatio: '118 / 150',
+                  maxHeight: '150px',
                   border: '1px solid var(--surface-accent, var(--color-gold))',
+                  borderRadius: '999px 999px 0 0',
                 }}
-              />
+              >
+                <span
+                  className="absolute left-1/2 top-1/2 block -translate-x-1/2 -translate-y-1/2 rotate-45"
+                  style={{
+                    width: '9px',
+                    height: '9px',
+                    border: '1px solid var(--surface-accent, var(--color-gold))',
+                  }}
+                />
+              </div>
             </div>
           </div>
         )}

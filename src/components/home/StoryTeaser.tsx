@@ -48,7 +48,7 @@ export function StoryTeaser() {
               </p>
             </div>
 
-            <Link href="/about" className="text-link tap mt-9 inline-block">
+            <Link href="/about" className="text-link mt-9">
               Read our story
             </Link>
           </Reveal>

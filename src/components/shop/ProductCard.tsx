@@ -42,16 +42,29 @@ const DEFAULT_SIZES =
 /** Below this, and only when the number is real, the card says so. */
 const LAST_FEW_THRESHOLD = 3;
 
-/* The card renders on emerald and on ivory, so an outlined badge reads
- * its colour from --surface-accent: gold on dark, sienna on light. A
- * literal text-gold here would be 8.3:1 in the wanted list and 1.5:1 on
- * the shop grid, which is the exact trap the palette rules exist for.
- * A gold *fill* is safe on both, so Bestseller keeps it. */
+/* ONE badge style, and it deliberately does not read the section.
+ *
+ * These were `surface-accent border border-current`: gold on a dark
+ * Section, sienna on an ivory one. That is the right instinct for text
+ * sitting ON a section, and the wrong one for a badge, because a badge
+ * sits on a PHOTOGRAPH. On the dark home carousel the gold outline was
+ * drawn over whatever the top-left corner of the image happened to be,
+ * and over a pale wall or an ivory dupatta it vanished. The fallback
+ * further down was also written out as its own literal, so editing one
+ * and not the other could put "New" and "Bestseller" side by side in
+ * two different colours - which is what had happened.
+ *
+ * Cream at 90% gives every badge its own ground, so what is underneath
+ * stops mattering: 12:1 for the emerald text, on both surfaces and
+ * over any image. One constant, used four times and once more as the
+ * fallback. */
+const BADGE_EDITORIAL = 'border border-gold bg-porcelain/90 text-emerald-deep';
+
 const BADGE_STYLE: Record<string, string> = {
-  Bestseller: 'surface-accent border border-current',
-  New: 'surface-accent border border-current',
-  Limited: 'surface-accent border border-current',
-  'Last few': 'surface-accent border border-current',
+  Bestseller: BADGE_EDITORIAL,
+  New: BADGE_EDITORIAL,
+  Limited: BADGE_EDITORIAL,
+  'Last few': BADGE_EDITORIAL,
 };
 
 /* Tighter tracking than the eyebrow label these used to borrow, and
@@ -66,8 +79,8 @@ const BADGE_STYLE: Record<string, string> = {
  * anywhere, and 13px won because 11px uppercase at wide tracking is
  * genuinely hard to read on a phone at arm's length.
  *
- * What did change: Bestseller lost its gold fill. Outlined is the
- * rule for the editorial badges, and a solid fill is kept for the
+ * What did change: Bestseller lost its gold fill. One cream-ground
+ * style for the four editorial badges, and a solid fill kept for the
  * two that state a fact rather than an opinion - a discount, and
  * being unbuyable. */
 const BADGE_BASE =
@@ -117,23 +130,30 @@ export function ProductCard({
     product.badge && product.inStock
       ? {
           label: product.badge,
-          style:
-            BADGE_STYLE[product.badge] ??
-            'surface-accent border border-current',
+          style: BADGE_STYLE[product.badge] ?? BADGE_EDITORIAL,
         }
       : null,
     lastFew && product.badge !== 'Last few'
-      ? {
-          label: `Last ${unitsLeft}`,
-          style: 'surface-accent border border-current',
-        }
+      ? { label: `Last ${unitsLeft}`, style: BADGE_EDITORIAL }
       : null,
   ]
     .filter((b): b is { label: string; style: string } => b !== null)
     .slice(0, 2);
 
   return (
-    <article className="group relative">
+    /* A column, full height, with the price row pushed to the bottom.
+     *
+     * The name used to reserve two lines whether it needed them or
+     * not - min-h-[3.3rem] - so a one-line name left a 35px hole
+     * above its own price on every card on the site, to buy
+     * alignment with a neighbour that might wrap. Now the article
+     * fills its grid row (items stretch by default, in grid and in
+     * the flex rails), the name takes the height it needs, and the
+     * price group sits on the bottom edge. A row where something
+     * wraps still lines its prices up, because every card in that
+     * row is as tall as the tallest; a row where nothing wraps has
+     * no hole, because there is no reserved line to leave empty. */
+    <article className="group relative flex h-full flex-col">
       {/* Makes the WHOLE card clickable for a mouse - image, name,
           price and swatches - rather than only the image. It covered
           the image alone, so the half of the card below it looked
@@ -173,8 +193,12 @@ export function ProductCard({
              * fade and the hover scale, and a `transition-opacity`
              * class here would narrow transition-property to opacity
              * from a layer that wins, leaving the scale to snap. */
+            /* 60%, not 75%. A sold-out piece should read as closed
+             * from across the grid without having to find the label -
+             * and the quick-add row is already withheld below, so the
+             * card has nothing to offer at full strength. */
             className={`object-cover ${back ? 'group-hover:opacity-0' : ''} ${
-              !product.inStock ? 'opacity-75' : ''
+              !product.inStock ? 'opacity-60' : ''
             }`}
           />
         )}
@@ -187,7 +211,14 @@ export function ProductCard({
             fill
             sizes={sizes}
             loading="lazy"
-            className="object-cover opacity-0 group-hover:opacity-100"
+            /* The dimming has to apply to the hover frame too, or a
+             * sold-out card came back to full strength under the
+             * cursor - the one moment someone is deciding. */
+            className={`object-cover opacity-0 ${
+              product.inStock
+                ? 'group-hover:opacity-100'
+                : 'group-hover:opacity-60'
+            }`}
           />
         )}
 
@@ -227,12 +258,11 @@ export function ProductCard({
         )}
       </div>
 
-      <div className="pt-3.5">
-        {/* Two lines, and the room for two lines whether or not it
-              needs them. Without the reservation a one-line name beside
-              a two-line one puts their prices on different rows, which
-              is the thing a grid is for. */}
-          <h3 className="font-display line-clamp-2 min-h-[3.3rem] text-[1.1875rem] font-normal leading-snug">
+      <div className="flex flex-1 flex-col pt-3.5">
+        {/* Still clamped to two lines - a third line of name would
+            push the price out of the row - but no longer padded out
+            to two when it only has one. */}
+        <h3 className="font-display line-clamp-2 text-[1.1875rem] font-normal leading-snug">
           <Link
             href={`/product/${product.slug}`}
             className="card-name relative z-[2]"
@@ -241,7 +271,14 @@ export function ProductCard({
           </Link>
         </h3>
 
-        <p className="mt-1.5 flex flex-wrap items-baseline gap-x-2 gap-y-1">
+        {/* Price and colours travel together, so the two stay the
+            same distance apart whatever the row does. mt-auto on the
+            group, not on the price alone: with it on the price, a
+            card whose colour is unrecognised would have no swatch row
+            under it and its price would drop to the floor on its own,
+            out of line with the rest. */}
+        <div className="mt-auto pt-1.5">
+        <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
           <span className="surface-accent text-[0.9375rem]">
             {formatPrice(product.pricePaise)}
           </span>
@@ -268,11 +305,19 @@ export function ProductCard({
                 aria-hidden="true"
                 title={swatch.name}
                 style={{ backgroundColor: swatch.hex }}
-                className="surface-line block h-[10px] w-[10px] rounded-full border"
+                /* .swatch-dot, not .surface-line. --surface-line on a
+                 * dark Section is emerald-line, a dark green: an
+                 * Espresso or Charcoal dot ringed in dark green on
+                 * dark emerald is a dark circle on a dark ground, and
+                 * the two dark colourways simply were not there on the
+                 * home carousel. .swatch-dot keeps the ivory hairline
+                 * on cream and switches to a light one on dark. */
+                className="swatch-dot block h-[10px] w-[10px] rounded-full"
               />
             ))}
           </p>
         )}
+        </div>
       </div>
     </article>
   );

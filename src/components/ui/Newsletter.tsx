@@ -2,7 +2,27 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import { ArrowRightIcon, CheckIcon } from '@/components/ui/Icons';
+import { CheckIcon } from '@/components/ui/Icons';
+
+/* ==================================================================
+ *  Newsletter
+ *  ------------------------------------------------------------------
+ *  One field, one button, and an answer either way.
+ *
+ *  The button was a 44px square with an arrow in it, outlined in
+ *  --surface-line, beside a bright cream input. On the footer's noir
+ *  band that is a faint box next to a lit one: the field looked like
+ *  the control and the control looked like a divider, and the only
+ *  thing naming the action was an aria-label. It is a solid gold
+ *  SUBSCRIBE now, the same 48px as the field, which is also what
+ *  .btn-primary does by itself on a dark tone.
+ *
+ *  Both answers are visible and both are announced. The error used to
+ *  be text-maroon - a dark red chosen for ivory forms, 1.35:1 on
+ *  noir - printed below the privacy note, two blocks from the field it
+ *  was about. It sits directly under the row now, in a colour that
+ *  reads on either surface.
+ * ================================================================== */
 
 type State = 'idle' | 'sending' | 'done' | 'error';
 
@@ -43,13 +63,18 @@ export function Newsletter({ compact = false }: { compact?: boolean }) {
 
   if (state === 'done') {
     return (
-      <p
-        className="surface-text flex items-center gap-2 text-[0.875rem]"
+      /* A panel rather than a line of text. The form it replaces is
+       * 130px of field, button and note; a single small sentence in
+       * its place reads as the form having failed to render. */
+      <div
+        className="surface-line flex items-start gap-3 border p-4"
         role="status"
       >
-        <CheckIcon className="surface-accent h-4 w-4" />
-        {message}
-      </p>
+        <CheckIcon className="surface-accent mt-0.5 h-4 w-4 shrink-0" />
+        <span className="surface-text text-[0.875rem] leading-relaxed">
+          {message}
+        </span>
+      </div>
     );
   }
 
@@ -58,7 +83,14 @@ export function Newsletter({ compact = false }: { compact?: boolean }) {
       <label htmlFor="newsletter-email" className="field-label">
         Email address
       </label>
-      <div className="flex items-end gap-3">
+      {/* items-stretch, not items-end. .field-boxed's min-height is
+          48px but it renders at 52 - 16px text at 1.6, plus 12px of
+          padding each side, plus the border - and .btn-primary's own
+          min-height is 48, so an end-aligned row put a 48px button
+          next to a 52px field and sat them on one edge instead of
+          matching them. Stretching means the button is whatever the
+          field is, at any text size. */}
+      <div className="flex items-stretch gap-3">
         <input
           id="newsletter-email"
           type="email"
@@ -80,15 +112,28 @@ export function Newsletter({ compact = false }: { compact?: boolean }) {
           aria-describedby={message ? 'newsletter-status' : undefined}
           className="field field-boxed surface-line flex-1"
         />
+        {/* 48px, matching .field-boxed's min-height exactly, so the
+            row has one baseline rather than two. */}
         <button
           type="submit"
           disabled={state === 'sending'}
-          className="surface-accent surface-line tap inline-flex shrink-0 items-center justify-center border transition-colors duration-500 hover:border-current disabled:opacity-40"
-          aria-label="Subscribe"
+          className="btn-primary shrink-0 px-6"
         >
-          <ArrowRightIcon className="h-4 w-4" />
+          {state === 'sending' ? 'Sending…' : 'Subscribe'}
         </button>
       </div>
+
+      {/* Directly under the row, before the small print - an error
+          belongs next to the thing that caused it. */}
+      {state === 'error' && message && (
+        <p
+          id="newsletter-status"
+          role="alert"
+          className="surface-error mt-3 text-[0.8125rem] leading-relaxed"
+        >
+          {message}
+        </p>
+      )}
       <p className="mt-3 text-[0.8125rem] leading-relaxed opacity-80">
         Just new pieces, once or twice a month. Unsubscribe from any email.{' '}
         <Link href="/policies/privacy" className="underline underline-offset-2">
@@ -96,15 +141,6 @@ export function Newsletter({ compact = false }: { compact?: boolean }) {
         </Link>
       </p>
 
-      {message && (
-        <p
-          id="newsletter-status"
-          role="alert"
-          className="mt-2 text-[0.8125rem] text-maroon"
-        >
-          {message}
-        </p>
-      )}
     </form>
   );
 }

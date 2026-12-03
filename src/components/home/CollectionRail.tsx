@@ -43,7 +43,7 @@ export async function CollectionRail() {
           title="Shop by"
           accent="collection"
           action={
-            <Link href="/shop" className="text-link tap">
+            <Link href="/shop" className="text-link">
               Shop everything
             </Link>
           }

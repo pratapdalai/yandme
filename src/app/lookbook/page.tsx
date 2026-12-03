@@ -99,7 +99,7 @@ export default function LookbookPage() {
                 <li key={credit}>{credit}</li>
               ))}
             </ul>
-            <Link href="/shop" className="text-link tap shrink-0">
+            <Link href="/shop" className="text-link shrink-0">
               Shop the collection
             </Link>
           </Reveal>
@@ -130,7 +130,7 @@ export default function LookbookPage() {
                 href={site.instagram.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-link tap"
+                className="text-link"
               >
                 @{site.instagram.handle}
               </a>

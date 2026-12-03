@@ -77,8 +77,12 @@ export function LookbookTeaser() {
           ))}
         </div>
 
+        {/* .btn-primary, which a dark Section already turns gold.
+            This was .btn-offset-on-dark - the 3px offset shadow that
+            belongs to "Add to bag" and nothing else. The loudest
+            affordance on the site was pointing at a photo gallery. */}
         <div className="mt-12 flex justify-center">
-          <Link href="/lookbook" className="btn-offset-on-dark tap">
+          <Link href="/lookbook" className="btn-primary">
             Open the lookbook
           </Link>
         </div>

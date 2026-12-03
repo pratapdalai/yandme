@@ -284,7 +284,7 @@ export default async function CartPage() {
                     <ArrowRightIcon className="btn-arrow h-3.5 w-3.5" />
                   </Link>
                   <div className="mt-5 text-center">
-                    <Link href="/shop" className="text-link tap">
+                    <Link href="/shop" className="text-link">
                       Continue shopping
                     </Link>
                   </div>

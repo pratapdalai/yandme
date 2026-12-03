@@ -42,7 +42,7 @@ export function FooterLinkGroup({
           onClick={() => setOpen((value) => !value)}
           aria-expanded={open}
           aria-controls={panelId}
-          className="flex min-h-12 w-full items-center justify-between gap-4 text-left text-[0.8125rem] font-medium uppercase tracking-[0.2em] text-gold"
+          className="eyebrow flex min-h-12 w-full items-center justify-between gap-4 text-left text-gold"
         >
           {heading}
           <PlusMinus open={open} />
@@ -50,7 +50,7 @@ export function FooterLinkGroup({
       </h2>
 
       {/* 640px and up: no control, just the heading. */}
-      <h2 className="hidden text-[0.8125rem] font-medium uppercase tracking-[0.2em] text-gold sm:block">
+      <h2 className="eyebrow hidden text-gold sm:block">
         {heading}
       </h2>
 

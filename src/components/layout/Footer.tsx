@@ -135,9 +135,14 @@ export function Footer({ settings }: { settings: SiteSettings }) {
               ))}
 
             <div>
-              <h2 className="text-[0.8125rem] font-medium uppercase tracking-[0.2em] text-gold">
-                Talk to us
-              </h2>
+              {/* .eyebrow, like every other small label on the site.
+                  These four headings were <h2>s carrying size and
+                  tracking utilities but no font-family, and h1-h6 set
+                  the display face in the base layer - so SHOP, THE
+                  HOUSE, HELP and TALK TO US came out in Cormorant
+                  while the identical labels above them came out in
+                  Jost. Same bug .eyebrow itself had. */}
+              <h2 className="eyebrow text-gold">Talk to us</h2>
               <ul className="mt-5 space-y-4">
                 <li>
                   <a

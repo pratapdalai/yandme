@@ -243,7 +243,7 @@ export default function AboutPage() {
             Shop the collection
             <ArrowRightIcon className="btn-arrow h-3.5 w-3.5" />
           </Link>
-          <Link href="/contact" className="text-link tap">
+          <Link href="/contact" className="text-link">
             Talk to us
           </Link>
         </div>

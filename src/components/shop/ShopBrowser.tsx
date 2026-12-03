@@ -603,7 +603,7 @@ export function ShopBrowser({
         <button
           type="button"
           onClick={clearAll}
-          className="text-link mt-6 hidden lg:inline-block"
+          className="text-link mt-6 hidden lg:inline-flex"
         >
           Clear all filters
         </button>
@@ -798,7 +798,7 @@ export function ShopBrowser({
                           <p className="surface-muted text-[0.9375rem] leading-relaxed">
                             Photographed over two mornings at the studio.
                           </p>
-                          <span className="text-link surface-accent mt-1 inline-block w-fit">
+                          <span className="text-link surface-accent mt-1 w-fit">
                             Open the lookbook
                           </span>
                         </div>

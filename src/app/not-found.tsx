@@ -34,7 +34,7 @@ export default async function NotFound() {
             Shop the collection
             <ArrowRightIcon className="btn-arrow h-3.5 w-3.5" />
           </Link>
-          <Link href="/contact" className="text-link tap self-center">
+          <Link href="/contact" className="text-link self-center">
             Ask us what happened
           </Link>
         </div>

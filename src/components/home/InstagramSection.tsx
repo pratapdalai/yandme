@@ -22,7 +22,7 @@ export function InstagramSection() {
               href={site.instagram.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-link tap"
+              className="text-link"
             >
               @{site.instagram.handle}
             </a>
