@@ -198,7 +198,7 @@ export default async function RootLayout({
               is how the newsletter ended up rendering below the
               copyright line on some routes and twice on others. */}
           <TrustStrip />
-          <Footer settings={settings} />
+          <Footer settings={settings} categories={categories} />
           <WhatsAppFab />
           <ServiceWorkerRegistrar />
             </MiniBagProvider>

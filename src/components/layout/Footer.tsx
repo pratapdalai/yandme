@@ -11,6 +11,7 @@ import {
   WhatsAppIcon,
 } from '@/components/ui/Icons';
 import { footerNav, site } from '@/config/site';
+import type { CategoryView } from '@/db/queries/catalogue';
 import {
   instagramUrl,
   whatsappLinkFor,
@@ -40,7 +41,36 @@ import {
  *  filled in. A missing line is omitted rather than faked.
  * ================================================================== */
 
-export function Footer({ settings }: { settings: SiteSettings }) {
+export function Footer({
+  settings,
+  categories,
+}: {
+  settings: SiteSettings;
+  /** Only the categories a customer can actually shop. */
+  categories: CategoryView[];
+}) {
+  /* An empty category is dropped from the footer the same way it is
+   * dropped from the tiles and the filters, and for the same reason: a
+   * menu entry that leads to "nothing here yet" wastes a tap and,
+   * worse, reads as a shop that has run out.
+   *
+   * Filtered rather than removed from footerNav, because that list is
+   * also where the non-shop columns live and most of its entries are
+   * not categories at all. Anything that is not a /collections/ link
+   * passes through untouched, so this keeps working if a column is
+   * added later - and a category that refills comes back on its own,
+   * with nothing to remember. */
+  const shoppable = new Set(categories.map((category) => category.id));
+  const nav = footerNav.map((column) => ({
+    ...column,
+    links: column.links.filter((link) => {
+      const slug = link.href.startsWith('/collections/')
+        ? link.href.slice('/collections/'.length)
+        : null;
+      return slug === null || shoppable.has(slug);
+    }),
+  }));
+
   const year = new Date().getFullYear();
   const whatsapp = whatsappLinkFor(
     settings.whatsappNumber,
@@ -126,7 +156,7 @@ export function Footer({ settings }: { settings: SiteSettings }) {
               {/* Accordions on a phone, plain lists from 640px up - see
                   FooterLinkGroup. "Talk to us" below stays open, since it
                   is the one column somebody is looking for. */}
-              {footerNav.map((column) => (
+              {nav.map((column) => (
                 <FooterLinkGroup
                   key={column.heading}
                   heading={column.heading}

@@ -286,7 +286,21 @@ function toProductView(row: ProductRow): ProductView {
 
 export const getProducts = cache(async (): Promise<ProductView[]> => {
   const rows = await loadProducts();
-  return rows.map(toProductView);
+  const products = rows.map(toProductView);
+
+  /* Sold out sinks, position decides the rest.
+   *
+   * loadProducts already ordered by products.position, and
+   * Array.prototype.sort is required to be stable, so comparing only
+   * on availability keeps the owner's chosen order intact inside each
+   * group. Whoever sets position therefore never has to think about
+   * stock, and a piece selling out does not silently reshuffle the
+   * pieces around it - it drops to the bottom and the rest hold their
+   * line. It climbs back the moment stock returns, because this is
+   * computed per request rather than written down. */
+  return products.sort(
+    (a, b) => Number(b.inStock) - Number(a.inStock),
+  );
 });
 
 export const getProduct = cache(
@@ -311,7 +325,59 @@ export const getProductsByCategory = cache(
   },
 );
 
+/**
+ * Categories a customer can actually shop.
+ *
+ * A category with nothing published in it is a dead end: a tile that
+ * loads a page saying "nothing here yet", a filter that always returns
+ * zero, a footer link that wastes a tap. Co-ord Sets was exactly that
+ * - five tiles on /shop, one of them empty.
+ *
+ * Emptiness is decided HERE rather than by editing the category list,
+ * because this one function feeds the shop tiles, the filter sidebar,
+ * the footer and header menus, the homepage rail, search and the
+ * sitemap. Hiding it in six places is six chances to miss one, and the
+ * one that gets missed is the sitemap, which then offers Google a page
+ * with no products on it.
+ *
+ * It is a rule, not a one-off: the category comes back on its own the
+ * moment a piece in it is published, with no code change and nothing
+ * to remember. Which also means hiding a category is never a reason to
+ * delete it - an empty one costs nothing and keeps its slug, its copy
+ * and its position for when it refills.
+ */
 export const getCategories = cache(async (): Promise<CategoryView[]> => {
+  const [rows, products] = await Promise.all([
+    db
+      .select()
+      .from(categoriesTable)
+      .where(isNull(categoriesTable.deletedAt))
+      .orderBy(asc(categoriesTable.position)),
+    getProducts(),
+  ]);
+
+  /* getProducts already filters to status = 'active', so this counts
+   * what a customer can see rather than what exists. */
+  const stocked = new Set(products.map((product) => product.category));
+
+  return rows
+    .filter((row) => stocked.has(row.slug))
+    .map((row) => ({
+      id: row.slug,
+      label: row.label,
+      title: row.title,
+      blurb: row.blurb ?? '',
+      image: row.imagePath ?? '',
+    }));
+});
+
+/**
+ * Every category, empty ones included.
+ *
+ * The admin has to be able to see and fill a category that is empty,
+ * which is precisely the one getCategories hides.
+ */
+export const getAllCategories = cache(async (): Promise<CategoryView[]> => {
   const rows = await db
     .select()
     .from(categoriesTable)
@@ -327,9 +393,21 @@ export const getCategories = cache(async (): Promise<CategoryView[]> => {
   }));
 });
 
+/**
+ * One category by slug, whether or not it currently has anything in it.
+ *
+ * Deliberately reads the unfiltered list. Hiding an empty category is
+ * about not advertising a dead end - it is not a reason to 404 a URL
+ * someone already has in a bookmark, a WhatsApp message or a printed
+ * card. Those visitors get the page and the "nothing here yet" state
+ * that EmptyCollection exists to render, which is a better answer than
+ * a 404 and keeps that component meaningful. The category is still
+ * absent from every tile, menu and the sitemap, so nothing new is
+ * offered to a customer or to Google.
+ */
 export const getCategory = cache(
   async (slug: string): Promise<CategoryView | null> => {
-    const all = await getCategories();
+    const all = await getAllCategories();
     return all.find((category) => category.id === slug) ?? null;
   },
 );
