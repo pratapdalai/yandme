@@ -39,8 +39,40 @@ export type ImageActor = {
   action: 'images_uploaded' | 'images_imported';
 };
 
+/* ------------------------------------------------------------------
+ *  Quality warnings
+ *  ----------------------------------------------------------------
+ *  These WARN, they never refuse. A photograph that is the wrong shape
+ *  still sells the piece; a photograph rejected at 11pm because it is
+ *  3:4.2 does not. The owner is the one who can see whether the frame
+ *  is right, so the job here is to tell them what a customer's browser
+ *  will do with it, not to argue.
+ *
+ *  Two things the brief asked for are already true and so are not
+ *  checked: EXIF is stripped, because every upload is decoded and
+ *  re-encoded through sharp rather than stored as it arrived, and
+ *  colours are untouched, because that pipeline applies no filter,
+ *  no auto-level and no profile conversion.
+ * ------------------------------------------------------------------ */
+
+/** The shop card, the grid and the lightbox are all built for 3:4. */
+const TARGET_RATIO = 3 / 4;
+/** 5% either side, as the review asked. */
+const RATIO_TOLERANCE = 0.05;
+/** Below this, the lightbox is showing someone a blurred photograph. */
+const MIN_SHORT_EDGE = 1200;
+/** Front, back, detail, lifestyle. */
+const WANTED_PER_PRODUCT = 4;
+
 export type AttachResult =
-  | { ok: true; stored: number; positions: number[]; paths: string[] }
+  | {
+      ok: true;
+      stored: number;
+      positions: number[];
+      paths: string[];
+      /** Advisory only. Nothing here stopped anything being saved. */
+      warnings: string[];
+    }
   | {
       ok: false;
       reason: 'no_product' | 'no_files' | 'too_many' | 'bad_image';
@@ -103,6 +135,10 @@ export async function attachProductImages(input: {
   let position = Number(counts[0]?.top ?? -1) + 1;
   const positions: number[] = [];
   const paths: string[] = [];
+  /* Dimensions as stored, which is what the page will actually serve -
+   * sharp may have shrunk the file on the way in, so measuring what
+   * arrived would warn about a photograph nobody will ever see. */
+  const measurements: { name: string; width: number; height: number }[] = [];
 
   for (const [index, file] of files.entries()) {
     let image;
@@ -124,6 +160,12 @@ export async function attachProductImages(input: {
       };
     }
 
+    measurements.push({
+      name: file.name || `image ${index + 1}`,
+      width: image.width,
+      height: image.height,
+    });
+
     const alt = (input.alts?.[index] ?? '').trim().slice(0, 320);
     await db.insert(productImages).values({
       productId: product.id,
@@ -139,6 +181,39 @@ export async function attachProductImages(input: {
     position += 1;
   }
 
+  /* Worked out after the write, deliberately: the photographs are
+   * already safely stored, so nothing below can cost the owner an
+   * upload. */
+  const warnings: string[] = [];
+  for (const [index, measured] of measurements.entries()) {
+    const at = positions[index] ?? 0;
+    const ratio = measured.width / measured.height;
+    const shortEdge = Math.min(measured.width, measured.height);
+
+    if (at === 0 && Math.abs(ratio - TARGET_RATIO) / TARGET_RATIO > RATIO_TOLERANCE) {
+      warnings.push(
+        `${measured.name}: this is the main image and it is ${measured.width}x${measured.height} ` +
+          `(${ratio.toFixed(2)}:1). The shop card is built for 3:4 (0.75), so it will be ` +
+          `cropped top and bottom. Centre the garment, or use a portrait frame.`,
+      );
+    }
+    if (shortEdge < MIN_SHORT_EDGE) {
+      warnings.push(
+        `${measured.name}: ${shortEdge}px on the short side, under the ${MIN_SHORT_EDGE}px ` +
+          `the lightbox wants. It will look soft when a customer zooms in.`,
+      );
+    }
+  }
+
+  const total = existing + paths.length;
+  if (total < WANTED_PER_PRODUCT) {
+    warnings.push(
+      `${product.title} now has ${total} photograph${total === 1 ? '' : 's'}. ` +
+        `Four is the working minimum: front, back, a close-up of the fabric or border, ` +
+        `and one lifestyle shot.`,
+    );
+  }
+
   await db.insert(auditLog).values({
     actorId: input.actor.id,
     actorEmail: input.actor.email,
@@ -149,5 +224,5 @@ export async function attachProductImages(input: {
     createdAt: new Date(),
   });
 
-  return { ok: true, stored: paths.length, positions, paths };
+  return { ok: true, stored: paths.length, positions, paths, warnings };
 }

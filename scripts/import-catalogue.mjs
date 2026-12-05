@@ -267,6 +267,13 @@ for (const piece of manifest.pieces) {
       console.log(
         `   uploaded ${label}${note}  -> ${result.path}  position ${result.position}`,
       );
+      /* Advisory, from the server. Printed under the file it belongs
+       * to rather than collected at the end, because a warning three
+       * screens away from the photograph it is about gets scrolled
+       * past. These never fail the run. */
+      for (const warning of result.warnings ?? []) {
+        console.log(`      note: ${warning}`);
+      }
     } else {
       problems.push(`${piece.title} / ${photo.file}: ${result.message ?? response.status}`);
       console.log(`   FAILED   ${label}  ${result.message ?? response.status}`);

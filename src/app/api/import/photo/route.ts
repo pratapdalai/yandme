@@ -181,6 +181,11 @@ export async function POST(request: Request) {
     path: result.paths[0],
     position: result.positions[0],
     alt: alt || null,
+    /* Advisory. The photograph is stored either way - shape, size and
+     * "this piece still has only two pictures" are things the person
+     * who took them can fix, and nobody else can. Omitted when there
+     * is nothing to say, so a clean upload stays a quiet one. */
+    ...(result.warnings.length ? { warnings: result.warnings } : {}),
   });
 }
 
